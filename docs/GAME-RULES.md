@@ -10,8 +10,9 @@ If you change a rule, change this file, the code and the test in the same commit
 
 The shipped game is the **Sala de combate** (`src/scenes/arena-scene.ts`), reached straight from boot. Only the
 custom flexymon (species flagged `arena: true` in `flexymon.json`) take part, on both sides: the player picks one to
-fight with and one to fight against, then fights a normal battle under the rules below — kind `npc` (no fleeing, no
-catching), with a throwaway team of just the chosen fighter, no euros, no items and **no save**. Winning or losing
+fight with and one to fight against, then fights a normal battle under the rules below — kind `arena` (no fleeing,
+no catching; the rival's weighted AI above), with a throwaway team of just the chosen fighter, no euros, no items
+and **no save**. Winning or losing
 returns to the rival menu to fight again. The pillars and systems below (free wandering, catching, merging, the
 economy, the story realm…) remain implemented and validated, but their scenes are set aside in this build. The
 roster comes from `arenaRoster` in `src/logic/arena.ts`.
@@ -95,6 +96,11 @@ stacking. Modifiers are removed when a flexymon switches out or the battle ends.
 - **Enemy NPC:** if its HP is below `NPC_LOW_HP` (25 %) of max and it has a heal attack, it heals. Otherwise it
   uses the damage attack with the highest `power × accuracy`. With no damage attack, a random one. NPCs never use
   items or switch voluntarily.
+- **Arena (Sala de combate):** picks a random attack each round weighted by its effect, so every move gets used
+  but not senselessly: a damage attack weighs `ARENA_WEIGHT_DAMAGE` (40), a heal `ARENA_WEIGHT_HEAL` (35) and a
+  buff or debuff `ARENA_WEIGHT_SUPPORT` (25); a heal weighs 0 when the rival is already at full HP. A move's chance
+  is its weight over the sum of the usable weights (with one attack per effect: 40 % / 35 % / 25 %; a rival with no
+  heal and two support moves splits the rest). If every attack weighs 0, a plain random one.
 
 (`src/logic/ai.ts`)
 

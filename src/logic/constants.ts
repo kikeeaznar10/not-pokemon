@@ -40,6 +40,15 @@ export const SAFE_STEPS = 3;
 /** An NPC enemy below this fraction of its max HP heals if it has a heal attack. */
 export const NPC_LOW_HP = 0.25;
 
+/**
+ * Combat-room (Sala de combate) rivals pick an attack at random each round, weighted by its effect so every move
+ * (and its sound) gets used but not senselessly. The weights are per attack by effect type; a heal weighs 0 when
+ * the rival is already at full HP. (`src/logic/ai.ts`, kind `arena`.)
+ */
+export const ARENA_WEIGHT_DAMAGE = 40;
+export const ARENA_WEIGHT_HEAL = 35;
+export const ARENA_WEIGHT_SUPPORT = 25;
+
 /** Current save format version (`flexymon.save.v1`). */
 export const SAVE_VERSION = 1;
 

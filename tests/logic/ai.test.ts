@@ -50,6 +50,34 @@ describe('opponent AI', () => {
     ).toBe('atajo_teclado');
   });
 
+  it('arena picks among the weighted attacks with rng.weighted', () => {
+    // actualizacion is a heal, compilar a damage attack. Below full HP both weigh in; weighted index 0 = the first.
+    const attacks = [atk('actualizacion'), atk('compilar')];
+    expect(
+      chooseOpponentAttack({ kind: 'arena', attacks, currentHp: 20, maxHp: 40 }, scriptedRng({ weighted: [0] })),
+    ).toBe('actualizacion');
+    expect(
+      chooseOpponentAttack({ kind: 'arena', attacks, currentHp: 20, maxHp: 40 }, scriptedRng({ weighted: [1] })),
+    ).toBe('compilar');
+  });
+
+  it('arena does not offer a heal at full HP (it is weighed out)', () => {
+    // At full HP the heal is dropped, so the only weighted choice is the damage attack, whatever the order.
+    const attacks = [atk('actualizacion'), atk('compilar')];
+    expect(
+      chooseOpponentAttack({ kind: 'arena', attacks, currentHp: 40, maxHp: 40 }, scriptedRng({ weighted: [0] })),
+    ).toBe('compilar');
+  });
+
+  it('arena falls back to a random attack when every weight is 0 (only a heal, at full HP)', () => {
+    expect(
+      chooseOpponentAttack(
+        { kind: 'arena', attacks: [atk('actualizacion')], currentHp: 40, maxHp: 40 },
+        scriptedRng({ pick: [0] }),
+      ),
+    ).toBe('actualizacion');
+  });
+
   it('throws without attacks', () => {
     expect(() => chooseOpponentAttack({ kind: 'wild', attacks: [], currentHp: 1, maxHp: 1 }, none)).toThrow();
   });

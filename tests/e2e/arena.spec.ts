@@ -81,11 +81,11 @@ test('A picks a fighter then a rival and starts an arena battle; B goes back', a
   await press(page, 'z');
   await expect.poll(async () => (await arena(page))?.ui).toBe('rival');
 
-  // A on the first rival (ferri) starts an arena (npc) battle: our fighter vs that custom flexymon.
+  // A on the first rival (ferri) starts an arena battle: our fighter vs that custom flexymon.
   await press(page, 'z');
   await expect.poll(() => scene(page)).toBe('Battle');
   const b = await battle(page);
-  expect(b?.kind).toBe('npc');
+  expect(b?.kind).toBe('arena');
   expect(b?.player.speciesId).toBe('ferri');
   expect(b?.opponent.speciesId).toBe('ferri');
 

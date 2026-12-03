@@ -8,7 +8,7 @@
  *   flagged `arena: true`, not the built-in ones), icon + name. A chooses; B does nothing (nowhere to go back to).
  * - `rival`: "Elige tu rival" — a menu of the same custom flexymon (`arenaRivals`). A starts the
  *   battle; B goes back to the fighter menu.
- * - `battle`: a BattleScene (`kind: 'npc'`, `arena: true`) runs over this sleeping scene. On `battle:ended`
+ * - `battle`: a BattleScene (`kind: 'arena'`, `arena: true`) runs over this sleeping scene. On `battle:ended`
  *   the scene wakes and shows the rival menu again (same fighter), so the player can fight the next one.
  *
  * The match uses a throwaway game state (the chosen fighter alone, no euros, no items): see `startDuel`. The
@@ -166,7 +166,7 @@ export class ArenaScene extends Phaser.Scene {
     });
     this.ui = 'battle';
     log(`Arena: ${fighter.id} vs ${rival.id}`);
-    const data: BattleSceneData = { kind: 'npc', opponent: [createInstance(rival, rng)], arena: true };
+    const data: BattleSceneData = { kind: 'arena', opponent: [createInstance(rival, rng)], arena: true };
     this.cameras.main.flash(FLASH_MS, 255, 255, 255, true);
     this.time.delayedCall(FLASH_MS, () => {
       this.scene.launch(BATTLE_SCENE, data);

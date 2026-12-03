@@ -12,7 +12,7 @@ caller's job (e.g. `parseSave` returns `warnings[]`). Tunable numbers: `constant
 | `instance.ts` | Owned flexymon `{ uid, speciesId, bonus, currentHp }`: create, stat value, max HP, heal, full heal, revive, damage, fainted. |
 | `modifiers.ts` | Buff/debuff list per active flexymon: effective stat (clamp 25–250 %, floor, min 1), same source replaces, tick per round. |
 | `damage.ts` | Hit roll, damage roll and formula, heal-attack amount. |
-| `ai.ts` | Opponent attack choice (wild random; NPC heal below 25 % / best `power × accuracy`). |
+| `ai.ts` | Opponent attack choice (wild random; NPC heal below 25 % / best `power × accuracy`; arena weighted by effect — damage 40 / heal 35 / support 25, heal 0 at full HP). |
 | `battle.ts` | The battle state machine: `createBattle`, `introEvents`, `chooseAction` → `{ state, events[] }`, plus `actionError`, `availableSwitches`, `battleItems` for the menus. Event list and RNG order are documented in the file. |
 | `team.ts` | `Party { team, storage, teamSlots }`: add (team or storage), move to/from storage (last member stays), reorder, add slot (max 6), find owned, full heal. |
 | `merge.ts` | `canCatch()` hook, `takeFlexymon()` (add new or merge: random open stat +`max(1, round(base × 10 %))`, cap 2× base). |

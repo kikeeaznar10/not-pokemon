@@ -35,6 +35,7 @@ import { arenaFighters } from '../logic/arena';
 import {
   placeRivals,
   ROOM_FLOOR,
+  ROOM_SIZE,
   ROOM_SPAWN,
   roomBlocked,
   roomRivals,
@@ -101,10 +102,12 @@ const BACKDROP_BANDS: readonly (readonly [number, number])[] = [
   [120, 0x3a3158],
   [200, 0x4a4068],
 ];
-/** Room colours: wall (behind everything) and floor (inside {@link ROOM_FLOOR}), plus the tile grid line. */
-const ROOM_WALL = 0x3a3158;
-const ROOM_FLOOR_COLOUR = 0x6a5a48;
-const ROOM_GRID = 0x5a4c3c;
+/** The shared world tileset (`docs/MAPS.md`): 8 columns of 32 px tiles; the few indices the room draws. */
+const WORLD_TILESET = 'assets/tilesets/world.png';
+const TILESET_COLS = 8;
+const TILE = { grass: 0, path: 1, treeCrown: 5 } as const;
+/** Grass green used if the tileset is not loaded (e.g. a world without it). */
+const GRASS_FALLBACK = 0x5aa23c;
 
 /** The combat room. */
 export class ArenaScene extends Phaser.Scene {
@@ -113,7 +116,7 @@ export class ArenaScene extends Phaser.Scene {
   private menu!: GridMenu;
   private dialog!: DialogBox;
   private message!: Phaser.GameObjects.Text;
-  /** Objects making up the room (floor, grid, characters), destroyed when leaving it. */
+  /** Objects making up the room (tiles, characters), destroyed when leaving it. */
   private roomLayer: Phaser.GameObjects.GameObject[] = [];
   private player: RoomCharacter | null = null;
   private rivals: RoomCharacter[] = [];
@@ -282,23 +285,51 @@ export class ArenaScene extends Phaser.Scene {
     this.ui = 'room';
   }
 
-  /** Draw the room: the wall backdrop, the floor rectangle and its tile grid (kept for cleanup). */
+  /**
+   * Draw the room as a grassy clearing in a forest, using the shared world tileset: grass everywhere, a
+   * dirt path (a plaza row and a lane up the middle), and a tree-crown border around the walkable floor.
+   * Falls back to a plain green floor if the tileset is not loaded.
+   */
   private drawRoom(): void {
     const f = ROOM_FLOOR;
-    this.track(this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, ROOM_WALL).setOrigin(0).setDepth(-1));
-    const px = f.x0 * TILE_SIZE;
-    const py = f.y0 * TILE_SIZE;
-    const pw = (f.x1 - f.x0 + 1) * TILE_SIZE;
-    const ph = (f.y1 - f.y0 + 1) * TILE_SIZE;
-    this.track(this.add.rectangle(px, py, pw, ph, ROOM_FLOOR_COLOUR).setOrigin(0).setDepth(0));
-    const grid = this.add.graphics().setDepth(0.5);
-    grid.lineStyle(1, ROOM_GRID, 0.6);
-    for (let x = f.x0; x <= f.x1 + 1; x += 1) grid.lineBetween(x * TILE_SIZE, py, x * TILE_SIZE, py + ph);
-    for (let y = f.y0; y <= f.y1 + 1; y += 1) grid.lineBetween(px, y * TILE_SIZE, px + pw, y * TILE_SIZE);
-    this.track(grid);
+    if (!this.textures.exists(WORLD_TILESET)) {
+      this.track(this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, GRASS_FALLBACK).setOrigin(0).setDepth(-1));
+      return;
+    }
+    for (let y = 0; y < ROOM_SIZE.rows; y += 1)
+      for (let x = 0; x < ROOM_SIZE.cols; x += 1) {
+        this.drawTile(x, y, TILE.grass, -1);
+        // Everything outside the walkable floor is forest (crowns read as dense foliage from above).
+        if (x < f.x0 || x > f.x1 || y < f.y0 || y > f.y1) this.drawTile(x, y, TILE.treeCrown, 1);
+      }
+    // A dirt path: a plaza strip on the spawn row and a lane up the middle of the clearing.
+    for (let x = f.x0; x <= f.x1; x += 1) this.drawTile(x, f.y1, TILE.path, -0.5);
+    for (let y = f.y0; y <= f.y1; y += 1) this.drawTile(ROOM_SPAWN.x, y, TILE.path, -0.5);
   }
 
-  /** Destroy the room's objects (floor, grid, characters). */
+  /** Draw tile `index` of the world tileset at tile (tileX, tileY), at `depth` (kept for cleanup). */
+  private drawTile(tileX: number, tileY: number, index: number, depth: number): void {
+    this.track(
+      this.add
+        .image(tileX * TILE_SIZE, tileY * TILE_SIZE, WORLD_TILESET, this.worldFrame(index))
+        .setOrigin(0)
+        .setDepth(depth),
+    );
+  }
+
+  /** Ensure a named frame for tileset `index` exists (added once) and return its name. */
+  private worldFrame(index: number): string {
+    const key = `w${index}`;
+    const tex = this.textures.get(WORLD_TILESET);
+    if (!tex.has(key)) {
+      const col = index % TILESET_COLS;
+      const row = Math.floor(index / TILESET_COLS);
+      tex.add(key, 0, col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+    }
+    return key;
+  }
+
+  /** Destroy the room's objects (tiles and characters). */
   private clearRoom(): void {
     this.roomLayer.forEach((o) => o.destroy());
     this.roomLayer = [];

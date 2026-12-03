@@ -14,7 +14,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { drawCharacterSheet, lookFor, PLAYER_LOOK } from './art/characters';
+import { drawCharacterSheet, lookFor, PERSON_LOOKS, PLAYER_LOOK } from './art/characters';
 import { drawFlexymon, drawFlexymonIcon, SUPPLIED_SPECIES } from './art/flexymon';
 import { drawCar, drawItem, drawTitle } from './art/sprites';
 import { readAssetPaths, TITLE_IMAGE } from './make-placeholders';
@@ -34,10 +34,14 @@ export function artFor(assetPath: string): Buffer | null {
   if (assetPath.startsWith('assets/sprites/items/')) return drawItem(name);
   if (assetPath.startsWith('assets/sprites/car/')) return drawCar();
   if (assetPath.startsWith('assets/sprites/flexymon/')) {
-    // `_overworld` walk sheets are supplied by hand (hand-drawn or built from art), never generated: no match → null.
-    const m = /^(.*)_(front|back|icon)$/.exec(name);
+    const m = /^(.*)_(front|back|icon|overworld)$/.exec(name);
     if (!m) return null;
     const [, id, kind] = m;
+    // The combat-room "person" flexymon get a GBA chibi walk sheet from their look; others have no overworld sprite.
+    if (kind === 'overworld') {
+      const look = PERSON_LOOKS[id!];
+      return look ? drawCharacterSheet(look) : null;
+    }
     return kind === 'icon' ? drawFlexymonIcon(id!) : drawFlexymon(id!, kind as 'front' | 'back');
   }
   return null;

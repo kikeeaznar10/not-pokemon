@@ -511,6 +511,45 @@ export const NPC_LOOKS: Record<string, Look> = {
   },
 };
 
+/**
+ * Looks for the combat-room "person" flexymon (Ferri, Ferrando, Manu, Fran): recognisable GBA chibis for
+ * walking the Sala de combate (`flexymon.json › sprite.overworld`), drawn by {@link drawCharacterSheet}.
+ * Placeholders by signature hair / clothes / style — tweak the colours and `style` to match each person.
+ */
+export const PERSON_LOOKS: Record<string, Look> = {
+  ferri: {
+    skin: SKIN.light,
+    hair: HAIR.brown,
+    style: 'short',
+    shirt: hex('#30a8a0'),
+    pants: hex('#384058'),
+  },
+  ferrando: {
+    skin: SKIN.light,
+    hair: HAIR.black,
+    style: 'short',
+    shirt: hex('#283868'),
+    front: hex('#f0f0f0'),
+    tie: hex('#c03040'),
+    pants: hex('#283050'),
+  },
+  manu: {
+    skin: SKIN.mid,
+    hair: HAIR.chestnut,
+    style: 'cap',
+    hat: hex('#e05030'),
+    shirt: hex('#f09030'),
+    pants: hex('#405080'),
+  },
+  fran: {
+    skin: SKIN.tan,
+    hair: HAIR.blond,
+    style: 'short',
+    shirt: hex('#48a068'),
+    pants: hex('#404840'),
+  },
+};
+
 /** A look for a sprite name that has none in {@link NPC_LOOKS} (picked from the name, so it is stable). */
 export function lookFor(name: string): Look {
   const known = NPC_LOOKS[name];

@@ -20,6 +20,8 @@ export const speciesSchema = z.strictObject({
   cry: soundPathSchema,
   stats: statsSchema,
   attacks: z.array(idSchema).min(1, 'needs 1 to 3 attacks').max(3, 'needs 1 to 3 attacks'),
+  /** When true, this species is offered as a rival in the combat room (Sala de combate). Defaults to false. */
+  arena: z.boolean().optional(),
 });
 
 /** The whole file: an array of species. */

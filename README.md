@@ -13,6 +13,13 @@ beat seven bosses in a row on a board-game map of Valencia's landmarks.
 - All content is data (JSON + maps) and all art is drawn by code, so adding creatures, NPCs or whole zones needs no
   engine work.
 
+> **Current build — the combat room.** The game now boots straight into the **Sala de combate**: one screen where
+> you pick a flexymon to fight with and a custom rival to fight against, then battle it. The world, story mode,
+> shops and intro described below stay in the repo (and are still validated) but are set aside — not entered. To add
+> a rival, flag its species `"arena": true` in `flexymon.json` (see [docs/CONTENT.md](docs/CONTENT.md) › The combat
+> room). To bring the full game back, start `TitleScene` from `PreloadScene` again and widen the `testMatch` in
+> `playwright.config.ts`.
+
 Built with TypeScript, [Phaser 4](https://phaser.io/), Vite and zod; tested with Vitest and Playwright.
 
 ## Quick start

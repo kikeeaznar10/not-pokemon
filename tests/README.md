@@ -29,7 +29,7 @@ Exposed when `import.meta.env.DEV` is true or the build has `VITE_E2E=1`:
 | --- | --- |
 | `window.__GAME__` | The `Phaser.Game` instance (`isBooted`, `scene`, `config`…). |
 | `window.__E2E__.activeScenes()` | Keys of the active scenes, bottom to top. |
-| `window.__E2E__.currentScene()` | Key of the topmost active scene, ignoring the Debug overlay and the HUD (`'Title'`, `'Name'`, `'Intro'`, `'Overworld'`…), or `null`. |
+| `window.__E2E__.currentScene()` | Key of the topmost active scene, ignoring the Debug overlay and the HUD (`'Arena'`, `'Battle'`, `'Title'`, `'Overworld'`…), or `null`. |
 | `window.__E2E__.dataSummary()` | Counts per content collection, or `null` if data is not loaded. |
 | `window.__E2E__.dataErrors()` | The `file › path › message` lines shown by the ErrorScene (`[]` if not shown). |
 | `window.__E2E__.preloadComplete()` | True once Preload loaded every asset. |
@@ -45,6 +45,7 @@ Exposed when `import.meta.env.DEV` is true or the build has `VITE_E2E=1`:
 | `window.__E2E__.openChoice(options)` | Opens a ChoiceBox in the overworld (test helper). |
 | `window.__E2E__.choice()` / `choiceResult()` | Open choice box `{ options, cursor }` or `null`; the last result (index, `null` = cancelled with B, `undefined` = none yet). |
 | `window.__E2E__.startBattle(seed, species?, kind?)` | Starts a battle from the overworld against a fresh flexymon (`raton`, `wild` by default; `kind` `npc` greys out Huir); the RNG is seeded with `seed` when the battle starts. `false` if refused (locked, mid-step, box open). |
+| `window.__E2E__.arena()` | The combat room (Sala de combate): `{ ui ('fighter'/'rival'/'battle'), fighter (chosen species id or null), rivals (species ids flagged `arena`), menu { options[{label, enabled}], cursor } }`. `null` when the room is neither active nor sleeping. |
 | `window.__E2E__.battle()` | The battle screen: `{ kind, phase, result, round, ui ('anim'/'main'/'attack'/'team'/'catch'/'end'; `catch` = the Llevármelo/Dejarlo choice after a wild win, shown in `menu`), menu { options[{label, enabled}], cursor }, message, player, opponent }`; each side `{ uid, speciesId, name, hp, maxHp (logic), shownHp (bar), hpText }`. `null` outside a battle. |
 | `window.__E2E__.team()` / `setTeam(members)` | The team in the game state; replace it with fresh flexymon `[{ speciesId, currentHp? }]`. |
 | `window.__E2E__.party()` | `{ team, storage, teamSlots }` from the game state (copies). |

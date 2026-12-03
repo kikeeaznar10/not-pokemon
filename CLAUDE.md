@@ -4,6 +4,14 @@ Flexymon is an open-source browser game (desktop + mobile, landscape) in the sty
 monster-collecting RPGs, set in a cartoon Valencia region. The game is complete; sessions now add features, content
 and fixes.
 
+**Current build — the combat room.** The game boots straight into the **Sala de combate** (`src/scenes/arena-scene.ts`):
+one screen where the player picks a flexymon to fight with and a custom rival (a species flagged `arena: true` in
+`flexymon.json`) to fight against, then battles it. The rest — the overworld, story realm, shops and intro — stays
+in the repo and is still validated, but is not entered (Preload starts `ArenaScene` instead of `TitleScene`). Only
+the combat room's e2e specs run (`playwright.config.ts` › `testMatch`: `smoke` + `arena`); the set-aside specs stay
+but are not collected. The rules below still describe the full engine, which is intact as reference. To re-expand,
+start `TitleScene` from `PreloadScene` again and widen `testMatch`.
+
 **The documentation is the source of truth:** `README.md`, `CONTRIBUTING.md` and `docs/`:
 
 | Doc | Covers |

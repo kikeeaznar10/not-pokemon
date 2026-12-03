@@ -54,25 +54,34 @@ Four rules hold the code together:
 3. On success → `setGameData()` stores a deeply frozen `GameData` with lookup maps (`data.flexymon.get('portatil')`),
    and **`Preload`** loads every image and sound the data names, using the asset's path as its Phaser key (sounds
    try `.ogg` then `.mp3`; sprites come from the atlas when it exists).
-4. Preload launches the always-on **`Hud`** and **`Debug`** (when enabled) scenes and starts **`Title`**.
+4. Preload launches the always-on **`Hud`** and **`Debug`** (when enabled) scenes and starts **`Arena`**, the combat
+   room (Sala de combate) — this build's only screen. The Title / world / story scenes below stay registered but are
+   not entered; widen `PreloadScene` and `playwright.config.ts` to bring them back.
 
 ## Scenes
 
+The shipped flow is just the combat room and its battles:
+
 ```
-Boot ─► Preload ─► Title ─► Name ─► Intro ─► Overworld ◄──────────────┐
-  └─► Error                 └─(Continuar)─────────► │                 │
-                                                    ├─► Battle ───────┤  (Overworld sleeps; wakes on battle:ended)
-                                                    ├─► Car ──────────┤  (sleeps; restarts at the arrival on car:ended)
-                                                    ├─► Shop / Storage / Menu  (launched over the paused Overworld;
-                                                    │                           overlay:closed resumes it)
-                                                    └─► Story ─► Battle (Story sleeps; wakes on battle:ended)
-                                                     (mystery door;  ├─► StoryTeam / Shop (over the paused Story)
-                                                      replaces it)   └─► Overworld (Volver al juego)
+Boot ─► Preload ─► Arena ◄───────────────────┐
+  └─► Error         └─► Battle (kind npc) ────┘  (Arena sleeps; wakes on battle:ended, offers the next rival)
+```
+
+The set-aside scenes (not entered in this build, but still registered and wired):
+
+```
+Title ─► Name ─► Intro ─► Overworld ◄──────────────┐
+      └─(Continuar)──────────► │                    │
+                               ├─► Battle ──────────┤  (Overworld sleeps; wakes on battle:ended)
+                               ├─► Car ─────────────┤  (sleeps; restarts at the arrival on car:ended)
+                               ├─► Shop / Storage / Menu  (over the paused Overworld; overlay:closed resumes it)
+                               └─► Story ─► Battle (Story sleeps; wakes on battle:ended)
 Hud (save icon) and Debug (F2 overlay) run on top of everything.
 ```
 
 | Scene | Job |
 | --- | --- |
+| `Arena` | The combat room (this build's entry): pick a fighter and a custom rival, then battle. |
 | `Title` | Title image, *Continuar* (only with a valid save) / *Nueva partida*. |
 | `Name` | Letter grid or physical keyboard; 1–10 letters. |
 | `Intro` | Runs the `intro.json` script on the spawn map, builds the new game, hands over the starter. |

@@ -32,14 +32,22 @@ Every pull request must pass all of them (see `CONTRIBUTING.md`).
 
 ## Browser tests (Playwright)
 
-`npx playwright test` builds the game with `VITE_E2E=1` (which turns on the test hooks), serves `dist/` and runs every
-spec on four profiles: `desktop`, `android` and `iphone` (portrait) and `android-landscape`. In cloud containers
-Chromium is pre-installed; don't run `playwright install`. Headless Chromium renders WebGL in software (SwiftShader,
-set in `playwright.config.ts`); a black canvas usually means WebGL failed to start, so check the console first.
+`npx playwright test` builds the game with `VITE_E2E=1` (which turns on the test hooks), serves `dist/` and runs the
+collected specs on four profiles: `desktop`, `android` and `iphone` (portrait) and `android-landscape`. In cloud
+containers Chromium is pre-installed; don't run `playwright install`. Headless Chromium renders WebGL in software
+(SwiftShader, set in `playwright.config.ts`); a black canvas usually means WebGL failed to start, so check the
+console first.
+
+**This build ships only the combat room, so only its specs run.** `playwright.config.ts` has a `testMatch` that
+collects just **`smoke.spec.ts`** and **`arena.spec.ts`**. Every other spec in the table below exercises the
+set-aside world / story / shops / title: it stays in `tests/e2e/` but is **not run**. Widen `testMatch` to bring
+them back. On Windows the default `webServer` command uses a POSIX env prefix, so run with
+`E2E_SERVER_CMD="npx vite preview --outDir dist --port 4173 --strictPort"` after `VITE_E2E=1 npm run build`.
 
 | Spec | Covers |
 | --- | --- |
-| `smoke.spec.ts` | The game boots. |
+| `smoke.spec.ts` | The game boots (into the combat room). **Run.** |
+| `arena.spec.ts` | The combat room on the real world: boots in, the fighter / rival pick menus, B goes back, choosing a rival starts an arena battle (no save). Also proves the real content loads. **Run.** |
 | `title-screen.spec.ts` | 16:9 canvas, scaling without blur. |
 | `data-validation.spec.ts` | Valid data loads; a broken id shows the red error screen. |
 | `overworld.spec.ts` | Grid movement, walls, tap to turn, F2 coordinates. |

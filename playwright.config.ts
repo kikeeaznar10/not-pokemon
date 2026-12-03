@@ -28,6 +28,10 @@ const allowPortrait = {
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // This build ships only the combat room (Sala de combate), so only its e2e specs run: smoke (a clean boot)
+  // and arena (the room on the real world, which also proves the real content loads). The specs for the
+  // set-aside world / story / shops / title stay in tests/e2e but are not collected. Widen this to run them.
+  testMatch: ['**/smoke.spec.ts', '**/arena.spec.ts'],
   timeout: 30_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

@@ -5,15 +5,16 @@
  * back to the MP3 with the same name (also the title image, the intro coworker and the jingle, all
  * listed by `collectAssets`). Sprites held by the sprite atlas (`src/data/atlas.ts`) come from that one image
  * and are copied into textures under their own paths. When done it emits `game:ready`, launches the HudScene (save icon) and
- * the DebugScene when debugging is enabled, and starts the TitleScene, which reads the save.
+ * the DebugScene when debugging is enabled, and starts the ArenaScene (the Sala de combate, this build's entry
+ * point; the Title / world / story scenes stay registered but are not entered).
  */
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, TILE_SIZE } from '../config/game';
 import { PLAYER_SPRITE } from '../world/player';
 import { BOOT_SCENE } from './boot-scene';
+import { ARENA_SCENE } from './arena-scene';
 import { DEBUG_SCENE, debugEnabled } from './debug-scene';
 import { HUD_SCENE } from './hud-scene';
-import { TITLE_SCENE } from './title-scene';
 import { events } from '../core/events';
 import { error, log } from '../core/log';
 import { collectAssets } from '../data/assets';
@@ -89,7 +90,7 @@ export class PreloadScene extends Phaser.Scene {
     this.complete = true;
     log('Preload complete');
     events.emit('game:ready');
-    this.scene.start(TITLE_SCENE);
+    this.scene.start(ARENA_SCENE);
   }
 
   /**

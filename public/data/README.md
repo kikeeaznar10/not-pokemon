@@ -27,7 +27,8 @@ Validated at boot by the zod schemas in `src/data/schemas/` (one per file), then
 - Visible texts and dialogue lines must not be empty; dialogue lists need at least one line.
 - Image paths match `assets/….png`; sound paths match `assets/….ogg` (or `.mp3`) and both an `.ogg` and an `.mp3`
   with the same name are loaded; zone `file` matches `maps/….tmj`.
-- `flexymon.json`: stats whole 1–999, 1–3 attacks.
+- `flexymon.json`: stats whole 1–999, 1–3 attacks; optional `arena` boolean (`true` makes the species a rival in
+  the combat room, see [CONTENT.md](../../docs/CONTENT.md) › The combat room).
 - `attacks.json`: accuracy 1–100; damage power 1–200; heal percent 1–100; buff/debuff stat
   attack|defense|speed, percent 1–100, turns 1–9; heal/buff target `self`, damage/debuff target `enemy`;
   `effectMessage` (optional, non-empty text) only on buff/debuff attacks.

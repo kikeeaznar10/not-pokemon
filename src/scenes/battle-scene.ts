@@ -35,6 +35,9 @@
  * - Story realm boss battles (started with `story`): the team and a copy of the loadout come from the story state;
  *   at the end `afterStoryBattle` heals the team and counts a first win against the waiting boss, the story slot is
  *   saved, and there is no reward, catch, Losing rule or main-game save. The StoryScene wakes on `battle:ended`.
+ * - Combat-room battles (started with `arena: true`): a sparring match. The team and bag come from the game state
+ *   the ArenaScene set; the end writes nothing back and skips the main-game save, the Losing rule, the reward and the
+ *   catch. The ArenaScene wakes on `battle:ended` and offers the next rival.
  * - While the debug menu (`debug:menu`) is open, the battle ignores input.
  */
 import Phaser from 'phaser';
@@ -98,6 +101,11 @@ export interface BattleSceneData {
    * a copy of the loadout), and the end runs `afterStoryBattle` instead of rewards or the Losing rule.
    */
   story?: { at: number };
+  /**
+   * A combat-room (Sala de combate) sparring match: the team and bag come from the game state the ArenaScene set.
+   * The end writes nothing back and skips the main-game save, the Losing rule, the NPC reward and the catch offer.
+   */
+  arena?: boolean;
 }
 
 /**
@@ -171,6 +179,7 @@ export class BattleScene extends Phaser.Scene {
   private kind: BattleKind = 'wild';
   private npcId: string | undefined;
   private story: { at: number } | undefined;
+  private arena = false;
   private sides!: Record<Side, SideDisplay>;
   private dialog!: DialogBox;
   private menu!: GridMenu;
@@ -194,6 +203,7 @@ export class BattleScene extends Phaser.Scene {
     this.kind = data.kind;
     this.npcId = data.npcId;
     this.story = data.story;
+    this.arena = data.arena ?? false;
     if (data.seed !== undefined) rng.seed(data.seed);
     if (this.story) {
       const ss = storyState();
@@ -545,6 +555,11 @@ export class BattleScene extends Phaser.Scene {
       log(`Battle: story stop ${this.story.at} ended (${result})`);
       return this.leave(result);
     }
+    // Sala de combate: a sparring match leaves the game state untouched (no save, no Losing rule, no reward, no catch).
+    if (this.arena) {
+      log(`Battle: arena ended (${result})`);
+      return this.leave(result);
+    }
     let gs = { ...gameState(), team: this.battle.player.team, items: { ...this.battle.items } };
     if (result === 'lose') gs = loseBattle(gs, data);
     setGameState(gs);
@@ -599,8 +614,8 @@ export class BattleScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.fadeOut(END_FADE_MS, 0, 0, 0);
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      // A story battle already saved the story's own slot; the main game did not change.
-      if (!this.story) events.emit('save:request', { reason: 'battle' });
+      // A story or arena battle leaves the main game's save alone (the story saved its own slot earlier).
+      if (!this.story && !this.arena) events.emit('save:request', { reason: 'battle' });
       events.emit('battle:ended', { result });
       this.scene.stop();
     });

@@ -27,6 +27,7 @@ import { HUD_SCENE, type HudScene } from './scenes/hud-scene';
 import { MENU_SCENE, type MenuScene, type MenuView } from './scenes/menu-scene';
 import type { BattleKind } from './logic/battle';
 import { createInstance, type FlexymonInstance } from './logic/instance';
+import { ARENA_SCENE, type ArenaScene, type ArenaView } from './scenes/arena-scene';
 import { BATTLE_SCENE, type BattleScene, type BattleView } from './scenes/battle-scene';
 import { CAR_SCENE, lastCarTrip, type CarScene, type CarTripView } from './scenes/car-scene';
 import { DEBUG_SCENE, type DebugScene, type ReloadStatus } from './scenes/debug-scene';
@@ -214,6 +215,8 @@ export interface E2EHooks {
    * (locked, mid-step, a box open, not in the overworld).
    */
   startBattle(seed: number, speciesId?: string, kind?: BattleKind): boolean;
+  /** The combat room (ui, chosen fighter, rival ids, open pick menu) while it runs or sleeps; else `null`. */
+  arena(): ArenaView | null;
   /** The battle screen as data (ui, menu, message, both sides' logic HP and shown HP), or `null`. */
   battle(): BattleView | null;
   /** The player's team in the game state. */
@@ -382,6 +385,10 @@ if (import.meta.env.DEV || import.meta.env.VITE_E2E === '1') {
     choiceResult: () => overworld()?.choiceResult(),
     startBattle: (seed, speciesId = 'raton', kind = 'wild') =>
       overworld()?.startBattle({ speciesId, kind, seed }) ?? false,
+    arena: () =>
+      game.scene.isActive(ARENA_SCENE) || game.scene.isSleeping(ARENA_SCENE)
+        ? (game.scene.getScene(ARENA_SCENE) as ArenaScene).view()
+        : null,
     battle: () =>
       game.scene.isActive(BATTLE_SCENE) ? (game.scene.getScene(BATTLE_SCENE) as BattleScene).view() : null,
     team: () => structuredClone(gameState().team),

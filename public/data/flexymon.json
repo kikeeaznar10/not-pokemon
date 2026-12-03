@@ -218,7 +218,8 @@
       "defense": 16,
       "speed": 20
     },
-    "attacks": ["vas_al_bano", "culebra", "punalada_trapera"]
+    "attacks": ["vas_al_bano", "culebra", "punalada_trapera"],
+    "arena": true
   },
   {
     "id": "ferrando",
@@ -235,7 +236,8 @@
       "defense": 19,
       "speed": 18
     },
-    "attacks": ["puerta", "ceo", "cesiiall"]
+    "attacks": ["puerta", "ceo", "cesiiall"],
+    "arena": true
   },
   {
     "id": "manu",
@@ -252,7 +254,8 @@
       "defense": 14,
       "speed": 22
     },
-    "attacks": ["figamolla", "menos_600_euros", "pais_valencia"]
+    "attacks": ["figamolla", "menos_600_euros", "pais_valencia"],
+    "arena": true
   },
   {
     "id": "fran",
@@ -269,6 +272,7 @@
       "defense": 16,
       "speed": 18
     },
-    "attacks": ["buencha", "te_meto_una", "al_uso_bro"]
+    "attacks": ["buencha", "te_meto_una", "al_uso_bro"],
+    "arena": true
   }
 ]

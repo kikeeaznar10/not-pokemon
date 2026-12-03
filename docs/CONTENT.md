@@ -86,6 +86,9 @@ JSON (content text is not duplicated in `es.json`).
    - `stats`: whole numbers 1–999. Balance guide: the four stats add up to **60–100** for species met on the
      Valencia side and **100–140** for the Murcia side (`tests/data/world.test.ts` enforces this).
    - `attacks`: 1–3 attack ids.
+   - `arena` (optional, default `false`): `true` offers the species as a rival in the combat room (Sala de
+     combate — this build's only screen; see *The combat room*). The custom "person" flexymon (Ferri, Ferrando,
+     Manu, Fran) set it; mark a new one the same way to add it to the room.
 3. **Art and sound.** Run `npm run art` and `npm run placeholders`. A new id gets a generic round creature in its own
    colour and a beep for its cry. For a real look, either drop PNGs at those paths (front / back 64 × 64, icon
    16 × 16) or add a drawing for the id to `SPECIES` in `tools/art/flexymon.ts` and run `npm run art -- --force`
@@ -98,6 +101,18 @@ JSON (content text is not duplicated in `es.json`).
    - and/or in an enemy NPC's `team`.
 
    The world test requires every species except the starter to be met in the wild somewhere.
+
+## The combat room
+
+This build ships only the **Sala de combate** (`src/scenes/arena-scene.ts`), the screen the game boots into. The
+rest of the content — the world maps, enemy NPCs, shops, the intro and the story realm — stays in the repo and is
+still validated, but is not entered. The room lets the player pick any flexymon to fight with and a custom rival to
+fight against, then runs a normal battle (no catching, no euros, no save).
+
+To add a rival to the room, give its species `"arena": true` in `flexymon.json` (see *Add a flexymon*). Any species
+can be chosen as the player's fighter, flagged or not. The two lists keep `flexymon.json`'s order
+(`src/logic/arena.ts`: `arenaRivals`, `arenaFighters`). No other content is needed for a creature to show up in the
+room — the wild encounter and enemy-NPC wiring above only matters for the set-aside world.
 
 ## Add an attack
 

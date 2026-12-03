@@ -3,6 +3,7 @@
  * Everything in the game is positioned in units of this 512 × 288 base (16 × 9 tiles of 32 px).
  */
 import Phaser from 'phaser';
+import { ArenaScene } from '../scenes/arena-scene';
 import { BattleScene } from '../scenes/battle-scene';
 import { BootScene } from '../scenes/boot-scene';
 import { CarScene } from '../scenes/car-scene';
@@ -44,14 +45,15 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
     // Scenes never read the keyboard: the Input service (src/core/input.ts) does. Pointer/touch stay on.
     input: { keyboard: false },
     // No physics: movement is grid-based and handled by the game rules.
-    // Title, Name and Intro come before the overworld. Shop, Storage and Menu draw over the paused overworld. Hud (the save icon) draws over
-    // every game scene; DebugScene is last so it draws on top of everything. Car replaces the sleeping
-    // overworld during the Audi trip, like Battle. Story (the story realm's map) replaces the overworld behind the
-    // mystery door, so it comes before the scenes drawn over it (Battle, Shop, StoryTeam).
+    // Arena (the Sala de combate) is this build's entry: Preload starts it. The world/story/shop/intro scenes stay
+    // registered but are not entered. Battle draws over the sleeping Arena (or Overworld / Story). Shop, Storage and
+    // Menu draw over the paused overworld. Hud (the save icon) draws over every game scene; DebugScene is last so it
+    // draws on top of everything. Car replaces the sleeping overworld during the Audi trip, like Battle.
     scene: [
       BootScene,
       PreloadScene,
       ErrorScene,
+      ArenaScene,
       TitleScene,
       NameScene,
       IntroScene,

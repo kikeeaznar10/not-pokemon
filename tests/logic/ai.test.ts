@@ -54,10 +54,16 @@ describe('opponent AI', () => {
     // actualizacion is a heal, compilar a damage attack. Below full HP both weigh in; weighted index 0 = the first.
     const attacks = [atk('actualizacion'), atk('compilar')];
     expect(
-      chooseOpponentAttack({ kind: 'arena', attacks, currentHp: 20, maxHp: 40 }, scriptedRng({ weighted: [0] })),
+      chooseOpponentAttack(
+        { kind: 'arena', attacks, currentHp: 20, maxHp: 40 },
+        scriptedRng({ weighted: [0] }),
+      ),
     ).toBe('actualizacion');
     expect(
-      chooseOpponentAttack({ kind: 'arena', attacks, currentHp: 20, maxHp: 40 }, scriptedRng({ weighted: [1] })),
+      chooseOpponentAttack(
+        { kind: 'arena', attacks, currentHp: 20, maxHp: 40 },
+        scriptedRng({ weighted: [1] }),
+      ),
     ).toBe('compilar');
   });
 
@@ -65,7 +71,10 @@ describe('opponent AI', () => {
     // At full HP the heal is dropped, so the only weighted choice is the damage attack, whatever the order.
     const attacks = [atk('actualizacion'), atk('compilar')];
     expect(
-      chooseOpponentAttack({ kind: 'arena', attacks, currentHp: 40, maxHp: 40 }, scriptedRng({ weighted: [0] })),
+      chooseOpponentAttack(
+        { kind: 'arena', attacks, currentHp: 40, maxHp: 40 },
+        scriptedRng({ weighted: [0] }),
+      ),
     ).toBe('compilar');
   });
 

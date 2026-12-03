@@ -1,15 +1,24 @@
 // Checks the combat room (Sala de combate), this build's entry point: the game boots straight into the
-// Arena on the REAL world, the fighter and rival pick menus work, B goes back, and choosing a rival starts
-// an arena battle (kind npc) against that custom flexymon with the chosen fighter — writing no save.
-// The room reads the real content (its rivals are flexymon.json species flagged `arena`), so this spec drops
-// the test-world switch (playwright.config.ts sets it for the older specs) before the page loads.
+// Arena on the REAL world, offers the custom flexymon to play as, drops you into a room with the OTHER
+// custom flexymon as rivals, and walking up to one and talking (two messages) starts an arena battle
+// against it — writing no save. The room reads the real content (arena species in flexymon.json), so
+// this spec drops the test-world switch (playwright.config.ts sets it for the older specs) before loading.
 import { test, expect, type Page } from '@playwright/test';
 
+interface Tile {
+  x: number;
+  y: number;
+  facing: string;
+  moving: boolean;
+}
 interface ArenaView {
-  ui: 'fighter' | 'rival' | 'battle';
+  ui: 'select' | 'room' | 'battle';
   fighter: string | null;
-  rivals: string[];
+  roster: string[];
+  rivals: { id: string; x: number; y: number }[];
+  player: Tile | null;
   menu: { options: { label: string; enabled: boolean }[]; cursor: number } | null;
+  dialog: { full: string } | null;
 }
 interface BattleView {
   kind: string;
@@ -27,7 +36,7 @@ const arena = (page: Page) => hook<ArenaView | null>(page, 'arena');
 const battle = (page: Page) => hook<BattleView | null>(page, 'battle');
 const scene = (page: Page) => hook<string | null>(page, 'currentScene');
 
-/** Press a key and give the game a few frames to see it (a menu ignores input on the frame it opens). */
+/** Press a key and give the game a few frames to see it (a menu/box ignores input on the frame it opens). */
 async function press(page: Page, key: string): Promise<void> {
   await page.evaluate(
     () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
@@ -53,41 +62,75 @@ async function openRoom(page: Page): Promise<string[]> {
   return errors;
 }
 
-test('boots into the combat room offering the custom flexymon as rivals', async ({ page }, testInfo) => {
+/** One step up (turning first if needed), resolving once the player stands on the tile above, not moving. */
+async function stepUp(page: Page): Promise<void> {
+  const before = (await arena(page))!.player!;
+  if (before.facing !== 'up') {
+    await press(page, 'ArrowUp');
+    await expect.poll(async () => (await arena(page))?.player?.facing).toBe('up');
+  }
+  const target = { x: before.x, y: before.y - 1 };
+  await press(page, 'ArrowUp');
+  await expect
+    .poll(async () => {
+      const p = (await arena(page))?.player;
+      return p ? { x: p.x, y: p.y, moving: p.moving } : null;
+    })
+    .toEqual({ ...target, moving: false });
+}
+
+test('boots into the combat room offering the custom flexymon as characters', async ({ page }, testInfo) => {
   const errors = await openRoom(page);
 
   const view = await arena(page);
-  expect(view?.ui).toBe('fighter');
-  // Only the custom "person" flexymon (flexymon.json › arena: true) take part, on both sides.
-  expect(view?.rivals).toEqual(expect.arrayContaining(['ferri', 'ferrando', 'manu', 'fran']));
-  // The fighter menu is the same custom roster: no built-in species (Portátil, Ratón…) to pick.
-  expect(view?.menu?.options.length).toBe(view!.rivals.length);
+  expect(view?.ui).toBe('select');
+  // Only the custom "person" flexymon (flexymon.json › arena: true) are pickable: no built-ins.
+  expect(view?.roster).toEqual(expect.arrayContaining(['ferri', 'ferrando', 'manu', 'fran']));
+  expect(view?.menu?.options.length).toBe(view!.roster.length);
+  expect(view?.player).toBeNull();
 
-  await page.screenshot({ path: testInfo.outputPath(`arena-${testInfo.project.name}.png`) });
+  await page.screenshot({ path: testInfo.outputPath(`arena-select-${testInfo.project.name}.png`) });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('A picks a fighter then a rival and starts an arena battle; B goes back', async ({ page }) => {
+test('pick a character, walk to a rival, talk (two messages) and fight it; no save', async ({
+  page,
+}, testInfo) => {
   const errors = await openRoom(page);
 
-  // A on the first fighter (ferri, first custom flexymon in file order) → rival menu.
+  // A on the first character (ferri, first in file order) → the room, with the other three as rivals.
   await press(page, 'z');
-  await expect.poll(async () => (await arena(page))?.ui).toBe('rival');
-  expect((await arena(page))?.fighter).toBe('ferri');
+  await expect.poll(async () => (await arena(page))?.ui).toBe('room');
+  const room = (await arena(page))!;
+  expect(room.fighter).toBe('ferri');
+  expect(room.rivals.map((r) => r.id).sort()).toEqual(['ferrando', 'fran', 'manu']);
+  // A rival stands straight above the spawn (same column): walk up to it.
+  const ahead = room.rivals.find((r) => r.x === room.player!.x);
+  expect(ahead, 'a rival should stand in the spawn column').toBeTruthy();
 
-  // B goes back to the fighter menu, then A again to return to the rival menu.
-  await press(page, 'x');
-  await expect.poll(async () => (await arena(page))?.ui).toBe('fighter');
-  await press(page, 'z');
-  await expect.poll(async () => (await arena(page))?.ui).toBe('rival');
+  // Walk up until standing right below that rival (it blocks the tile, so the player stops one short).
+  while ((await arena(page))!.player!.y > ahead!.y + 1) await stepUp(page);
+  await page.screenshot({ path: testInfo.outputPath(`arena-room-${testInfo.project.name}.png`) });
 
-  // A on the first rival (ferri) starts an arena battle: our fighter vs that custom flexymon.
+  // A talks: two messages appear, then the battle starts.
   await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.dialog).not.toBeNull();
+  const seen: string[] = [];
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    const d = (await arena(page))?.dialog;
+    if (!d) break;
+    if (seen.at(-1) !== d.full) seen.push(d.full);
+    await press(page, 'z');
+  }
+  expect(seen.length).toBe(2); // exactly the two taunt lines
+
+  // The battle is an arena match: our fighter (ferri) vs the rival we talked to.
   await expect.poll(() => scene(page)).toBe('Battle');
   const b = await battle(page);
   expect(b?.kind).toBe('arena');
   expect(b?.player.speciesId).toBe('ferri');
-  expect(b?.opponent.speciesId).toBe('ferri');
+  expect(b?.opponent.speciesId).toBe(ahead!.id);
 
   // A sparring match writes no save.
   expect(await hook<string | null>(page, 'savedGame')).toBeNull();

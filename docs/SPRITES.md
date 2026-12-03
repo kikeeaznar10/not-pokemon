@@ -59,6 +59,12 @@ The front shows a face (eyes, mouth, blush); the back shows the object's rear (c
 
 Folder: `public/assets/sprites/flexymon/`, e.g. `raton_front.png`, `raton_back.png`, `raton_icon.png`.
 
+**Combat-room characters (the four people).** A flexymon that walks the combat room (Ferri, Ferrando, Manu, Fran)
+also wants a 64 × 128 **walk sheet** — the same layout as the player and NPCs (see *Player and NPCs*), referenced as
+`sprite.overworld` in `flexymon.json` (e.g. `ferri_overworld.png` in the flexymon folder). Without one, the `front`
+sprite is shown as a still token that never turns. Each may also have an optional one-shot **taunt clip** (`taunt.sound`,
+an `assets/….ogg`) played when it speaks its two pre-fight lines; without it, only the typing voice (its `cry`) plays.
+
 ## Player and NPCs (41 walk sheets)
 
 Every character is one 64 × 128 walk sheet: 8 frames of 32 × 32, designed at 16 × 16 per frame and scaled ×2.

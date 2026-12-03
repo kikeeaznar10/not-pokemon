@@ -9,13 +9,16 @@ If you change a rule, change this file, the code and the test in the same commit
 ## Current build: the combat room
 
 The shipped game is the **Sala de combate** (`src/scenes/arena-scene.ts`), reached straight from boot. Only the
-custom flexymon (species flagged `arena: true` in `flexymon.json`) take part, on both sides: the player picks one to
-fight with and one to fight against, then fights a normal battle under the rules below — kind `arena` (no fleeing,
-no catching; the rival's weighted AI above), with a throwaway team of just the chosen fighter, no euros, no items
-and **no save**. Winning or losing
-returns to the rival menu to fight again. The pillars and systems below (free wandering, catching, merging, the
-economy, the story realm…) remain implemented and validated, but their scenes are set aside in this build. The
-roster comes from `arenaRoster` in `src/logic/arena.ts`.
+custom flexymon (species flagged `arena: true` in `flexymon.json`) take part. The player **picks a character** on a
+full-screen menu, then **walks a one-screen room** (grid movement, like the overworld) where the OTHER custom
+flexymon stand as rivals (option A: never a copy of yourself; layout and placement in `src/logic/arena-room.ts`).
+Standing in front of a rival and pressing A makes it say its two `taunt` lines (with its `cry` as the typing voice
+and its optional one-shot clip), then starts a normal battle under the rules below — kind `arena` (no fleeing,
+no catching; the rival's weighted AI above), with a throwaway team of just the chosen character, no euros, no items
+and **no save**. Winning or losing drops the player back in the room to fight another rival; B on the floor returns
+to the character select. The pillars and systems below (free wandering, catching, merging, the economy, the story
+realm…) remain implemented and validated, but their scenes are set aside in this build. The pickable roster comes
+from `arenaRoster` in `src/logic/arena.ts`; the rivals from `roomRivals` in `src/logic/arena-room.ts`.
 
 ## Design pillars
 

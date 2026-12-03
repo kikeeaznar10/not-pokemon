@@ -12,16 +12,37 @@ export const statsSchema = z.strictObject({
   speed: statSchema,
 });
 
-/** One species. Sprites: front/back 64×64, icon 16×16. */
+/**
+ * Two lines a combat-room rival says before fighting, plus an optional one-shot sound clip played when
+ * it speaks (on top of the typing voice, which is the species `cry`). 1–2 lines.
+ */
+export const tauntSchema = z.strictObject({
+  lines: z.array(textSchema).min(1, 'needs 1 or 2 lines').max(2, 'needs 1 or 2 lines'),
+  sound: soundPathSchema.optional(),
+});
+
+/**
+ * One species. Sprites: front/back 64×64, icon 16×16; the optional `overworld` is a 64×128 walk sheet
+ * (2 columns stand/stride × 4 rows down/left/right/up, like the player's) used when the species walks
+ * around the combat room — without one its `front` sprite is shown as a still token.
+ */
 export const speciesSchema = z.strictObject({
   id: idSchema,
   name: textSchema,
-  sprite: z.strictObject({ front: imagePathSchema, back: imagePathSchema, icon: imagePathSchema }),
+  sprite: z.strictObject({
+    front: imagePathSchema,
+    back: imagePathSchema,
+    icon: imagePathSchema,
+    overworld: imagePathSchema.optional(),
+  }),
   cry: soundPathSchema,
   stats: statsSchema,
   attacks: z.array(idSchema).min(1, 'needs 1 to 3 attacks').max(3, 'needs 1 to 3 attacks'),
-  /** When true, this species is offered as a rival in the combat room (Sala de combate). Defaults to false. */
+  /** When true, this species takes part in the combat room (Sala de combate) as a pickable character and
+   * a rival. Defaults to false. */
   arena: z.boolean().optional(),
+  /** What this character says before a combat-room fight (two messages); see {@link tauntSchema}. */
+  taunt: tauntSchema.optional(),
 });
 
 /** The whole file: an array of species. */
@@ -29,3 +50,4 @@ export const flexymonFileSchema = z.array(speciesSchema);
 
 export type Stats = z.infer<typeof statsSchema>;
 export type Species = z.infer<typeof speciesSchema>;
+export type Taunt = z.infer<typeof tauntSchema>;

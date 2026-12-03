@@ -219,7 +219,10 @@
       "speed": 20
     },
     "attacks": ["vas_al_bano", "culebra", "punalada_trapera"],
-    "arena": true
+    "arena": true,
+    "taunt": {
+      "lines": ["¿Listo? Como te pille te hago una puñalada trapera.", "Va, no te enfades luego."]
+    }
   },
   {
     "id": "ferrando",
@@ -237,7 +240,10 @@
       "speed": 18
     },
     "attacks": ["puerta", "ceo", "cesiiall"],
-    "arena": true
+    "arena": true,
+    "taunt": {
+      "lines": ["Soy el CEO de este combate.", "Cierra la puerta al salir, que vas a perder."]
+    }
   },
   {
     "id": "manu",
@@ -255,7 +261,10 @@
       "speed": 22
     },
     "attacks": ["figamolla", "menos_600_euros", "pais_valencia"],
-    "arena": true
+    "arena": true,
+    "taunt": {
+      "lines": ["¿600 euros? Ni de broma, chaval.", "Al lío, que no tengo todo el día."]
+    }
   },
   {
     "id": "fran",
@@ -273,6 +282,9 @@
       "speed": 18
     },
     "attacks": ["buencha", "te_meto_una", "al_uso_bro"],
-    "arena": true
+    "arena": true,
+    "taunt": {
+      "lines": ["Buencha, vamos al tema.", "Te meto una y al uso, bro."]
+    }
   }
 ]

@@ -38,7 +38,7 @@ Four rules hold the code together:
 | `src/logic/` | Every game rule, pure. | `src/logic/README.md` |
 | `src/scenes/` | One Phaser scene per screen. | `src/scenes/README.md` |
 | `src/ui/` | Reusable widgets: dialogue box, choice box, grid menu, HP bar, box frame, minimap, touch controls, portrait guard. | `src/ui/README.md` |
-| `src/world/` | Overworld objects: player, NPC actor, map drawing, camera bounds, music player. | `src/world/README.md` |
+| `src/world/` | Overworld objects: player, NPC actor, combat-room character, map drawing, camera bounds, music player. | `src/world/README.md` |
 | `src/i18n/` | `es.json` (every UI string) and `t()`. | — |
 | `public/` | Shipped as-is: `data/` (content), `maps/`, `assets/`, and the frozen `test-world/`. | `public/*/README.md` |
 | `tools/` | Node scripts (run with `tsx`): art, world builder, placeholders, atlas, offline build, test maps. | `tools/README.md` |
@@ -63,8 +63,8 @@ Four rules hold the code together:
 The shipped flow is just the combat room and its battles:
 
 ```
-Boot ─► Preload ─► Arena ◄───────────────────┐
-  └─► Error         └─► Battle (kind npc) ────┘  (Arena sleeps; wakes on battle:ended, offers the next rival)
+Boot ─► Preload ─► Arena ◄─────────────────────┐
+  └─► Error         └─► Battle (kind arena) ────┘  (Arena sleeps; wakes on battle:ended, back in the room)
 ```
 
 The set-aside scenes (not entered in this build, but still registered and wired):
@@ -81,7 +81,7 @@ Hud (save icon) and Debug (F2 overlay) run on top of everything.
 
 | Scene | Job |
 | --- | --- |
-| `Arena` | The combat room (this build's entry): pick a fighter and a custom rival, then battle. |
+| `Arena` | The combat room (this build's entry): pick a character, walk the room (`src/world/room-character.ts`), talk to a rival (two lines) and battle it. |
 | `Title` | Title image, *Continuar* (only with a valid save) / *Nueva partida*. |
 | `Name` | Letter grid or physical keyboard; 1–10 letters. |
 | `Intro` | Runs the `intro.json` script on the spawn map, builds the new game, hands over the starter. |

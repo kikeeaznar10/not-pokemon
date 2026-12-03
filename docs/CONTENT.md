@@ -86,9 +86,15 @@ JSON (content text is not duplicated in `es.json`).
    - `stats`: whole numbers 1–999. Balance guide: the four stats add up to **60–100** for species met on the
      Valencia side and **100–140** for the Murcia side (`tests/data/world.test.ts` enforces this).
    - `attacks`: 1–3 attack ids.
-   - `arena` (optional, default `false`): `true` offers the species as a rival in the combat room (Sala de
-     combate — this build's only screen; see *The combat room*). The custom "person" flexymon (Ferri, Ferrando,
-     Manu, Fran) set it; mark a new one the same way to add it to the room.
+   - `arena` (optional, default `false`): `true` makes the species a pickable character and a rival in the combat
+     room (Sala de combate — this build's only screen; see *The combat room*). The custom "person" flexymon (Ferri,
+     Ferrando, Manu, Fran) set it; mark a new one the same way to add it to the room.
+   - `taunt` (optional): the two lines this character says before a combat-room fight, as
+     `{ "lines": ["…", "…"], "sound": "assets/…ogg" }` — one or two `lines`, and an optional one-shot `sound` clip
+     played when it speaks (on top of the typing voice, which is the species `cry`). Without a `taunt`, a rival says
+     a single generic line (`arena.taunt_default`).
+   - `sprite.overworld` (optional): a 64 × 128 walk sheet (same layout as the player's; see [SPRITES.md](SPRITES.md))
+     used when the character walks around the combat room. Without one, the `front` sprite is shown as a still token.
 3. **Art and sound.** Run `npm run art` and `npm run placeholders`. A new id gets a generic round creature in its own
    colour and a beep for its cry. For a real look, either drop PNGs at those paths (front / back 64 × 64, icon
    16 × 16) or add a drawing for the id to `SPECIES` in `tools/art/flexymon.ts` and run `npm run art -- --force`
@@ -106,14 +112,18 @@ JSON (content text is not duplicated in `es.json`).
 
 This build ships only the **Sala de combate** (`src/scenes/arena-scene.ts`), the screen the game boots into. The
 rest of the content — the world maps, enemy NPCs, shops, the intro and the story realm — stays in the repo and is
-still validated, but is not entered. The room lets the player pick any flexymon to fight with and a custom rival to
-fight against, then runs a normal battle (no catching, no euros, no save).
+still validated, but is not entered. The player **picks a character** on a full-screen menu, then **walks around a
+one-screen room** where the OTHER custom flexymon stand as rivals; walking up to one and talking (its two `taunt`
+lines) starts a normal battle against it (no catching, no euros, no save). On the way back from a battle the player
+is still in the room and can fight the next rival. You never fight a copy of your own character ("option A").
 
-Only the custom flexymon take part in the room — both as the player's fighter and as the rival. To add one, give
+Only the custom flexymon take part in the room — both as the pickable characters and as the rivals. To add one, give
 its species `"arena": true` in `flexymon.json` (see *Add a flexymon*); the built-in species (Portátil, Ratón…) are
-not offered on either side. Both lists keep `flexymon.json`'s order (`src/logic/arena.ts`: `arenaRoster`, with
-`arenaRivals` / `arenaFighters` as its two uses). No other content is needed for a creature to show up in the
-room — the wild encounter and enemy-NPC wiring above only matters for the set-aside world.
+not offered. The pickable roster keeps `flexymon.json`'s order (`src/logic/arena.ts`: `arenaRoster` / `arenaFighters`);
+the rivals for a chosen character are the rest of that roster (`src/logic/arena-room.ts`: `roomRivals`, placed by
+`placeRivals`). Give a new character a `taunt` and a `sprite.overworld` walk sheet (both optional; see *Add a
+flexymon*) so it has lines and walks properly. No other content is needed — the wild encounter and enemy-NPC wiring
+above only matters for the set-aside world.
 
 ## Add an attack
 

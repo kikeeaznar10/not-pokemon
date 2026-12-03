@@ -109,9 +109,10 @@ rest of the content — the world maps, enemy NPCs, shops, the intro and the sto
 still validated, but is not entered. The room lets the player pick any flexymon to fight with and a custom rival to
 fight against, then runs a normal battle (no catching, no euros, no save).
 
-To add a rival to the room, give its species `"arena": true` in `flexymon.json` (see *Add a flexymon*). Any species
-can be chosen as the player's fighter, flagged or not. The two lists keep `flexymon.json`'s order
-(`src/logic/arena.ts`: `arenaRivals`, `arenaFighters`). No other content is needed for a creature to show up in the
+Only the custom flexymon take part in the room — both as the player's fighter and as the rival. To add one, give
+its species `"arena": true` in `flexymon.json` (see *Add a flexymon*); the built-in species (Portátil, Ratón…) are
+not offered on either side. Both lists keep `flexymon.json`'s order (`src/logic/arena.ts`: `arenaRoster`, with
+`arenaRivals` / `arenaFighters` as its two uses). No other content is needed for a creature to show up in the
 room — the wild encounter and enemy-NPC wiring above only matters for the set-aside world.
 
 ## Add an attack

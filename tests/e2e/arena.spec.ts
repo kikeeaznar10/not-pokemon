@@ -58,10 +58,10 @@ test('boots into the combat room offering the custom flexymon as rivals', async 
 
   const view = await arena(page);
   expect(view?.ui).toBe('fighter');
-  // The custom "person" flexymon (flexymon.json › arena: true) are the rivals.
+  // Only the custom "person" flexymon (flexymon.json › arena: true) take part, on both sides.
   expect(view?.rivals).toEqual(expect.arrayContaining(['ferri', 'ferrando', 'manu', 'fran']));
-  // Every species can be picked as a fighter, so the menu is longer than the rival list.
-  expect(view?.menu?.options.length ?? 0).toBeGreaterThan(view!.rivals.length);
+  // The fighter menu is the same custom roster: no built-in species (Portátil, Ratón…) to pick.
+  expect(view?.menu?.options.length).toBe(view!.rivals.length);
 
   await page.screenshot({ path: testInfo.outputPath(`arena-${testInfo.project.name}.png`) });
   expect(errors, errors.join('\n')).toEqual([]);
@@ -70,10 +70,10 @@ test('boots into the combat room offering the custom flexymon as rivals', async 
 test('A picks a fighter then a rival and starts an arena battle; B goes back', async ({ page }) => {
   const errors = await openRoom(page);
 
-  // A on the first fighter (portatil, first in file order) → rival menu.
+  // A on the first fighter (ferri, first custom flexymon in file order) → rival menu.
   await press(page, 'z');
   await expect.poll(async () => (await arena(page))?.ui).toBe('rival');
-  expect((await arena(page))?.fighter).toBe('portatil');
+  expect((await arena(page))?.fighter).toBe('ferri');
 
   // B goes back to the fighter menu, then A again to return to the rival menu.
   await press(page, 'x');
@@ -86,7 +86,7 @@ test('A picks a fighter then a rival and starts an arena battle; B goes back', a
   await expect.poll(() => scene(page)).toBe('Battle');
   const b = await battle(page);
   expect(b?.kind).toBe('npc');
-  expect(b?.player.speciesId).toBe('portatil');
+  expect(b?.player.speciesId).toBe('ferri');
   expect(b?.opponent.speciesId).toBe('ferri');
 
   // A sparring match writes no save.

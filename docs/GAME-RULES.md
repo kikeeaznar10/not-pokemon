@@ -8,13 +8,13 @@ If you change a rule, change this file, the code and the test in the same commit
 
 ## Current build: the combat room
 
-The shipped game is the **Sala de combate** (`src/scenes/arena-scene.ts`), reached straight from boot. The player
-picks a flexymon to fight with (any species) and a rival to fight against (a species flagged `arena: true` in
-`flexymon.json`), then fights a normal battle under the rules below — kind `npc` (no fleeing, no catching), with a
-throwaway team of just the chosen fighter, no euros, no items and **no save**. Winning or losing returns to the
-rival menu to fight again. The pillars and systems below (free wandering, catching, merging, the economy, the story
-realm…) remain implemented and validated, but their scenes are set aside in this build. Picking a rival uses
-`arenaRivals` / `arenaFighters` in `src/logic/arena.ts`.
+The shipped game is the **Sala de combate** (`src/scenes/arena-scene.ts`), reached straight from boot. Only the
+custom flexymon (species flagged `arena: true` in `flexymon.json`) take part, on both sides: the player picks one to
+fight with and one to fight against, then fights a normal battle under the rules below — kind `npc` (no fleeing, no
+catching), with a throwaway team of just the chosen fighter, no euros, no items and **no save**. Winning or losing
+returns to the rival menu to fight again. The pillars and systems below (free wandering, catching, merging, the
+economy, the story realm…) remain implemented and validated, but their scenes are set aside in this build. The
+roster comes from `arenaRoster` in `src/logic/arena.ts`.
 
 ## Design pillars
 

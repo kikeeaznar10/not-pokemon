@@ -4,9 +4,9 @@
  * story realm, shops and intro are set aside (their scenes stay registered but are never entered).
  *
  * Flow (`ui`):
- * - `fighter`: "Elige tu flexymon" — a full-screen menu of every species (`arenaFighters`), icon + name. A
- *   chooses; B does nothing (there is nowhere to go back to).
- * - `rival`: "Elige tu rival" — a menu of the species flagged `arena: true` (`arenaRivals`). A starts the
+ * - `fighter`: "Elige tu flexymon" — a full-screen menu of the custom flexymon (`arenaFighters`; only species
+ *   flagged `arena: true`, not the built-in ones), icon + name. A chooses; B does nothing (nowhere to go back to).
+ * - `rival`: "Elige tu rival" — a menu of the same custom flexymon (`arenaRivals`). A starts the
  *   battle; B goes back to the fighter menu.
  * - `battle`: a BattleScene (`kind: 'npc'`, `arena: true`) runs over this sleeping scene. On `battle:ended`
  *   the scene wakes and shows the rival menu again (same fighter), so the player can fight the next one.
@@ -110,11 +110,16 @@ export class ArenaScene extends Phaser.Scene {
     this.add.text(GAME_WIDTH / 2, 30, t('arena.title'), TITLE_STYLE).setOrigin(0.5);
   }
 
-  /** "Elige tu flexymon": every species. B does nothing (top level). */
+  /** "Elige tu flexymon": the custom flexymon. B does nothing (top level). */
   private openFighter(): void {
     this.ui = 'fighter';
     this.message.setVisible(false);
     const species = arenaFighters(getGameData().flexymon);
+    // No custom flexymon at all (e.g. the test world): show the message instead of an empty menu.
+    if (species.length === 0) {
+      this.message.setText(t('arena.no_rivals')).setVisible(true);
+      return;
+    }
     this.menu.open(this.rows(species), this.fullScreen(t('arena.pick_fighter')), {
       cancelable: false,
       onChoose: (i) => {

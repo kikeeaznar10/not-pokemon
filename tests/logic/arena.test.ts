@@ -32,8 +32,13 @@ describe('arenaRivals', () => {
 });
 
 describe('arenaFighters', () => {
-  it('returns every species, in file order, flagged or not', () => {
-    const data = map(sp('portatil'), sp('fran', true), sp('raton'));
-    expect(arenaFighters(data).map((s) => s.id)).toEqual(['portatil', 'fran', 'raton']);
+  it('returns only the flagged species (the custom flexymon), in file order', () => {
+    const data = map(sp('portatil'), sp('fran', true), sp('raton'), sp('manu', true));
+    expect(arenaFighters(data).map((s) => s.id)).toEqual(['fran', 'manu']);
+  });
+
+  it('matches the rival list (same roster on both sides)', () => {
+    const data = map(sp('portatil'), sp('ferri', true), sp('raton', false), sp('manu', true));
+    expect(arenaFighters(data).map((s) => s.id)).toEqual(arenaRivals(data).map((s) => s.id));
   });
 });

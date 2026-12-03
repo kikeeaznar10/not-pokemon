@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { lookFor, NPC_LOOKS } from '../../tools/art/characters';
 import { hasFlexymonArt } from '../../tools/art/flexymon';
 import { hasItemArt } from '../../tools/art/sprites';
+import { drawPersonSheet, PERSON_ART } from '../../tools/art/people';
 import { artFor, makeArt, PLAYER_PATH } from '../../tools/make-art';
 import { readAssetPaths, TITLE_IMAGE } from '../../tools/make-placeholders';
 
@@ -43,6 +44,15 @@ describe('make-art', () => {
       return false;
     });
     expect(missing).toEqual([]);
+  });
+
+  it('draws each combat-room person a 64 × 128 walk sheet, hand-drawn ones taking precedence', () => {
+    for (const id of ['ferri', 'ferrando', 'manu', 'fran'])
+      expect(size(artFor(`assets/sprites/flexymon/${id}_overworld.png`))).toEqual([64, 128]);
+    expect(Object.keys(PERSON_ART)).toContain('ferrando');
+    expect(artFor('assets/sprites/flexymon/ferrando_overworld.png')).toEqual(drawPersonSheet('ferrando'));
+    expect(drawPersonSheet('nadie')).toBeNull();
+    expect(artFor('assets/sprites/flexymon/portatil_overworld.png')).toBeNull();
   });
 
   it('never overwrites existing files without --force', () => {

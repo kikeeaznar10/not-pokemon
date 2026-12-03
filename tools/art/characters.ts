@@ -514,7 +514,8 @@ export const NPC_LOOKS: Record<string, Look> = {
 /**
  * Looks for the combat-room "person" flexymon (Ferri, Ferrando, Manu, Fran): recognisable GBA chibis for
  * walking the Sala de combate (`flexymon.json › sprite.overworld`), drawn by {@link drawCharacterSheet}.
- * Placeholders by signature hair / clothes / style — tweak the colours and `style` to match each person.
+ * Placeholders by signature hair / clothes / style — tweak the colours and `style` to match each person. A person
+ * with a hand-drawn sheet in `tools/art/people.ts` (Ferrando) needs no look here.
  */
 export const PERSON_LOOKS: Record<string, Look> = {
   ferri: {
@@ -523,15 +524,6 @@ export const PERSON_LOOKS: Record<string, Look> = {
     style: 'short',
     shirt: hex('#30a8a0'),
     pants: hex('#384058'),
-  },
-  ferrando: {
-    skin: SKIN.light,
-    hair: HAIR.black,
-    style: 'short',
-    shirt: hex('#283868'),
-    front: hex('#f0f0f0'),
-    tie: hex('#c03040'),
-    pants: hex('#283050'),
   },
   manu: {
     skin: SKIN.mid,

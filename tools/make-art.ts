@@ -16,6 +16,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drawCharacterSheet, lookFor, PERSON_LOOKS, PLAYER_LOOK } from './art/characters';
 import { drawFlexymon, drawFlexymonIcon, SUPPLIED_SPECIES } from './art/flexymon';
+import { drawPersonSheet } from './art/people';
 import { drawCar, drawItem, drawTitle } from './art/sprites';
 import { readAssetPaths, TITLE_IMAGE } from './make-placeholders';
 
@@ -37,8 +38,11 @@ export function artFor(assetPath: string): Buffer | null {
     const m = /^(.*)_(front|back|icon|overworld)$/.exec(name);
     if (!m) return null;
     const [, id, kind] = m;
-    // The combat-room "person" flexymon get a GBA chibi walk sheet from their look; others have no overworld sprite.
+    // The combat-room "person" flexymon get a walk sheet: hand-drawn (`art/people.ts`) when there is one, else a
+    // GBA chibi from their look; others have no overworld sprite.
     if (kind === 'overworld') {
+      const hand = drawPersonSheet(id!);
+      if (hand) return hand;
       const look = PERSON_LOOKS[id!];
       return look ? drawCharacterSheet(look) : null;
     }

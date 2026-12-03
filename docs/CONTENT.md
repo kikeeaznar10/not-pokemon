@@ -95,8 +95,10 @@ JSON (content text is not duplicated in `es.json`).
      a single generic line (`arena.taunt_default`).
    - `sprite.overworld` (optional): a 64 × 128 walk sheet (same layout as the player's; see [SPRITES.md](SPRITES.md))
      used when the character walks around the combat room. Without one, the `front` sprite is shown as a still token.
-     The four people's sheets are drawn by `npm run art` from their `PERSON_LOOKS` entry in `tools/art/characters.ts`
-     (a GBA chibi: hair colour and style, skin, shirt, trousers, cap, tie…); give a new person a look there too.
+     The people's sheets are drawn by `npm run art`: hand-drawn full-size frames from `tools/art/people.ts`
+     (`PERSON_ART`, today Ferrando) when the person has them, else a GBA chibi from their `PERSON_LOOKS` entry in
+     `tools/art/characters.ts` (hair colour and style, skin, shirt, trousers, cap, tie…); give a new person one of
+     the two.
 3. **Art and sound.** Run `npm run art` and `npm run placeholders`. A new id gets a generic round creature in its own
    colour and a beep for its cry. For a real look, either drop PNGs at those paths (front / back 64 × 64, icon
    16 × 16) or add a drawing for the id to `SPECIES` in `tools/art/flexymon.ts` and run `npm run art -- --force`
@@ -121,7 +123,7 @@ from a battle the player is still in town and can fight another. You never fight
 ("option A").
 
 Only the custom flexymon take part — both as the pickable characters and as the rivals. To add one, give its
-species `"arena": true` in `flexymon.json` (see *Add a flexymon*), a `taunt`, a look in `PERSON_LOOKS`, and **one
+species `"arena": true` in `flexymon.json` (see *Add a flexymon*), a `taunt`, a look in `PERSON_LOOKS` (or hand-drawn frames in `tools/art/people.ts`), and **one
 more route** in `arena.json` (there must be a route for every rival). The pickable roster keeps `flexymon.json`'s
 order (`src/logic/arena.ts`); the rivals for a chosen character are the rest of it (`roomRivals`), given the routes
 in order (`assignRoutes`, `src/logic/arena-room.ts`).

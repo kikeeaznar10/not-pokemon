@@ -19,6 +19,8 @@ export const statsSchema = z.strictObject({
 export const tauntSchema = z.strictObject({
   lines: z.array(textSchema).min(1, 'needs 1 or 2 lines').max(2, 'needs 1 or 2 lines'),
   sound: soundPathSchema.optional(),
+  /** Said instead of `lines` when the character you play has already beaten this one (a rematch). 1–2 lines. */
+  rematch: z.array(textSchema).min(1, 'needs 1 or 2 lines').max(2, 'needs 1 or 2 lines').optional(),
 });
 
 /**

@@ -33,7 +33,8 @@ Validated at boot by the zod schemas in `src/data/schemas/` (one per file), then
   [CONTENT.md](../../docs/CONTENT.md) › The combat room.
 - `arena.json`: `map` a zone; `spawn` and every tile of every route walkable on it; routes of ≥ 2 points, every leg
   (and the last back to the first) a straight line, no point equal to the next, `waitMs` min ≤ max; route starts
-  distinct and not the spawn; at least one route per rival (arena species − 1).
+  distinct and not the spawn; at least one route per rival (arena species − 1); `healer` and `board` (≥ 1 tile each)
+  inside the map; `respawn` walkable. `flexymon.json › taunt.rematch`: 1–2 lines.
 - `attacks.json`: accuracy 1–100; damage power 1–200; heal percent 1–100; buff/debuff stat
   attack|defense|speed, percent 1–100, turns 1–9; heal/buff target `self`, damage/debuff target `enemy`;
   `effectMessage` (optional, non-empty text) only on buff/debuff attacks.

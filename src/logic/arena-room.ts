@@ -58,3 +58,12 @@ export function tauntLines(species: Species, fallback: (name: string) => string)
   const lines = species.taunt?.lines;
   return lines && lines.length > 0 ? [...lines] : [fallback(species.name)];
 }
+
+/**
+ * The lines a rival says when the character you play has already beaten it (`beaten`): its `taunt.rematch` when it
+ * has one, else the usual {@link tauntLines}.
+ */
+export function rivalLines(species: Species, beaten: boolean, fallback: (name: string) => string): string[] {
+  const rematch = species.taunt?.rematch;
+  return beaten && rematch && rematch.length > 0 ? [...rematch] : tauntLines(species, fallback);
+}

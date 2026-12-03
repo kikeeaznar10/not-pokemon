@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Species, Taunt } from '../../src/data/schemas';
-import { assignRoutes, facingAlong, roomRivals, tauntLines } from '../../src/logic/arena-room';
+import { assignRoutes, facingAlong, rivalLines, roomRivals, tauntLines } from '../../src/logic/arena-room';
 import type { PatrolRoute } from '../../src/logic/patrol';
 
 /** A minimal valid species; only `id`, `arena` and `taunt` matter for these rules. */
@@ -77,5 +77,18 @@ describe('tauntLines', () => {
 
   it('falls back to a single generic line when there is no taunt', () => {
     expect(tauntLines(sp('manu', true), fallback)).toEqual(['¡manu quiere pelear!']);
+  });
+});
+
+describe('rivalLines', () => {
+  const fallback = (name: string) => `${name} wants a fight`;
+  it('says the rematch lines once beaten, the taunt before', () => {
+    const s = sp('manu', true, { lines: ['hola', 'vamos'], rematch: ['me has ganado'] });
+    expect(rivalLines(s, false, fallback)).toEqual(['hola', 'vamos']);
+    expect(rivalLines(s, true, fallback)).toEqual(['me has ganado']);
+  });
+  it('without rematch lines a beaten rival says its taunt (or the generic line)', () => {
+    expect(rivalLines(sp('fran', true, { lines: ['ey'] }), true, fallback)).toEqual(['ey']);
+    expect(rivalLines(sp('nuevo', true), true, fallback)).toEqual(['nuevo wants a fight']);
   });
 });

@@ -20,6 +20,9 @@ interface ArenaView {
   player: Tile | null;
   menu: { options: { label: string; enabled: boolean }[]; cursor: number } | null;
   dialog: { full: string } | null;
+  hp: { current: number; max: number } | null;
+  beaten: string[];
+  titleScreen: boolean;
 }
 interface BattleView {
   kind: string;
@@ -159,6 +162,30 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
   expect(b?.opponent.speciesId).toBe(ahead!.id);
 
   // A sparring match writes no save.
+  expect(await hook<string | null>(page, 'savedGame')).toBeNull();
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('the Horno Isa heals the character and the Ahora board lists the record', async ({ page }, testInfo) => {
+  const errors = await openRoom(page);
+  await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.ui).toBe('room');
+  const max = (await arena(page))!.hp!.max;
+
+  // Hurt, in front of the Horno Isa's door (arena.json › respawn faces it): A → Isa's cake, full HP.
+  expect(await hook<boolean>(page, 'arenaPlace', 13, 19, 'up', 3)).toBe(true);
+  expect((await arena(page))!.hp!.current).toBe(3);
+  await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.dialog).not.toBeNull();
+  await page.screenshot({ path: testInfo.outputPath(`arena-heal-${testInfo.project.name}.png`) });
+  expect((await arena(page))!.hp!.current).toBe(max);
+  while ((await arena(page))?.dialog) await press(page, 'z');
+
+  // In front of the Ahora office: A reads the Empleado del mes board (nobody has won yet).
+  expect(await hook<boolean>(page, 'arenaPlace', 14, 7, 'up')).toBe(true);
+  await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.dialog?.full ?? '').toContain('EMPLEADO DEL MES');
+  expect(await hook<string | null>(page, 'arenaRecord')).toBeNull();
   expect(await hook<string | null>(page, 'savedGame')).toBeNull();
   expect(errors, errors.join('\n')).toEqual([]);
 });

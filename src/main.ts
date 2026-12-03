@@ -28,6 +28,7 @@ import { MENU_SCENE, type MenuScene, type MenuView } from './scenes/menu-scene';
 import type { BattleKind } from './logic/battle';
 import { createInstance, type FlexymonInstance } from './logic/instance';
 import { ARENA_SCENE, type ArenaScene, type ArenaView } from './scenes/arena-scene';
+import { ARENA_RECORD_KEY } from './core/arena-store';
 import { BATTLE_SCENE, type BattleScene, type BattleView } from './scenes/battle-scene';
 import { CAR_SCENE, lastCarTrip, type CarScene, type CarTripView } from './scenes/car-scene';
 import { DEBUG_SCENE, type DebugScene, type ReloadStatus } from './scenes/debug-scene';
@@ -224,6 +225,10 @@ export interface E2EHooks {
   startBattle(seed: number, speciesId?: string, kind?: BattleKind): boolean;
   /** The combat room (ui, chosen fighter, rival ids, open pick menu) while it runs or sleeps; else `null`. */
   arena(): ArenaView | null;
+  /** Combat room: put the character on a town tile (optionally with `hp` HP left). False if not in the town. */
+  arenaPlace(x: number, y: number, facing: Facing, hp?: number): boolean;
+  /** The stored combat-room record (`flexymon.arena.v1`) as raw text, or `null`. */
+  arenaRecord(): string | null;
   /** The battle screen as data (ui, menu, message, both sides' logic HP and shown HP), or `null`. */
   battle(): BattleView | null;
   /** The player's team in the game state. */
@@ -396,6 +401,11 @@ if (import.meta.env.DEV || import.meta.env.VITE_E2E === '1') {
       game.scene.isActive(ARENA_SCENE) || game.scene.isSleeping(ARENA_SCENE)
         ? (game.scene.getScene(ARENA_SCENE) as ArenaScene).view()
         : null,
+    arenaPlace: (x, y, facing, hp) =>
+      game.scene.isActive(ARENA_SCENE)
+        ? (game.scene.getScene(ARENA_SCENE) as ArenaScene).debugPlace(x, y, facing, hp)
+        : false,
+    arenaRecord: () => window.localStorage.getItem(ARENA_RECORD_KEY),
     battle: () =>
       game.scene.isActive(BATTLE_SCENE) ? (game.scene.getScene(BATTLE_SCENE) as BattleScene).view() : null,
     team: () => structuredClone(gameState().team),

@@ -17,8 +17,18 @@ point, holding still while the player is within `ARENA_HOLD_DISTANCE` (2) tiles,
 Standing in front of a rival (on its tile or the one it is stepping into) and pressing A stops it; it turns to the player and says its two `taunt` lines (with its `cry` as the typing voice
 and its optional one-shot clip), then starts a normal battle under the rules below — kind `arena` (no fleeing,
 no catching; the rival's weighted AI above), with a throwaway team of just the chosen character, no euros, no items
-and **no save**. Winning or losing drops the player back in town to fight another rival; B (standing) returns
-to the character select. The pillars and systems below (free wandering, catching, merging, the economy, the story
+and **no game save**. Once you have beaten a rival, talking to it again shows its `taunt.rematch` lines instead
+(then the rematch). B (standing) returns to the character select, which starts a new **run**.
+
+- **HP carries over** within a run: the character keeps the HP it ended a fight with (shown top-left in town).
+  Rivals always start at full HP. A facing the **Horno Isa**'s door (`arena.json › healer`) heals it fully (a slice
+  of cake). **Losing** means it fainted: it wakes up in front of the Horno Isa (`arena.json › respawn`), healed;
+  the rivals it had beaten stay beaten. Picking a character starts it at full HP.
+- **Empleado del mes:** every win adds one to the fighter's wins; the first time a run has beaten every rival, the
+  fighter is named Empleado del mes (a full-screen "¡EMPLEADO DEL MES!" with its portrait; one title per run). A
+  facing the board on the Ahora office (`arena.json › board`) lists every character by titles, then wins. Wins and
+  titles are kept in their own `localStorage` slot, `flexymon.arena.v1` (`src/core/arena-store.ts`); an unreadable
+  record starts empty. Rules: `src/logic/arena-run.ts`. The pillars and systems below (free wandering, catching, merging, the economy, the story
 realm…) remain implemented and validated, but their scenes are set aside in this build. The pickable roster comes
 from `arenaRoster` in `src/logic/arena.ts`; the rivals from `roomRivals` / `assignRoutes` in `src/logic/arena-room.ts`.
 
@@ -42,7 +52,7 @@ These decisions shape the whole game. Changing one is a design change, not a bug
 | Losing | Wake up at the office with half your euros and a fully healed team. |
 | Murcia | The Murcia map is reached only by the white Audi at the office, which needs certain items. |
 | Controls | Desktop: arrows/WASD move, Z = A, X = B, Enter = Start, M = minimap. Mobile: on-screen D-pad, A, B, Start, Mapa; landscape only. No gamepad. |
-| Saving | Auto-save to `localStorage` (key `flexymon.save.v1`), one slot. The story realm keeps its own slot (`flexymon.story.v1`). No backend, no accounts. |
+| Saving | Auto-save to `localStorage` (key `flexymon.save.v1`), one slot. The story realm keeps its own slot (`flexymon.story.v1`), and the combat room its record of wins and titles (`flexymon.arena.v1`). No backend, no accounts. |
 | Hosting | A fully static site. |
 | Screen | 512 × 288 base pixels (16 × 9 tiles of 32 px), pixel art, scaled to fit. |
 

@@ -13,14 +13,21 @@
  *   while the player is within `ARENA_HOLD_DISTANCE` tiles, never stepping onto the player or another rival.
  *   A while facing a rival (the tile it stands on or is arriving at) starts a talk; B goes back to the select.
  * - talk: the player turns to the rival; the rival finishes its step, turns to the player and says its lines
- *   (`taunt`, its `cry` as the typing voice and its optional `taunt.sound` played once). The other rivals keep
- *   walking. When the last box closes the battle starts.
+ *   (`taunt.lines`, or `taunt.rematch` once you have beaten it; its `cry` as the typing voice and its optional
+ *   `taunt.sound` played once). The other rivals keep walking. When the last box closes the battle starts.
  * - `battle`: a BattleScene (`kind: 'arena'`, `arena: true`) runs over this sleeping scene. On `battle:ended` the
  *   scene wakes: everyone is where they were and the rival walks on once the player moves away.
+ * - A facing an `arena.json › healer` tile (the Horno Isa's door) heals the character fully; facing a `board` tile
+ *   reads the "Empleado del mes" board (wins and titles per character, `src/logic/arena-run.ts`).
+ *
+ * The character's HP carries from fight to fight (a HUD shows it): each duel runs on a throwaway game state holding
+ * the character's instance (see `startDuel`), and the battle hands the team back. Losing means it fainted: it wakes
+ * up at `arena.json › respawn`, healed. Beating every rival of the run shows the "¡EMPLEADO DEL MES!" screen once.
+ * Wins and titles are kept in their own storage slot (`src/core/arena-store.ts`); the game save is never written.
+ * Picking a character again (B → select) starts a new run at full HP.
  *
  * Entering the town emits `arena:entered` (main.ts plays the town zone's music) — never `zone:entered`, which would
- * start auto-saving. Each match uses a throwaway game state (the chosen character alone at full HP, no euros, no
- * items): see `startDuel`. The arena battle writes nothing back and never saves (BattleScene's `arena` branch).
+ * start auto-saving.
  * Text comes from `src/i18n/es.json`; roster, routes and lines come from `src/logic/arena*.ts` and `patrol.ts`.
  */
 import Phaser from 'phaser';
@@ -30,14 +37,17 @@ import { input } from '../core/input';
 import { log } from '../core/log';
 import { sfxVolume } from '../core/options';
 import { rng } from '../core/rng';
-import { setGameState } from '../core/session';
+import { arenaRecordStore } from '../core/arena-store';
+import { gameState, setGameState } from '../core/session';
+import { uiSound } from '../core/ui-sound';
 import { getGameData } from '../data/game-data';
 import type { Facing, Species } from '../data/schemas';
 import { isBlocked, type MapInfo } from '../data/tiled';
 import { t } from '../i18n';
 import { arenaFighters } from '../logic/arena';
-import { assignRoutes, roomRivals, tauntLines } from '../logic/arena-room';
-import { createInstance } from '../logic/instance';
+import { assignRoutes, rivalLines, roomRivals } from '../logic/arena-room';
+import { afterDuel, boardRows, isBeaten, newRun, type ArenaRun } from '../logic/arena-run';
+import { createInstance, healFull, maxHp, type FlexymonInstance } from '../logic/instance';
 import { FACING_DELTA, type Point } from '../logic/npc-state';
 import { createPatrol, updatePatrol, type Patrol, type PatrolRoute } from '../logic/patrol';
 import { DialogBox, type DialogState } from '../ui/dialog-box';
@@ -76,6 +86,12 @@ export interface ArenaView {
   menu: GridMenuState | null;
   /** The open talk box, or `null`. */
   dialog: DialogState | null;
+  /** The chosen character's HP in the town, else `null`. */
+  hp: { current: number; max: number } | null;
+  /** Rivals the character has beaten in this run. */
+  beaten: string[];
+  /** True while the "¡EMPLEADO DEL MES!" screen is up. */
+  titleScreen: boolean;
 }
 
 /** A rival walking its route. */
@@ -86,6 +102,8 @@ interface Rival {
 }
 
 const FLASH_MS = 160;
+/** Size of the character's portrait on the "¡EMPLEADO DEL MES!" screen (base pixels). */
+const TITLE_PORTRAIT = 128;
 /** Longest frame time fed to movement (ms), so a stalled tab does not jump the characters. */
 const MAX_FRAME_MS = 250;
 const TITLE_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
@@ -125,6 +143,14 @@ export class ArenaScene extends Phaser.Scene {
   private talking: Rival | null = null;
   /** True while a talk box is up or a battle is launching: the character cannot move. */
   private locked = false;
+  /** The chosen character's instance: its HP carries from fight to fight. */
+  private mine: FlexymonInstance | null = null;
+  private run: ArenaRun = newRun();
+  /** Species id of the rival in the battle running now. */
+  private dueling: string | null = null;
+  private hud!: Phaser.GameObjects.Text;
+  /** The "¡EMPLEADO DEL MES!" screen while it is up. */
+  private titleScreen: Phaser.GameObjects.Container | null = null;
 
   constructor() {
     super(ARENA_SCENE);
@@ -138,6 +164,10 @@ export class ArenaScene extends Phaser.Scene {
     this.rivals = [];
     this.talking = null;
     this.locked = false;
+    this.mine = null;
+    this.run = newRun();
+    this.dueling = null;
+    this.titleScreen = null;
 
     this.drawSelectBackdrop();
     this.menu = new GridMenu(this);
@@ -148,9 +178,10 @@ export class ArenaScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(50)
       .setVisible(false);
+    this.hud = this.add.text(6, 6, '', MESSAGE_STYLE).setScrollFactor(0).setDepth(40).setVisible(false);
 
     // The battle runs over this sleeping scene; coming back drops the player back in the town.
-    const off = events.on('battle:ended', () => this.returnFromDuel());
+    const off = events.on('battle:ended', ({ result }) => this.returnFromDuel(result));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
 
     log('Arena: open');
@@ -164,10 +195,16 @@ export class ArenaScene extends Phaser.Scene {
     }
     const player = this.player;
     if (this.ui !== 'room' || !player) return;
+    if (this.titleScreen) {
+      if (input.justPressed('a')) this.closeTitle();
+      return;
+    }
     const dt = Math.min(delta, MAX_FRAME_MS);
+    // Busy at the start of the frame: the A that closes a box must not also start a new talk.
+    const busy = this.locked || this.dialog.isOpen;
     if (this.dialog.isOpen) this.dialog.update(dt);
     this.updateRivals(dt);
-    const frozen = this.locked || this.dialog.isOpen;
+    const frozen = busy || this.locked || this.dialog.isOpen;
     const dir = frozen ? null : input.direction();
     const fresh = dir !== null && input.justPressed(dir);
     player.update(dir, dt, (x, y) => this.blockedForPlayer(x, y), fresh);
@@ -223,14 +260,16 @@ export class ArenaScene extends Phaser.Scene {
     this.menu.close();
     this.message.setVisible(false);
     this.town ??= drawZoneMap(this, zone);
+    this.mine = createInstance(fighter, rng);
+    this.run = newRun();
     const { spawn } = data.arena;
-    this.player = new RoomCharacter(this, fighter, spawn.x, spawn.y, spawn.facing);
+    this.placePlayer(spawn.x, spawn.y, spawn.facing);
     this.rivals = assignRoutes(roomRivals(fighter.id, data.flexymon), data.arena.routes).map((p) => ({
       char: new RoomCharacter(this, p.species, p.x, p.y, p.facing),
       route: p.route,
       patrol: createPatrol(p.route, rng),
     }));
-    this.cameras.main.startFollow(this.player.sprite, true, 1, 1, -TILE_SIZE / 2, -TILE_SIZE / 2);
+    this.updateHud();
     events.emit('arena:entered');
     log(`Arena: ${fighter.id} enters, rivals ${this.rivals.map((r) => r.char.species.id).join(', ')}`);
   }
@@ -266,17 +305,72 @@ export class ArenaScene extends Phaser.Scene {
     }
   }
 
-  /** A in the town: if a rival stands on (or is arriving at) the tile the player faces, talk to it (then fight). */
+  /**
+   * A in the town, on the tile the player faces: a rival standing on it (or arriving at it) → talk, then fight;
+   * the Horno Isa's door → heal; the board → read it.
+   */
   private tryTalk(): void {
     const s = this.player?.state;
     if (!s) return;
     const d = FACING_DELTA[s.facing];
     const front: Point = { x: s.x + d.x, y: s.y + d.y };
+    const at = (tiles: readonly Point[]) => tiles.some((t) => t.x === front.x && t.y === front.y);
     const rival = this.rivals.find((r) => {
-      const at = r.char.arrival();
-      return at.x === front.x && at.y === front.y;
+      const a = r.char.arrival();
+      return a.x === front.x && a.y === front.y;
     });
+    const { arena } = getGameData();
     if (rival) this.talkTo(rival);
+    else if (at(arena.healer)) this.healAtOven();
+    else if (at(arena.board)) this.readBoard();
+  }
+
+  /** The Horno Isa: a slice of cake heals the character fully (or Isa says it does not need one). */
+  private healAtOven(): void {
+    const fighter = this.fighter;
+    const mine = this.mine;
+    if (!fighter || !mine) return;
+    if (mine.currentHp >= maxHp(fighter, mine)) {
+      this.say([t('arena.heal_full')]);
+      return;
+    }
+    this.mine = healFull(fighter, mine);
+    this.updateHud();
+    uiSound('confirm');
+    log(`Arena: healed ${fighter.id} at the Horno Isa`);
+    this.say([t('arena.heal'), t('arena.heal_done', { name: fighter.name })]);
+  }
+
+  /** The "Empleado del mes" board: every character's titles and wins, best first. */
+  private readBoard(): void {
+    const data = getGameData();
+    const roster = arenaFighters(data.flexymon);
+    const rows = boardRows(
+      arenaRecordStore.load(),
+      roster.map((s) => s.id),
+    );
+    const lines = rows.every((r) => r.wins === 0 && r.titles === 0)
+      ? [t('arena.board_empty')]
+      : rows.map((r, i) =>
+          t('arena.board_row', {
+            rank: i + 1,
+            name: data.flexymon.get(r.id)?.name ?? r.id,
+            titles: r.titles,
+            wins: r.wins,
+          }),
+        );
+    this.say([t('arena.board_title'), ...lines]);
+  }
+
+  /** Show `lines` in the talk box; the character cannot move until it closes. */
+  private say(lines: string[], onClose?: () => void): void {
+    this.locked = true;
+    this.dialog.open(lines, {
+      onClose: () => {
+        this.locked = false;
+        onClose?.();
+      },
+    });
   }
 
   /** The rival stops and turns to the player, then says its lines (voice + optional clip); then the duel starts. */
@@ -292,7 +386,7 @@ export class ArenaScene extends Phaser.Scene {
     }
     log(`Arena: talking to ${species.id}`);
     this.dialog.open(
-      tauntLines(species, (name) => t('arena.taunt_default', { name })),
+      rivalLines(species, isBeaten(this.run, species.id), (name) => t('arena.taunt_default', { name })),
       {
         voice: species.cry,
         onClose: () => this.startDuel(species),
@@ -300,22 +394,27 @@ export class ArenaScene extends Phaser.Scene {
     );
   }
 
-  /** Build a throwaway game state (the chosen character alone, full HP), flash, launch the battle, sleep. */
+  /**
+   * Build a throwaway game state holding the character's instance (with the HP it has left), flash, launch the
+   * battle, sleep.
+   */
   private startDuel(rival: Species): void {
     const fighter = this.fighter;
-    if (!fighter) return this.openSelect();
+    const mine = this.mine;
+    if (!fighter || !mine) return this.openSelect();
     const spawn = getGameData().start.spawn;
     setGameState({
       player: { name: t('player.default_name'), ...structuredClone(spawn) },
       euros: 0,
       teamSlots: 1,
-      team: [createInstance(fighter, rng)],
+      team: [mine],
       storage: [],
       items: {},
       npcs: {},
     });
     this.ui = 'battle';
-    log(`Arena: ${fighter.id} vs ${rival.id}`);
+    this.dueling = rival.id;
+    log(`Arena: ${fighter.id} (${mine.currentHp} HP) vs ${rival.id}`);
     const data: BattleSceneData = { kind: 'arena', opponent: [createInstance(rival, rng)], arena: true };
     this.cameras.main.flash(FLASH_MS, 255, 255, 255, true);
     this.time.delayedCall(FLASH_MS, () => {
@@ -324,14 +423,92 @@ export class ArenaScene extends Phaser.Scene {
     });
   }
 
-  /** Wake after a battle: everyone is where they were, and the player is free to move again. */
-  private returnFromDuel(): void {
+  /**
+   * Wake after a battle: everyone is where they were. The character keeps the HP it ended with; a win is recorded
+   * (and may earn the title), a loss sends it, healed, to the respawn in front of the Horno Isa.
+   */
+  private returnFromDuel(result: 'win' | 'lose' | 'fled'): void {
     if (!this.scene.isSleeping()) return;
     this.scene.wake();
     this.cameras.main.resetFX();
     this.locked = false;
     this.talking = null;
     this.ui = 'room';
+    const fighter = this.fighter;
+    const rivalId = this.dueling;
+    this.dueling = null;
+    if (!fighter || !rivalId) return;
+    this.mine = gameState().team[0] ?? this.mine;
+    const outcome = afterDuel(
+      this.run,
+      arenaRecordStore.load(),
+      fighter.id,
+      rivalId,
+      this.rivals.map((r) => r.char.species.id),
+      result,
+    );
+    this.run = outcome.run;
+    if (result === 'win') arenaRecordStore.write(outcome.record);
+    if (outcome.fainted && this.mine) {
+      this.mine = healFull(fighter, this.mine);
+      const { respawn } = getGameData().arena;
+      this.placePlayer(respawn.x, respawn.y, respawn.facing);
+      log(`Arena: ${fighter.id} fainted, wakes at the Horno Isa`);
+      this.say([t('arena.fainted', { name: fighter.name }), t('arena.fainted_rescue')]);
+    }
+    this.updateHud();
+    if (outcome.title) this.showTitle(fighter);
+  }
+
+  /** Put the chosen character on tile (x, y) (replacing its sprite) and have the camera follow it. */
+  private placePlayer(x: number, y: number, facing: Facing): void {
+    const fighter = this.fighter;
+    if (!fighter) return;
+    this.player?.sprite.destroy();
+    this.player = new RoomCharacter(this, fighter, x, y, facing);
+    this.cameras.main.startFollow(this.player.sprite, true, 1, 1, -TILE_SIZE / 2, -TILE_SIZE / 2);
+  }
+
+  /** "Name  PS hp/max" in the corner while in the town. */
+  private updateHud(): void {
+    const fighter = this.fighter;
+    const mine = this.mine;
+    if (!fighter || !mine) {
+      this.hud.setVisible(false);
+      return;
+    }
+    this.hud
+      .setText(t('arena.hp', { name: fighter.name, hp: mine.currentHp, max: maxHp(fighter, mine) }))
+      .setVisible(true);
+  }
+
+  /** The "¡EMPLEADO DEL MES!" screen: the character's portrait over a dark veil, until A. */
+  private showTitle(fighter: Species): void {
+    this.locked = true;
+    uiSound('money');
+    log(`Arena: ${fighter.id} is Empleado del mes`);
+    const veil = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x101018, 0.95).setOrigin(0);
+    const banner = this.add.text(GAME_WIDTH / 2, 34, t('arena.title_banner'), TITLE_STYLE).setOrigin(0.5);
+    const portrait = this.add
+      .image(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 4, fighter.sprite.front)
+      .setDisplaySize(TITLE_PORTRAIT, TITLE_PORTRAIT);
+    const sub = this.add
+      .text(GAME_WIDTH / 2, GAME_HEIGHT - 50, t('arena.title_sub', { name: fighter.name }), MESSAGE_STYLE)
+      .setOrigin(0.5);
+    const press = this.add
+      .text(GAME_WIDTH / 2, GAME_HEIGHT - 26, t('arena.title_press'), MESSAGE_STYLE)
+      .setOrigin(0.5);
+    this.titleScreen = this.add
+      .container(0, 0, [veil, banner, portrait, sub, press])
+      .setScrollFactor(0)
+      .setDepth(60);
+  }
+
+  /** Close the title screen and give the character back. */
+  private closeTitle(): void {
+    this.titleScreen?.destroy();
+    this.titleScreen = null;
+    if (!this.dialog.isOpen) this.locked = false;
   }
 
   /** Remove the characters (the town map stays drawn for the next pick) and stop following the player. */
@@ -343,6 +520,9 @@ export class ArenaScene extends Phaser.Scene {
     this.rivals = [];
     this.talking = null;
     this.locked = false;
+    this.mine = null;
+    this.closeTitle();
+    this.hud?.setVisible(false);
   }
 
   /** Player blocking: the town's solid tiles and map edges, and any tile a rival stands on or steps into. */
@@ -389,6 +569,24 @@ export class ArenaScene extends Phaser.Scene {
       player: p ? { x: p.x, y: p.y, facing: p.facing, moving: p.step !== null } : null,
       menu: this.menu.isOpen ? this.menu.state() : null,
       dialog: this.dialog?.state() ?? null,
+      hp:
+        this.fighter && this.mine
+          ? { current: this.mine.currentHp, max: maxHp(this.fighter, this.mine) }
+          : null,
+      beaten: [...this.run.beaten],
+      titleScreen: this.titleScreen !== null,
     };
+  }
+
+  /**
+   * Test hook: put the character on tile (x, y) facing `facing`, optionally with `hp` HP left. False if not in
+   * the town.
+   */
+  debugPlace(x: number, y: number, facing: Facing, hp?: number): boolean {
+    if (this.ui !== 'room' || !this.fighter || !this.mine) return false;
+    this.placePlayer(x, y, facing);
+    if (hp !== undefined) this.mine = { ...this.mine, currentHp: Math.max(0, Math.floor(hp)) };
+    this.updateHud();
+    return true;
   }
 }

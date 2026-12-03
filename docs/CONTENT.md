@@ -92,7 +92,8 @@ JSON (content text is not duplicated in `es.json`).
    - `taunt` (optional): the two lines this character says before a combat-room fight, as
      `{ "lines": ["…", "…"], "sound": "assets/…ogg" }` — one or two `lines`, and an optional one-shot `sound` clip
      played when it speaks (on top of the typing voice, which is the species `cry`). Without a `taunt`, a rival says
-     a single generic line (`arena.taunt_default`).
+     a single generic line (`arena.taunt_default`). Optional `rematch`: one or two lines said instead once the
+     character you play has beaten this one (e.g. `["Me has ganado... ¿vas pa'l baño?"]`).
    - `sprite.overworld` (optional): a 64 × 128 walk sheet (same layout as the player's; see [SPRITES.md](SPRITES.md))
      used when the character walks around the combat room. Without one, the `front` sprite is shown as a still token.
      The people's sheets are drawn by `npm run art`: hand-drawn full-size frames from `tools/art/people.ts`
@@ -136,7 +137,10 @@ in order (`assignRoutes`, `src/logic/arena-room.ts`).
   "spawn": { "x": 13, "y": 15, "facing": "up" },
   "routes": [
     { "path": [{ "x": 19, "y": 15 }, { "x": 8, "y": 15 }, { "x": 8, "y": 8 }, { "x": 19, "y": 8 }], "waitMs": [600, 1600] }
-  ]
+  ],
+  "healer": [{ "x": 13, "y": 18 }, { "x": 14, "y": 18 }],
+  "board": [{ "x": 14, "y": 6 }, { "x": 15, "y": 6 }],
+  "respawn": { "x": 13, "y": 19, "facing": "up" }
 }
 ```
 
@@ -146,8 +150,12 @@ in order (`assignRoutes`, `src/logic/arena-room.ts`).
   first point, walks to each next point and from the last back to the first, one tile at a time, waiting a random
   `waitMs` [min, max] ms at every point. Every leg must be a straight line (two points = back and forth). It holds
   still while the player is within `ARENA_HOLD_DISTANCE` tiles and never walks through the player or another rival.
-- Checks at load: route starts are distinct and not the spawn; the spawn and every tile of every route are walkable on
-  the map; there are at least as many routes as rivals (arena species minus one).
+- `healer`: the Horno Isa's door tiles — A while facing one heals the character fully.
+- `board`: the "Empleado del mes" board's tiles (on the Ahora office) — A while facing one reads the record.
+- `respawn`: where a character that lost a fight wakes up, healed (in front of the Horno Isa).
+- Checks at load: route starts are distinct and not the spawn; the spawn, the respawn and every tile of every route
+  are walkable on the map; every `healer` and `board` tile is inside it; there are at least as many routes as rivals
+  (arena species minus one). The texts (cake, board, title screen) are the `arena.*` keys of `src/i18n/es.json`.
 
 ## Add an attack
 

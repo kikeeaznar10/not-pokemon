@@ -7,7 +7,9 @@ and fixes.
 **Current build — the combat room.** The game boots straight into the **Sala de combate** (`src/scenes/arena-scene.ts`):
 you pick a character, then walk around a small town (the zone `sala`, `public/data/arena.json`) where the OTHER custom
 flexymon (species flagged `arena: true` in `flexymon.json`) stroll along fixed routes (`src/logic/patrol.ts`); catch up
-with one (it stops when you get close) and press A to hear its two lines (`taunt`) and fight it. The rest — the overworld, story realm, shops and intro — stays
+with one (it stops when you get close) and press A to hear its two lines (`taunt`) and fight it. HP carries from
+fight to fight (heal at the Horno Isa; losing wakes you there); beating every rival makes you "Empleado del mes"
+(wins and titles in `localStorage` `flexymon.arena.v1`, rules in `src/logic/arena-run.ts`). The rest — the overworld, story realm, shops and intro — stays
 in the repo and is still validated, but is not entered (Preload starts `ArenaScene` instead of `TitleScene`). Only
 the combat room's e2e specs run (`playwright.config.ts` › `testMatch`: `smoke` + `arena`); the set-aside specs stay
 but are not collected. The rules below still describe the full engine, which is intact as reference. To re-expand,
@@ -83,7 +85,8 @@ Folder `README.md` files are the file-by-file reference (`src/*/README.md`, `pub
 - Controls: desktop arrows/WASD, Z = A, X = B, Enter = Start, M = minimap. Mobile: on-screen D-pad, A, B, Start, Mapa;
   landscape only. **No gamepad.**
 - Saving: `localStorage`, one slot, key `flexymon.save.v1`; the story realm (Modo historia) keeps its own slot,
-  `flexymon.story.v1`. No backend. Static site only.
+  `flexymon.story.v1`, and the combat room its record of wins and titles, `flexymon.arena.v1`. No backend. Static
+  site only.
 
 Changing a pillar is a design decision: ask the user first.
 

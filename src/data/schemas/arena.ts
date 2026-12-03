@@ -9,6 +9,9 @@
  *   waits a random `waitMs` [min, max] at every point. The tiles themselves are checked against the map at load
  *   (`src/data/map-checks.ts`), and there must be a route for every rival (`src/data/cross-refs.ts`).
  * - Route starts are distinct and none is the player's spawn, so nobody starts on someone else's tile.
+ * - `healer`: the tiles of the Horno Isa's door — A while facing one heals the character fully. `board`: the tiles of
+ *   the "Empleado del mes" board — A while facing one reads it. `respawn`: where a character that lost wakes up,
+ *   healed (in front of the Horno Isa). Each must be on the map; `respawn` must be walkable (`map-checks.ts`).
  */
 import { z } from 'zod';
 import { facingSchema, idSchema, tileCoordSchema, tilePointSchema } from './common';
@@ -41,6 +44,9 @@ export const arenaFileSchema = z
     map: idSchema,
     spawn: z.strictObject({ x: tileCoordSchema, y: tileCoordSchema, facing: facingSchema }),
     routes: z.array(routeSchema).min(1, 'needs at least one route'),
+    healer: z.array(tilePointSchema).min(1, 'needs at least one tile'),
+    board: z.array(tilePointSchema).min(1, 'needs at least one tile'),
+    respawn: z.strictObject({ x: tileCoordSchema, y: tileCoordSchema, facing: facingSchema }),
   })
   .superRefine((a, ctx) => {
     const seen = new Set<string>([`${a.spawn.x},${a.spawn.y}`]);

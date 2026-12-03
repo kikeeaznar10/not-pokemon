@@ -81,7 +81,7 @@ Hud (save icon) and Debug (F2 overlay) run on top of everything.
 
 | Scene | Job |
 | --- | --- |
-| `Arena` | The combat room (this build's entry): pick a character, walk the town `arena.json › map` (`src/world/room-character.ts`), catch a rival walking its route (`src/logic/patrol.ts`), talk (two lines) and battle it. |
+| `Arena` | The combat room (this build's entry): pick a character, walk the town `arena.json › map` (`src/world/room-character.ts`), catch a rival walking its route (`src/logic/patrol.ts`), talk (two lines) and battle it; HP carries over (the battle hands the team back), heal at the Horno Isa, read the Empleado del mes board (record in `src/core/arena-store.ts`, rules in `src/logic/arena-run.ts`). |
 | `Title` | Title image, *Continuar* (only with a valid save) / *Nueva partida*. |
 | `Name` | Letter grid or physical keyboard; 1–10 letters. |
 | `Intro` | Runs the `intro.json` script on the spawn map, builds the new game, hands over the starter. |

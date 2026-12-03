@@ -35,9 +35,9 @@
  * - Story realm boss battles (started with `story`): the team and a copy of the loadout come from the story state;
  *   at the end `afterStoryBattle` heals the team and counts a first win against the waiting boss, the story slot is
  *   saved, and there is no reward, catch, Losing rule or main-game save. The StoryScene wakes on `battle:ended`.
- * - Combat-room battles (started with `arena: true`): a sparring match. The team and bag come from the game state
- *   the ArenaScene set; the end writes nothing back and skips the main-game save, the Losing rule, the reward and the
- *   catch. The ArenaScene wakes on `battle:ended` and offers the next rival.
+ * - Combat-room battles (started with `arena: true`): the team and bag come from the game state the ArenaScene set;
+ *   the end writes only the team back (so the character's HP carries to the next fight) and skips the main-game save,
+ *   the Losing rule, the reward and the catch. The ArenaScene wakes on `battle:ended` and reads the team.
  * - While the debug menu (`debug:menu`) is open, the battle ignores input.
  */
 import Phaser from 'phaser';
@@ -555,8 +555,9 @@ export class BattleScene extends Phaser.Scene {
       log(`Battle: story stop ${this.story.at} ended (${result})`);
       return this.leave(result);
     }
-    // Sala de combate: a sparring match leaves the game state untouched (no save, no Losing rule, no reward, no catch).
+    // Sala de combate: only the team goes back (HP carries over); no save, no Losing rule, no reward, no catch.
     if (this.arena) {
+      setGameState({ ...gameState(), team: this.battle.player.team });
       log(`Battle: arena ended (${result})`);
       return this.leave(result);
     }

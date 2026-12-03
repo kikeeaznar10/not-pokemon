@@ -117,7 +117,7 @@ JSON (content text is not duplicated in `es.json`).
 
 This build ships only the **Sala de combate** (`src/scenes/arena-scene.ts`), the screen the game boots into. The
 rest of the content — the world maps, enemy NPCs, shops, the intro and the story realm — stays in the repo and is
-still validated, but is not entered. The player **picks a character** on a full-screen menu, then **walks a small
+still validated, but is not entered. The player **picks a character** on a row of big cards (each one's `front` sprite and name), then **walks a small
 town** where the OTHER custom flexymon stroll along their routes; catching up with one (it stops when the player is
 close) and talking (its two `taunt` lines) starts a normal battle against it (no catching, no euros, no save). Back
 from a battle the player is still in town and can fight another. You never fight a copy of your own character
@@ -140,7 +140,8 @@ in order (`assignRoutes`, `src/logic/arena-room.ts`).
   ],
   "healer": [{ "x": 13, "y": 18 }, { "x": 14, "y": 18 }],
   "board": [{ "x": 14, "y": 6 }, { "x": 15, "y": 6 }],
-  "respawn": { "x": 13, "y": 19, "facing": "up" }
+  "respawn": { "x": 13, "y": 19, "facing": "up" },
+  "boss": { "species": "david", "stand": { "x": 16, "y": 6, "facing": "down" } }
 }
 ```
 
@@ -153,8 +154,14 @@ in order (`assignRoutes`, `src/logic/arena-room.ts`).
 - `healer`: the Horno Isa's door tiles — A while facing one heals the character fully.
 - `board`: the "Empleado del mes" board's tiles (on the Ahora office) — A while facing one reads the record.
 - `respawn`: where a character that lost a fight wakes up, healed (in front of the Horno Isa).
+- `boss` (optional): the final boss — `species` a flexymon that is **not** `arena: true` (it is not pickable; give it
+  a `taunt`, `rematch` lines and an `overworld` sheet like the people), standing on `stand` (here the Ahora office's
+  door, on the building) once every rival of the run is beaten; the player talks to it from the tile it faces.
+  Beating it gives the Empleado del mes title. Today it is David (`david` in `flexymon.json`; his three attacks
+  `reunion_cinco_minutos`, `feedback_constructivo` and `objetivos_q4` and his lines are placeholders).
 - Checks at load: route starts are distinct and not the spawn; the spawn, the respawn and every tile of every route
-  are walkable on the map; every `healer` and `board` tile is inside it; there are at least as many routes as rivals
+  are walkable on the map; every `healer` and `board` tile and the boss's `stand` are inside it; the boss species
+  exists and is not `arena: true`; there are at least as many routes as rivals
   (arena species minus one). The texts (cake, board, title screen) are the `arena.*` keys of `src/i18n/es.json`.
 
 ## Add an attack

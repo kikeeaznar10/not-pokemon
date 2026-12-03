@@ -36,5 +36,6 @@
     { "x": 14, "y": 6 },
     { "x": 15, "y": 6 }
   ],
-  "respawn": { "x": 13, "y": 19, "facing": "up" }
+  "respawn": { "x": 13, "y": 19, "facing": "up" },
+  "boss": { "species": "david", "stand": { "x": 16, "y": 6, "facing": "down" } }
 }

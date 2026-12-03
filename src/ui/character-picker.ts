@@ -1,0 +1,135 @@
+/**
+ * Character picker: a row of cards, one per character, each showing the character's big 64 × 64 `front` sprite and
+ * its name, drawn ×1.5 (96 px). The selected card is lit and its sprite drawn ×2 (128 px) — one step smaller each
+ * when there are too many characters for 128 px cards — so the choice reads at a glance on a phone. Left/right (or up/down) move with wrap-around, A chooses; B does
+ * nothing (it is the top level). Everything is fixed to the camera. Input comes from `src/core/input.ts`.
+ *
+ * `state()` has the same shape as `GridMenu`'s (`options`, `cursor`), so tests read it the same way.
+ */
+import Phaser from 'phaser';
+import { GAME_WIDTH } from '../config/game';
+import { input } from '../core/input';
+import { uiSound } from '../core/ui-sound';
+import { FRAME } from './frame';
+import type { GridMenuState } from './grid-menu';
+
+/** One character on the picker. */
+export interface PickerEntry {
+  label: string;
+  /** Texture key of the big picture (the species' 64 × 64 `front`). */
+  image: string;
+}
+
+/** Widest a card gets (base pixels). */
+const CARD_MAX_W = 128;
+/** Card top and height (base pixels). */
+const CARD_TOP = 64;
+const CARD_H = 172;
+/** Where the sprites stand (their feet) inside the card. */
+const SPRITE_BASE = CARD_TOP + 140;
+const SPRITE_SIZE = 64;
+const CARD_FILL = 0x2a2340;
+const CARD_FILL_ON = 0x4a4068;
+const NAME_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
+  fontFamily: 'monospace',
+  fontSize: '13px',
+  fontStyle: 'bold',
+  color: '#f8f8f0',
+  stroke: '#202028',
+  strokeThickness: 3,
+};
+const DEPTH = 30;
+
+/** The row of big character cards. */
+export class CharacterPicker {
+  private readonly scene: Phaser.Scene;
+  private root: Phaser.GameObjects.Container | null = null;
+  private cards: { box: Phaser.GameObjects.Rectangle; sprite: Phaser.GameObjects.Image }[] = [];
+  private entries: PickerEntry[] = [];
+  private cursor = 0;
+  private onChoose: ((i: number) => void) | null = null;
+
+  constructor(scene: Phaser.Scene) {
+    this.scene = scene;
+  }
+
+  /** True while the picker is shown. */
+  get isOpen(): boolean {
+    return this.root !== null;
+  }
+
+  /** Show `entries` with `title` above; `onChoose(i)` runs when A picks entry `i` (the picker stays open). */
+  open(entries: readonly PickerEntry[], title: string, onChoose: (i: number) => void): void {
+    this.close();
+    this.entries = [...entries];
+    this.cursor = 0;
+    this.onChoose = onChoose;
+    const n = Math.max(1, entries.length);
+    const cardW = Math.min(CARD_MAX_W, Math.floor(GAME_WIDTH / n));
+    const left = Math.round((GAME_WIDTH - cardW * n) / 2);
+    const items: Phaser.GameObjects.GameObject[] = [
+      this.scene.add.text(GAME_WIDTH / 2, CARD_TOP - 14, title, NAME_STYLE).setOrigin(0.5),
+    ];
+    this.cards = entries.map((e, i) => {
+      const cx = left + cardW * i + cardW / 2;
+      const box = this.scene.add
+        .rectangle(cx, CARD_TOP + CARD_H / 2, cardW - 6, CARD_H, CARD_FILL)
+        .setStrokeStyle(2, FRAME.border);
+      const sprite = this.scene.add.image(cx, SPRITE_BASE, e.image).setOrigin(0.5, 1);
+      const name = this.scene.add.text(cx, CARD_TOP + CARD_H - 16, e.label, NAME_STYLE).setOrigin(0.5);
+      items.push(box, sprite, name);
+      return { box, sprite };
+    });
+    this.root = this.scene.add.container(0, 0, items).setScrollFactor(0).setDepth(DEPTH);
+    this.paint();
+  }
+
+  /** Hide the picker. */
+  close(): void {
+    this.root?.destroy();
+    this.root = null;
+    this.cards = [];
+    this.onChoose = null;
+  }
+
+  /** Read input: move the cursor, or choose with A. */
+  update(): void {
+    if (!this.root || this.entries.length === 0) return;
+    const n = this.entries.length;
+    let step = 0;
+    if (input.justPressed('right') || input.justPressed('down')) step = 1;
+    else if (input.justPressed('left') || input.justPressed('up')) step = -1;
+    if (step !== 0) {
+      this.cursor = (this.cursor + step + n) % n;
+      uiSound('cursor');
+      this.paint();
+      return;
+    }
+    if (input.justPressed('a')) {
+      uiSound('confirm');
+      this.onChoose?.(this.cursor);
+    }
+  }
+
+  /** The picker as data (the `GridMenu` state shape), or `null` when closed. */
+  state(): GridMenuState | null {
+    if (!this.root) return null;
+    return { options: this.entries.map((e) => ({ label: e.label, enabled: true })), cursor: this.cursor };
+  }
+
+  /**
+   * Light the selected card and enlarge its sprite: on full-width cards the selected one is ×2 and the others ×1.5;
+   * on narrower cards (many characters) ×1.5 and ×1.
+   */
+  private paint(): void {
+    this.cards.forEach(({ box, sprite }, i) => {
+      const on = i === this.cursor;
+      const big = box.width + 6 >= SPRITE_SIZE * 2 ? 2 : 1.5;
+      box
+        .setFillStyle(on ? CARD_FILL_ON : CARD_FILL)
+        .setStrokeStyle(on ? 3 : 2, on ? FRAME.accent : FRAME.border);
+      const size = SPRITE_SIZE * (on ? big : big === 2 ? 1.5 : 1);
+      sprite.setDisplaySize(size, size);
+    });
+  }
+}

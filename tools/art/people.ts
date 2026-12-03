@@ -576,12 +576,99 @@ const FRAN = man({
   ],
 });
 
+// ── David (the final boss): bald and tanned with short grey hair round the sides, a big grin, black T-shirt with a
+//    grey logo and a blue badge, dark grey trousers.
+const DAVID_DOWN = sym([
+  '................',
+  '................',
+  '...........OOOOO',
+  '.........OOSSSSS',
+  '........OSSSSYSS',
+  '.......OSSSYYSSS',
+  '.......OgSSSSSSS',
+  '.......OggSSSSSS',
+  '.......OggSSSSSS',
+  '.......OgSSSSSSS',
+  '.......OgSSeeSSS',
+  '......OsgSSEWSSS',
+  '......OsSSSSSSSS',
+  '.......OSSSSSSSS',
+  '.......OSsSSSMWW',
+  '........OsSSSSSS',
+  '.........OOSSSSS',
+  '..........OOOOOO',
+]);
+const DAVID_LEFT = [
+  '................................',
+  '................................',
+  '...........OOOOOOO..............',
+  '.........OOSSSSSSSOO............',
+  '........OSSSSYYSSSSSO...........',
+  '.......OSSSYYSSSSSSSSO..........',
+  '.......OSSSSSSSSSSSSSO..........',
+  '......OSSSSSSSSSSgggggO.........',
+  '......OSSSSSSSSSsggggggO........',
+  '.....OSSSSSSSSSsSsgggggO........',
+  '.....OSSSSSSSSSssggggggO........',
+  '.....OSeeSSSSSSsSgggggO.........',
+  '.....OSEWSSSSSSSsggggO..........',
+  '....OSSSSSSSSSSSSgggO...........',
+  '.....OSSSSSSSSSSSSgO............',
+  '.....OMWWSSSSSSSSSO.............',
+  '......OSSSSSSSSSSO..............',
+  '.......OOOOOOOOOO...............',
+];
+/** The back of his head: the bald crown, then the grey ring, then the neck. */
+const DAVID_UP = DAVID_DOWN.map((r, y) =>
+  y < 6 ? r : y < 16 ? r.replace(/[SsEeWMY]/g, 'g') : r.replace(/[EeWMg]/g, 's'),
+);
+const DAVID = man({
+  pal: {
+    O: hex('#2a1c1c'),
+    S: hex('#e08c68'),
+    s: hex('#c06c4c'),
+    Y: hex('#f4b490'),
+    g: hex('#9c9ca4'),
+    e: hex('#2a1c1c'),
+    E: hex('#3c5a5a'),
+    W: hex('#ffffff'),
+    M: hex('#8c2c2c'),
+    C: hex('#2c2c34'),
+    c: hex('#1c1c22'),
+    N: hex('#2c2c34'),
+    l: hex('#b8b8c0'),
+    U: hex('#5a8cf0'),
+    P: hex('#4a4a56'),
+    p: hex('#383842'),
+    K: hex('#262224'),
+  },
+  down: DAVID_DOWN,
+  left: DAVID_LEFT,
+  up: DAVID_UP,
+  // Short sleeves (bare arms), the logo across the chest and the blue badge.
+  downBody: [
+    [21, 8, 'SS'],
+    [22, 8, 'SS'],
+    [23, 8, 'SS'],
+    [21, 22, 'SS'],
+    [22, 22, 'SS'],
+    [23, 22, 'SS'],
+    [20, 12, 'l.ll.ll'.replace(/\./g, 'C')],
+    [22, 18, 'U'],
+  ],
+  leftBody: [
+    [21, 12, 'S'],
+    [22, 12, 'S'],
+  ],
+});
+
 /** Hand-drawn sheets by flexymon id. */
 export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   ferri: FERRI,
   ferrando: FERRANDO,
   manu: MANU,
   fran: FRAN,
+  david: DAVID,
 };
 
 /** Paint one 32 × 32 frame. */

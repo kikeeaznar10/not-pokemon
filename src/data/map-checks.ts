@@ -13,7 +13,8 @@
  * - the story map (`story.json › map`): every stop is walkable, every leg of `path` between two stops is a straight
  *   line over walkable tiles, and every boss's `stand` tile lies inside the map.
  * - the combat room (`arena.json`): the spawn, the respawn and every tile of every rival route (all legs, and the
- *   closing leg back to the first point) are walkable on its town map; every `healer` and `board` tile lies inside it.
+ *   closing leg back to the first point) are walkable on its town map; every `healer` and `board` tile and the boss's
+ *   `stand` lie inside it.
  * {@link mapWarnings} lists the opposite case (a group in zones.json drawn on no rectangle): a warning,
  * not an error, so content can be added to zones.json before the map is drawn.
  * "Walkable" = inside the map and not solid (`src/data/tiled.ts`). Errors use the usual
@@ -111,6 +112,13 @@ export function checkMaps(data: GameData, maps: ReadonlyMap<string, MapInfo>): D
   point('arena.json', ['spawn'], { map: arena.map, x: arena.spawn.x, y: arena.spawn.y });
   point('arena.json', ['respawn'], { map: arena.map, x: arena.respawn.x, y: arena.respawn.y });
   const town = maps.get(arena.map);
+  const boss = arena.boss?.stand;
+  if (town && boss && (boss.x >= town.width || boss.y >= town.height))
+    errors.push({
+      file: 'arena.json',
+      path: ['boss', 'stand'],
+      message: `tile (${boss.x}, ${boss.y}) is outside map "${arena.map}"`,
+    });
   for (const key of ['healer', 'board'] as const)
     arena[key].forEach((t, i) => {
       if (town && (t.x >= town.width || t.y >= town.height))

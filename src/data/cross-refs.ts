@@ -131,6 +131,16 @@ export function checkCrossRefs(raw: RawGameData): DataError[] {
   // most rivals at once is the number of arena species minus one).
   const arena = raw.arena;
   needMap('arena.json', ['map'], arena.map);
+  if (arena.boss) {
+    const boss = raw.flexymon.find((s) => s.id === arena.boss?.species);
+    if (!boss) add('arena.json', ['boss', 'species'], `unknown flexymon "${arena.boss.species}"`);
+    else if (boss.arena === true)
+      add(
+        'arena.json',
+        ['boss', 'species'],
+        `"${boss.id}" is a pickable character (arena: true), not a boss`,
+      );
+  }
   const rivalsAtOnce = raw.flexymon.filter((s) => s.arena === true).length - 1;
   if (arena.routes.length < rivalsAtOnce)
     add(

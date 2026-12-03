@@ -297,5 +297,30 @@
       "lines": ["Buencha, vamos al tema.", "Te meto una y al uso, bro."],
       "rematch": ["Me has ganado. «¡Dentro de poco contigo acabaré!»", "Eso dije con la ACB :("]
     }
+  },
+  {
+    "id": "david",
+    "name": "David",
+    "sprite": {
+      "front": "assets/sprites/flexymon/david_front.png",
+      "back": "assets/sprites/flexymon/david_back.png",
+      "icon": "assets/sprites/flexymon/david_icon.png",
+      "overworld": "assets/sprites/flexymon/david_overworld.png"
+    },
+    "cry": "assets/audio/sfx/voice_low.ogg",
+    "stats": {
+      "hp": 70,
+      "attack": 24,
+      "defense": 20,
+      "speed": 21
+    },
+    "attacks": ["reunion_cinco_minutos", "feedback_constructivo", "objetivos_q4"],
+    "taunt": {
+      "lines": [
+        "Así que tú eres el que va ganando a todo el mundo...",
+        "Pasa a mi despacho. Esto lo decido yo."
+      ],
+      "rematch": ["¿Otra vez tú? Pide cita a mi secretaria."]
+    }
   }
 ]

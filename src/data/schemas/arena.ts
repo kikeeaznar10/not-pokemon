@@ -12,6 +12,9 @@
  * - `healer`: the tiles of the Horno Isa's door — A while facing one heals the character fully. `board`: the tiles of
  *   the "Empleado del mes" board — A while facing one reads it. `respawn`: where a character that lost wakes up,
  *   healed (in front of the Horno Isa). Each must be on the map; `respawn` must be walkable (`map-checks.ts`).
+ * - `boss` (optional): the final boss — a species (it need not be `arena: true`) that appears standing on `stand` once
+ *   the run has beaten every walking rival; beating it makes you Empleado del mes. `stand` must be on the map; the
+ *   player talks to it from the tile it faces.
  */
 import { z } from 'zod';
 import { facingSchema, idSchema, tileCoordSchema, tilePointSchema } from './common';
@@ -47,6 +50,12 @@ export const arenaFileSchema = z
     healer: z.array(tilePointSchema).min(1, 'needs at least one tile'),
     board: z.array(tilePointSchema).min(1, 'needs at least one tile'),
     respawn: z.strictObject({ x: tileCoordSchema, y: tileCoordSchema, facing: facingSchema }),
+    boss: z
+      .strictObject({
+        species: idSchema,
+        stand: z.strictObject({ x: tileCoordSchema, y: tileCoordSchema, facing: facingSchema }),
+      })
+      .optional(),
   })
   .superRefine((a, ctx) => {
     const seen = new Set<string>([`${a.spawn.x},${a.spawn.y}`]);

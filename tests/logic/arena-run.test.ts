@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   afterDuel,
+  bossReady,
   boardRows,
   emptyRecord,
   isBeaten,
@@ -49,9 +50,32 @@ describe('afterDuel', () => {
       run,
       record: rec,
       title: false,
+      bossUnlocked: false,
       fainted: true,
     });
     expect(afterDuel(run, rec, 'ferri', 'fran', RIVALS, 'fled').fainted).toBe(false);
+  });
+});
+
+describe('afterDuel with a boss', () => {
+  it('beating the three rivals unlocks the boss once; beating the boss gives the title', () => {
+    let o = { run: newRun(), record: emptyRecord() as ArenaRecord };
+    const seen: [boolean, boolean][] = [];
+    for (const id of [...RIVALS, 'manu', 'david', 'david']) {
+      const r = afterDuel(o.run, o.record, 'ferri', id, RIVALS, 'win', 'david');
+      seen.push([r.bossUnlocked, r.title]);
+      o = r;
+    }
+    expect(seen).toEqual([
+      [false, false],
+      [false, false],
+      [true, false],
+      [false, false],
+      [false, true],
+      [false, false],
+    ]);
+    expect(bossReady(o.run, RIVALS)).toBe(true);
+    expect(o.record).toEqual({ wins: { ferri: 6 }, titles: { ferri: 1 } });
   });
 });
 

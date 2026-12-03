@@ -4,8 +4,9 @@
  *
  * - Run: which rivals the chosen character has beaten so far, and whether this run already earned the title. The
  *   character's HP lives in its instance (carried from fight to fight by the scene), not here.
- * - {@link afterDuel}: a win marks the rival beaten and adds a win to the fighter's record; the first time every
- *   rival of the run is beaten, the fighter is named **Empleado del mes** (one title per run). A loss means the
+ * - {@link afterDuel}: a win marks the rival beaten and adds a win to the fighter's record. With a **boss**
+ *   (`arena.json › boss`), beating every rival of the run unlocks it (`bossUnlocked`, once) and beating the boss names
+ *   the fighter **Empleado del mes**; without a boss, beating every rival does. One title per run. A loss means the
  *   character fainted (the scene heals it at the Horno Isa); a flee changes nothing.
  * - Record: wins and titles per character id, kept in its own storage slot (`src/core/arena-store.ts`). A record that
  *   cannot be read starts empty — it is a bit of fun, never worth an error.
@@ -40,6 +41,8 @@ export interface DuelOutcome {
   record: ArenaRecord;
   /** True when this win made the fighter Empleado del mes. */
   title: boolean;
+  /** True when this win beat the last rival, so the boss now appears. */
+  bossUnlocked: boolean;
   /** True when the fighter lost (it fainted). */
   fainted: boolean;
 }
@@ -84,9 +87,14 @@ export function isBeaten(run: ArenaRun, rivalId: string): boolean {
   return run.beaten.includes(rivalId);
 }
 
+/** True once every rival of the run (`rivalIds`, not counting the boss) is beaten: the boss is out. */
+export function bossReady(run: ArenaRun, rivalIds: readonly string[]): boolean {
+  return rivalIds.length > 0 && rivalIds.every((id) => run.beaten.includes(id));
+}
+
 /**
- * Apply a duel's result: `fighterId` fought `rivalId`; `rivalIds` are all the rivals of the run (the title needs
- * every one of them beaten).
+ * Apply a duel's result: `fighterId` fought `rivalId`; `rivalIds` are the walking rivals of the run; `bossId` is the
+ * boss species (`null` when the room has none).
  */
 export function afterDuel(
   run: ArenaRun,
@@ -95,13 +103,18 @@ export function afterDuel(
   rivalId: string,
   rivalIds: readonly string[],
   result: 'win' | 'lose' | 'fled',
+  bossId: string | null = null,
 ): DuelOutcome {
-  if (result !== 'win') return { run, record, title: false, fainted: result === 'lose' };
+  if (result !== 'win') return { run, record, title: false, bossUnlocked: false, fainted: result === 'lose' };
+  const wasReady = bossReady(run, rivalIds);
   const beaten = isBeaten(run, rivalId) ? run.beaten : [...run.beaten, rivalId];
+  const after = { beaten, titled: run.titled };
   let next: ArenaRecord = { ...record, wins: bump(record.wins, fighterId) };
-  const title = !run.titled && rivalIds.length > 0 && rivalIds.every((id) => beaten.includes(id));
+  const earned = bossId === null ? bossReady(after, rivalIds) : rivalId === bossId;
+  const title = !run.titled && earned;
   if (title) next = { ...next, titles: bump(next.titles, fighterId) };
-  return { run: { beaten, titled: run.titled || title }, record: next, title, fainted: false };
+  const bossUnlocked = bossId !== null && !wasReady && bossReady(after, rivalIds);
+  return { run: { beaten, titled: run.titled || title }, record: next, title, bossUnlocked, fainted: false };
 }
 
 /** The board: every character of `roster`, most titles first, then most wins, then roster order. */

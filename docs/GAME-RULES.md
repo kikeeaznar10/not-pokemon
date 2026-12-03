@@ -10,7 +10,7 @@ If you change a rule, change this file, the code and the test in the same commit
 
 The shipped game is the **Sala de combate** (`src/scenes/arena-scene.ts`), reached straight from boot. Only the
 custom flexymon (species flagged `arena: true` in `flexymon.json`) take part. The player **picks a character** on a
-full-screen menu, then **walks a small town** (the zone `arena.json › map`, grid movement and collisions like the
+row of big cards (each character's `front` sprite and name; left/right to move, A to choose), then **walks a small town** (the zone `arena.json › map`, grid movement and collisions like the
 overworld, the camera following) where the OTHER custom flexymon (option A: never a copy of yourself) walk fixed
 routes (`arena.json › routes`, rules in `src/logic/patrol.ts`): one tile at a time, a random pause at every route
 point, holding still while the player is within `ARENA_HOLD_DISTANCE` (2) tiles, never walking through anyone.
@@ -24,11 +24,17 @@ and **no game save**. Once you have beaten a rival, talking to it again shows it
   Rivals always start at full HP. A facing the **Horno Isa**'s door (`arena.json › healer`) heals it fully (a slice
   of cake). **Losing** means it fainted: it wakes up in front of the Horno Isa (`arena.json › respawn`), healed;
   the rivals it had beaten stay beaten. Picking a character starts it at full HP.
-- **Empleado del mes:** every win adds one to the fighter's wins; the first time a run has beaten every rival, the
-  fighter is named Empleado del mes (a full-screen "¡EMPLEADO DEL MES!" with its portrait; one title per run). A
-  facing the board on the Ahora office (`arena.json › board`) lists every character by titles, then wins. Wins and
-  titles are kept in their own `localStorage` slot, `flexymon.arena.v1` (`src/core/arena-store.ts`); an unreadable
-  record starts empty. Rules: `src/logic/arena-run.ts`. The pillars and systems below (free wandering, catching, merging, the economy, the story
+- **Final boss:** once a run has beaten every walking rival, the Ahora door opens ("¡Se abre la puerta de Ahora!")
+  and the boss (`arena.json › boss`, today **David**) appears on its `stand` tile, in front of the office, and waits
+  there. Talking to it (its `taunt`, then `taunt.rematch` once beaten) starts the boss fight, a normal arena battle.
+  The boss is not a pickable character and is never met in the wild; it is stronger (a Murcia-level stat total).
+- **Empleado del mes:** every win adds one to the fighter's wins; beating the boss names the fighter Empleado del
+  mes (a full-screen "¡EMPLEADO DEL MES!" with its portrait; one title per run; a room without a boss gives it for
+  beating every rival). A facing the board on the Ahora office (`arena.json › board`) lists every character by
+  titles, then wins. Wins and titles are kept in their own `localStorage` slot, `flexymon.arena.v1`
+  (`src/core/arena-store.ts`); an unreadable record starts empty. Rules: `src/logic/arena-run.ts`.
+
+The pillars and systems below (free wandering, catching, merging, the economy, the story
 realm…) remain implemented and validated, but their scenes are set aside in this build. The pickable roster comes
 from `arenaRoster` in `src/logic/arena.ts`; the rivals from `roomRivals` / `assignRoutes` in `src/logic/arena-room.ts`.
 

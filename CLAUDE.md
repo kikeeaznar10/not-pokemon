@@ -8,7 +8,7 @@ and fixes.
 you pick a character, then walk around a small town (the zone `sala`, `public/data/arena.json`) where the OTHER custom
 flexymon (species flagged `arena: true` in `flexymon.json`) stroll along fixed routes (`src/logic/patrol.ts`); catch up
 with one (it stops when you get close) and press A to hear its two lines (`taunt`) and fight it. HP carries from
-fight to fight (heal at the Horno Isa; losing wakes you there); beating every rival makes you "Empleado del mes"
+fight to fight (heal at the Horno Isa; losing wakes you there); beating every rival brings out the final boss (David, `arena.json › boss`) and beating him makes you "Empleado del mes"
 (wins and titles in `localStorage` `flexymon.arena.v1`, rules in `src/logic/arena-run.ts`). The rest — the overworld, story realm, shops and intro — stays
 in the repo and is still validated, but is not entered (Preload starts `ArenaScene` instead of `TitleScene`). Only
 the combat room's e2e specs run (`playwright.config.ts` › `testMatch`: `smoke` + `arena`); the set-aside specs stay
@@ -123,7 +123,7 @@ src/data/                    loader, schemas/ (zod), cross-refs, map checks, Til
 src/logic/                   pure game rules, NO Phaser imports, 100% unit-tested
 src/scenes/                  Boot, Preload, Error, Title, Name, Intro, Overworld, Story, Battle, Car, Shop, Storage, Menu,
                              StoryTeam, Hud, Debug
-src/ui/                      DialogBox, ChoiceBox, GridMenu, HpBar, frame, Minimap, TouchControls, RotateScreen
+src/ui/                      DialogBox, ChoiceBox, GridMenu, CharacterPicker, HpBar, frame, Minimap, TouchControls, RotateScreen
 src/world/                   Player, NpcActor, zone map drawing, camera, music
 src/i18n/                    es.json (every UI string) and t()
 tools/                       art/, world/, make-*.ts generators (README.md)

@@ -64,7 +64,9 @@ also has a 64 × 128 **walk sheet** — the same layout as the player and NPCs (
 `sprite.overworld` in `flexymon.json` (`<id>_overworld.png` in the flexymon folder). `npm run art` draws them from hand-drawn
 32 × 32 frames in `tools/art/people.ts`, each with the person's signature traits (Ferri: curly hair, glasses, grey
 stubble, polo with lanyard; Ferrando: long auburn hair with caramel ends, black turtleneck; Manu: combed-back hair,
-full black beard, grey suit; Fran: messy quiff, stubble, navy puffer with a teal hood). A new person without frames
+full black beard, grey suit; Fran: messy quiff, stubble, navy puffer with a teal hood; David, the final boss: bald with grey sides, big grin,
+black T-shirt with a logo and a blue badge). David's battle sprites (`david_front/_back/_icon.png`) are supplied PNGs,
+like the four people's (`SUPPLIED_SPECIES` in `tools/art/flexymon.ts`). A new person without frames
 gets a GBA chibi from `PERSON_LOOKS` in `tools/art/characters.ts`; a hand-made sheet dropped at that path replaces
 one.
 Without a sheet, the `front` sprite is shown as a still token. Each may also have an optional one-shot **taunt clip**

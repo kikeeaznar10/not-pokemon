@@ -429,5 +429,30 @@
       "percent": 30,
       "turns": 3
     }
+  },
+  {
+    "id": "reunion_cinco_minutos",
+    "name": "Reunión de 5 minutos",
+    "sound": "assets/audio/sfx/presentacion.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": { "type": "damage", "power": 64 }
+  },
+  {
+    "id": "feedback_constructivo",
+    "name": "Feedback constructivo",
+    "sound": "assets/audio/sfx/notificacion.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": { "type": "debuff", "stat": "attack", "percent": 30, "turns": 3 },
+    "effectMessage": "Tanto feedback te ha dejado sin ganas: baja tu ataque {turns} turnos."
+  },
+  {
+    "id": "objetivos_q4",
+    "name": "Objetivos Q4",
+    "sound": "assets/audio/sfx/update.ogg",
+    "accuracy": 100,
+    "target": "self",
+    "effect": { "type": "buff", "stat": "defense", "percent": 35, "turns": 3 }
   }
 ]

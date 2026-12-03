@@ -136,4 +136,19 @@ describe('cross-references (one test per rule)', () => {
       'story.json › bosses[0].team[0].id › unknown flexymon "monitor"',
     ]);
   });
+
+  it('the combat room boss is a known flexymon, and not a pickable character', () => {
+    const stand = { x: 1, y: 1, facing: 'down' };
+    expect(errorsAfter((f) => (f['arena.json'].boss = { species: 'nadie', stand }))).toEqual([
+      'arena.json › boss.species › unknown flexymon "nadie"',
+    ]);
+    expect(
+      errorsAfter((f) => {
+        f['flexymon.json'][0].arena = true;
+        f['arena.json'].boss = { species: f['flexymon.json'][0].id, stand };
+      }).filter((e) => e.includes('boss')),
+    ).toEqual([
+      expect.stringContaining('is a pickable character (arena: true), not a boss') as unknown as string,
+    ]);
+  });
 });

@@ -122,17 +122,19 @@ describe('the real world', () => {
     // Every attack is known by some species.
     const used = new Set([...data.flexymon.values()].flatMap((s) => s.attacks));
     expect([...data.attacks.keys()].filter((id) => !used.has(id))).toEqual([]);
-    // Every species but the starter (handed over in the intro) is met in the wild.
+    // Every species but the starter (handed over in the intro) and the combat room's boss is met in the wild.
     const met = new Set<string>();
+    if (data.arena.boss) met.add(data.arena.boss.species);
     for (const z of data.zones.values())
       for (const g of Object.values(z.encounters)) for (const f of g.flexymon) met.add(f.id);
     met.add(data.start.starter);
     expect([...data.flexymon.keys()].filter((id) => !met.has(id))).toEqual([]);
   });
 
-  it('follows the balance guide: totals 60–100 in Valencia, 100–140 for the Murcia species', () => {
+  it('follows the balance guide: totals 60–100 in Valencia, 100–140 for the Murcia species and the boss', () => {
     const total = (id: string) => Object.values(data.flexymon.get(id)!.stats).reduce((a, b) => a + b, 0);
-    const murcia = new Set<string>();
+    // The combat room's final boss is as strong as a Murcia species.
+    const murcia = new Set<string>(data.arena.boss ? [data.arena.boss.species] : []);
     for (const id of MURCIA_SIDE)
       for (const g of Object.values(data.zones.get(id)!.encounters))
         for (const f of g.flexymon) murcia.add(f.id);

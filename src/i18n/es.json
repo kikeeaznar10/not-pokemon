@@ -17,6 +17,8 @@
   "arena.board_title": "EMPLEADO DEL MES — clasificación",
   "arena.board_row": "{rank}. {name}: {titles} veces empleado del mes, {wins} victorias",
   "arena.board_empty": "Todavía no ha ganado nadie. El puesto está libre.",
+  "arena.boss_appears": "¡Se abre la puerta de Ahora!",
+  "arena.boss_waits": "{name} te espera en la puerta. Gánale y serás el empleado del mes.",
   "arena.title_banner": "¡EMPLEADO DEL MES!",
   "arena.title_sub": "{name} ha ganado a todos",
   "arena.title_press": "Pulsa A",

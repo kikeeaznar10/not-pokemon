@@ -22,7 +22,9 @@
  *
  * The character's HP carries from fight to fight (a HUD shows it): each duel runs on a throwaway game state holding
  * the character's instance (see `startDuel`), and the battle hands the team back. Losing means it fainted: it wakes
- * up at `arena.json › respawn`, healed. Beating every rival of the run shows the "¡EMPLEADO DEL MES!" screen once.
+ * up at `arena.json › respawn`, healed. Beating every rival of the run opens the Ahora door: the boss
+ * (`arena.json › boss`) appears on its `stand` tile and waits to be talked to; beating it shows the "¡EMPLEADO DEL
+ * MES!" screen (once per run; without a boss, beating every rival does).
  * Wins and titles are kept in their own storage slot (`src/core/arena-store.ts`); the game save is never written.
  * Picking a character again (B → select) starts a new run at full HP.
  *
@@ -51,7 +53,8 @@ import { createInstance, healFull, maxHp, type FlexymonInstance } from '../logic
 import { FACING_DELTA, type Point } from '../logic/npc-state';
 import { createPatrol, updatePatrol, type Patrol, type PatrolRoute } from '../logic/patrol';
 import { DialogBox, type DialogState } from '../ui/dialog-box';
-import { GridMenu, type GridMenuState } from '../ui/grid-menu';
+import { CharacterPicker } from '../ui/character-picker';
+import type { GridMenuState } from '../ui/grid-menu';
 import { RoomCharacter } from '../world/room-character';
 import { drawZoneMap } from '../world/zone-map';
 import { BATTLE_SCENE, type BattleSceneData } from './battle-scene';
@@ -92,6 +95,8 @@ export interface ArenaView {
   beaten: string[];
   /** True while the "¡EMPLEADO DEL MES!" screen is up. */
   titleScreen: boolean;
+  /** The final boss once it has appeared (after every rival is beaten), else `null`. */
+  boss: { id: string; x: number; y: number } | null;
 }
 
 /** A rival walking its route. */
@@ -132,7 +137,7 @@ const BACKDROP_BANDS: readonly (readonly [number, number])[] = [
 export class ArenaScene extends Phaser.Scene {
   private ui: ArenaUi = 'select';
   private fighter: Species | null = null;
-  private menu!: GridMenu;
+  private menu!: CharacterPicker;
   private dialog!: DialogBox;
   private message!: Phaser.GameObjects.Text;
   /** The town map's rule data once drawn (it is drawn once and kept), else `null`. */
@@ -149,6 +154,8 @@ export class ArenaScene extends Phaser.Scene {
   /** Species id of the rival in the battle running now. */
   private dueling: string | null = null;
   private hud!: Phaser.GameObjects.Text;
+  /** The final boss (`arena.json › boss`) once the run has unlocked it. */
+  private boss: RoomCharacter | null = null;
   /** The "¡EMPLEADO DEL MES!" screen while it is up. */
   private titleScreen: Phaser.GameObjects.Container | null = null;
 
@@ -170,7 +177,7 @@ export class ArenaScene extends Phaser.Scene {
     this.titleScreen = null;
 
     this.drawSelectBackdrop();
-    this.menu = new GridMenu(this);
+    this.menu = new CharacterPicker(this);
     this.dialog = new DialogBox(this);
     this.message = this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT - 16, '', MESSAGE_STYLE)
@@ -241,13 +248,14 @@ export class ArenaScene extends Phaser.Scene {
       this.message.setText(t('arena.no_rivals')).setVisible(true);
       return;
     }
-    this.menu.open(this.rows(species), this.fullScreen(t('arena.select')), {
-      cancelable: false,
-      onChoose: (i) => {
-        const chosen = i === null ? undefined : species[i];
+    this.menu.open(
+      species.map((s) => ({ label: s.name, image: s.sprite.front })),
+      t('arena.select'),
+      (i) => {
+        const chosen = species[i];
         if (chosen) this.enterRoom(chosen);
       },
-    });
+    );
   }
 
   /** Pick done: draw the town (once), drop the chosen character at the spawn and put the rivals on their routes. */
@@ -320,7 +328,9 @@ export class ArenaScene extends Phaser.Scene {
       return a.x === front.x && a.y === front.y;
     });
     const { arena } = getGameData();
-    if (rival) this.talkTo(rival);
+    const boss = this.boss;
+    if (rival) this.talkTo(rival.char, rival);
+    else if (boss && boss.state.x === front.x && boss.state.y === front.y) this.talkTo(boss, null);
     else if (at(arena.healer)) this.healAtOven();
     else if (at(arena.board)) this.readBoard();
   }
@@ -373,14 +383,18 @@ export class ArenaScene extends Phaser.Scene {
     });
   }
 
-  /** The rival stops and turns to the player, then says its lines (voice + optional clip); then the duel starts. */
-  private talkTo(rival: Rival): void {
+  /**
+   * A rival (`rival` set: it stops and turns to the player) or the boss (`rival` null: it turns at once) says its
+   * lines (voice + optional clip); then the duel starts.
+   */
+  private talkTo(char: RoomCharacter, rival: Rival | null): void {
     const player = this.player;
     if (!player) return;
     this.locked = true;
     this.talking = rival;
-    player.face(this.facingTo(player.state, rival.char.arrival()));
-    const species = rival.char.species;
+    player.face(this.facingTo(player.state, char.arrival()));
+    if (!rival) char.face(this.facingTo(char.state, player.state));
+    const species = char.species;
     if (species.taunt?.sound && this.cache.audio.exists(species.taunt.sound)) {
       this.sound.play(species.taunt.sound, { volume: sfxVolume() });
     }
@@ -446,6 +460,7 @@ export class ArenaScene extends Phaser.Scene {
       rivalId,
       this.rivals.map((r) => r.char.species.id),
       result,
+      this.bossSpecies()?.id ?? null,
     );
     this.run = outcome.run;
     if (result === 'win') arenaRecordStore.write(outcome.record);
@@ -457,7 +472,24 @@ export class ArenaScene extends Phaser.Scene {
       this.say([t('arena.fainted', { name: fighter.name }), t('arena.fainted_rescue')]);
     }
     this.updateHud();
+    if (outcome.bossUnlocked) this.spawnBoss();
     if (outcome.title) this.showTitle(fighter);
+  }
+
+  /** The boss species of `arena.json › boss`, if the room has one. */
+  private bossSpecies(): Species | null {
+    const boss = getGameData().arena.boss;
+    return boss ? (getGameData().flexymon.get(boss.species) ?? null) : null;
+  }
+
+  /** Every rival is beaten: the Ahora door opens and the boss stands outside it, waiting. */
+  private spawnBoss(): void {
+    const stand = getGameData().arena.boss?.stand;
+    const species = this.bossSpecies();
+    if (!stand || !species || this.boss) return;
+    this.boss = new RoomCharacter(this, species, stand.x, stand.y, stand.facing);
+    log(`Arena: the boss ${species.id} appears`);
+    this.say([t('arena.boss_appears'), t('arena.boss_waits', { name: species.name })]);
   }
 
   /** Put the chosen character on tile (x, y) (replacing its sprite) and have the camera follow it. */
@@ -516,6 +548,8 @@ export class ArenaScene extends Phaser.Scene {
     this.cameras.main.stopFollow();
     this.player?.sprite.destroy();
     this.rivals.forEach((r) => r.char.sprite.destroy());
+    this.boss?.sprite.destroy();
+    this.boss = null;
     this.player = null;
     this.rivals = [];
     this.talking = null;
@@ -528,29 +562,20 @@ export class ArenaScene extends Phaser.Scene {
   /** Player blocking: the town's solid tiles and map edges, and any tile a rival stands on or steps into. */
   private blockedForPlayer(x: number, y: number): boolean {
     if (!this.town || isBlocked(this.town, x, y)) return true;
+    if (this.boss?.occupies(x, y)) return true;
     return this.rivals.some((r) => r.char.occupies(x, y));
   }
 
   /** Rival blocking: solid tiles and map edges, the player's tiles, and the other rivals' tiles. */
   private blockedForRival(self: Rival, x: number, y: number): boolean {
     if (!this.town || isBlocked(this.town, x, y)) return true;
-    if (this.player?.occupies(x, y)) return true;
+    if (this.player?.occupies(x, y) || this.boss?.occupies(x, y)) return true;
     return this.rivals.some((r) => r !== self && r.char.occupies(x, y));
   }
 
   /** Which way `from` must face to look at the adjacent tile `to`. */
   private facingTo(from: Point, to: Point): Facing {
     return to.x > from.x ? 'right' : to.x < from.x ? 'left' : to.y > from.y ? 'down' : 'up';
-  }
-
-  /** Menu rows for a list of species: the icon and the name. */
-  private rows(species: readonly Species[]) {
-    return species.map((s) => ({ label: s.name, enabled: true, icon: s.sprite.icon }));
-  }
-
-  /** A full-screen menu layout with a title (so the backdrop does not show around it). */
-  private fullScreen(title: string) {
-    return { x: 0, y: 0, width: GAME_WIDTH, height: GAME_HEIGHT, cols: 2, rowH: 26, title };
   }
 
   /** The room as plain data (for the E2E hooks). */
@@ -567,7 +592,8 @@ export class ArenaScene extends Phaser.Scene {
         moving: r.char.state.step !== null,
       })),
       player: p ? { x: p.x, y: p.y, facing: p.facing, moving: p.step !== null } : null,
-      menu: this.menu.isOpen ? this.menu.state() : null,
+      menu: this.menu.state(),
+      boss: this.boss ? { id: this.boss.species.id, x: this.boss.state.x, y: this.boss.state.y } : null,
       dialog: this.dialog?.state() ?? null,
       hp:
         this.fighter && this.mine

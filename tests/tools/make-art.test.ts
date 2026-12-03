@@ -37,7 +37,7 @@ describe('make-art', () => {
     const missing = paths.filter((p) => {
       const name = p.split('/').pop()!.replace('.png', '');
       if (p.startsWith('assets/sprites/flexymon/'))
-        return !hasFlexymonArt(name.replace(/_(front|back|icon)$/, ''));
+        return !hasFlexymonArt(name.replace(/_(front|back|icon|overworld)$/, ''));
       if (p.startsWith('assets/sprites/items/')) return !hasItemArt(name);
       if (p.startsWith('assets/sprites/npcs/')) return !(name in NPC_LOOKS);
       return false;

@@ -34,6 +34,7 @@ export function artFor(assetPath: string): Buffer | null {
   if (assetPath.startsWith('assets/sprites/items/')) return drawItem(name);
   if (assetPath.startsWith('assets/sprites/car/')) return drawCar();
   if (assetPath.startsWith('assets/sprites/flexymon/')) {
+    // `_overworld` walk sheets are supplied by hand (hand-drawn or built from art), never generated: no match → null.
     const m = /^(.*)_(front|back|icon)$/.exec(name);
     if (!m) return null;
     const [, id, kind] = m;

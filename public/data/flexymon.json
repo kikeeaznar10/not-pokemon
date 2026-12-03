@@ -230,7 +230,8 @@
     "sprite": {
       "front": "assets/sprites/flexymon/ferrando_front.png",
       "back": "assets/sprites/flexymon/ferrando_back.png",
-      "icon": "assets/sprites/flexymon/ferrando_icon.png"
+      "icon": "assets/sprites/flexymon/ferrando_icon.png",
+      "overworld": "assets/sprites/flexymon/ferrando_overworld.png"
     },
     "cry": "assets/audio/sfx/cry_ferrando.ogg",
     "stats": {

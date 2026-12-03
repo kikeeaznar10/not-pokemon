@@ -1,8 +1,13 @@
 /**
  * Phaser game configuration: base resolution, pixel-art rendering, scaling and the scene list.
  * Everything in the game is positioned in units of this 512 × 288 base (16 × 9 tiles of 32 px).
+ *
+ * The screen dimensions live in the dependency-free `./dimensions` module and are re-exported here, so scenes can
+ * keep importing them from `config/game` while avoiding the `config/game ↔ scene` import cycle (a dev-only
+ * "Cannot access 'GAME_HEIGHT' before initialization" TDZ error otherwise).
  */
 import Phaser from 'phaser';
+import { GAME_HEIGHT, GAME_WIDTH } from './dimensions';
 import { ArenaScene } from '../scenes/arena-scene';
 import { BattleScene } from '../scenes/battle-scene';
 import { BootScene } from '../scenes/boot-scene';
@@ -21,12 +26,7 @@ import { StoryScene } from '../scenes/story-scene';
 import { StoryTeamScene } from '../scenes/story-team-scene';
 import { TitleScene } from '../scenes/title-scene';
 
-/** Size of one map tile in base pixels. */
-export const TILE_SIZE = 32;
-/** Base width in pixels (16 tiles). */
-export const GAME_WIDTH = 16 * TILE_SIZE;
-/** Base height in pixels (9 tiles). */
-export const GAME_HEIGHT = 9 * TILE_SIZE;
+export { TILE_SIZE, GAME_WIDTH, GAME_HEIGHT } from './dimensions';
 
 /** Build the Phaser config, mounting the canvas inside `parent` (an element id). */
 export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {

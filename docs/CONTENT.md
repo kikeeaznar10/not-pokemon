@@ -96,7 +96,7 @@ JSON (content text is not duplicated in `es.json`).
    - `sprite.overworld` (optional): a 64 × 128 walk sheet (same layout as the player's; see [SPRITES.md](SPRITES.md))
      used when the character walks around the combat room. Without one, the `front` sprite is shown as a still token.
      The people's sheets are drawn by `npm run art`: hand-drawn full-size frames from `tools/art/people.ts`
-     (`PERSON_ART`, today Ferrando) when the person has them, else a GBA chibi from their `PERSON_LOOKS` entry in
+     (`PERSON_ART`: all four today) when the person has them, else a GBA chibi from their `PERSON_LOOKS` entry in
      `tools/art/characters.ts` (hair colour and style, skin, shirt, trousers, cap, tie…); give a new person one of
      the two.
 3. **Art and sound.** Run `npm run art` and `npm run placeholders`. A new id gets a generic round creature in its own

@@ -1,6 +1,6 @@
 /**
- * Hand-drawn walk sheets for the combat-room "person" flexymon whose generic chibi look
- * (`tools/art/characters.ts › PERSON_LOOKS`) is not recognisable enough. Unlike the 16 × 16 ×2 templates, these
+ * Hand-drawn walk sheets for the combat-room "person" flexymon, so each is recognisable (a generic chibi from
+ * `tools/art/characters.ts › PERSON_LOOKS` is only the fallback for a new person). Unlike the 16 × 16 ×2 templates, these
  * are drawn at the full 32 × 32 frame size, so faces, hairstyles and clothes can carry the person's signature
  * traits. Same sheet layout as every character: 2 columns (stand, stride) × 4 rows (down, left, right, up); the
  * right-facing row is the left row mirrored.
@@ -198,8 +198,391 @@ export const FERRANDO: PersonArt = {
   upStep: FERRANDO_UP_STEP,
 };
 
+// ── The men share a body and a side/back head shape; each gets his own face, hair, colours and details.
+//    Body letters: C top, c its shade, N collar / shirt front, P trousers, p their shade, K shoes, S/s skin.
+
+/** Pad short rows (the drawing on the left) to 32 characters with transparent pixels. */
+function pad(rows: readonly string[]): string[] {
+  return rows.map((r) => r.padEnd(32, '.'));
+}
+
+/** Front body, rows 18–31: a top with sleeves and hands, trousers, shoes. */
+const MAN_DOWN_BODY = sym([
+  '..........OOOCCN',
+  '........OOCCCCCN',
+  '.......OCCCCCCCC',
+  '.......OCcOCCCCC',
+  '.......OCcOCCCCC',
+  '.......OCcOCCCCC',
+  '.......OSSOCCCCC',
+  '.......OSSOPPPPP',
+  '........OOOPPPPP',
+  '.........OPPPPPp',
+  '.........OPPPPpO',
+  '.........OPPPPpO',
+  '.........OKKKKKO',
+  '..........OOOOO.',
+]);
+/** Back body, rows 18–31 (no hands in front, the same legs). */
+const MAN_UP_BODY = sym([
+  '..........OOOCCC',
+  '........OOCCCCCC',
+  '.......OCCCCCCCC',
+  '.......OCcOCCCCC',
+  '.......OCcOCCCCC',
+  '.......OCcOCCCCc',
+  '.......OSSOCCCCc',
+  '.......OSSOPPPPP',
+  '........OOOPPPPP',
+  '.........OPPPPPp',
+  '.........OPPPPpO',
+  '.........OPPPPpO',
+  '.........OKKKKKO',
+  '..........OOOOO.',
+]);
+/** Side body (facing left), rows 18–31. */
+const MAN_LEFT_BODY = pad([
+  '..........OOCCNNO',
+  '........OCCCCCCCCO',
+  '........OCCCCCCCcO',
+  '........OCCCcCCCcO',
+  '........OCCCcCCCcO',
+  '........OCCCcCCCcO',
+  '........OCCCSSCCcO',
+  '........OPPPSSPPPO',
+  '........OPPPPPPPpO',
+  '.........OPPPPPpO',
+  '.........OPPPPPpO',
+  '..........OPPPpO',
+  '.........OKKKKKKO',
+  '..........OOOOOO',
+]);
+/** Walking: the left foot lifted (front and back views). */
+const MAN_FRONT_STEP: [number, number, string][] = [
+  [28, 9, 'OKKKKKO'],
+  [29, 9, '.OOOOO.'],
+  [30, 9, '.......'],
+  [31, 9, '.......'],
+  [29, 16, 'OPPPPpO'],
+  [30, 16, 'OKKKKKO'],
+  [31, 16, '.OOOOO.'],
+];
+/** Walking, side view: legs apart, the arm swung forward. */
+const MAN_SIDE_STEP: [number, number, string][] = [
+  [24, 8, 'OCCCCcSSO'],
+  [25, 8, 'OPPPPPSSO'],
+  [27, 7, '..OPPPPOPPPPO'],
+  [28, 7, '.OPPPO..OPPPO'],
+  [29, 7, 'OPPPO....OPPPO'],
+  [30, 6, 'OKKKKO...OKKKKO'],
+  [31, 6, '.OOOO.....OOOO.'],
+];
+
+/** Back of the head from the front head: everything inside the outline above `nape` becomes hair. */
+function backHead(front: readonly string[], nape: number, hair = 'H'): string[] {
+  const face = /[SsEeWgGMXbd]/g;
+  return front.map((r, y) => (y < nape ? r.replace(face, hair) : r.replace(face, 's')));
+}
+
+/** Assemble a man's frames from his front and side heads (rows 0–17) and per-view body details. */
+function man(spec: {
+  pal: Record<string, Rgba>;
+  down: readonly string[];
+  left: readonly string[];
+  up: readonly string[];
+  downBody?: [number, number, string][];
+  leftBody?: [number, number, string][];
+  upBody?: [number, number, string][];
+}): PersonArt {
+  const down = patch([...spec.down, ...MAN_DOWN_BODY], spec.downBody ?? []);
+  const left = patch([...pad(spec.left), ...MAN_LEFT_BODY], spec.leftBody ?? []);
+  const up = patch([...spec.up, ...MAN_UP_BODY], spec.upBody ?? []);
+  return {
+    pal: spec.pal,
+    down,
+    downStep: patch(down, MAN_FRONT_STEP),
+    left,
+    leftStep: patch(left, MAN_SIDE_STEP),
+    up,
+    upStep: patch(up, MAN_FRONT_STEP),
+  };
+}
+
+// ── Ferri: big dark curly hair, glasses, salt-and-pepper stubble, grey polo with a blue lanyard and badge,
+//    beige chinos.
+const FERRI_DOWN = patch(
+  sym([
+    '................',
+    '...........OO.OO',
+    '.........OOHHOHH',
+    '........OHHhHHhH',
+    '.......OHhHHhHHh',
+    '......OHHHhHHHhH',
+    '......OhHHHHhHHH',
+    '.....OHhHhHHHhHH',
+    '.....OHHhHSSHSSS',
+    '.....OhHhSSSSSSS',
+    '.....OHhGGGGGSSS',
+    '.....OHhGgEgGGGG',
+    '.....OhSGGGGGSSS',
+    '.....OsSSSSSSSSS',
+    '.....OSbSSSSSSSS',
+    '.....ObbSSSSbbMM',
+    '......Obbbbbbbbb',
+    '........OOObbbbb',
+  ]),
+  [[7, 18, 'hH']],
+);
+const FERRI_LEFT = patch(
+  [
+    '................................',
+    '..........OO.OO.OO..............',
+    '.........OHHOHHOHHOO............',
+    '........OHHhHHhHHhHHO...........',
+    '.......OHhHHhHHhHHhHHO..........',
+    '......OHHHhHHHhHHHhHHHO.........',
+    '......OhHHHHhHHHHhHHHHO.........',
+    '.....OHhHhHHHhHHhHHHhHHO........',
+    '.....OHSSHSSHHHHHHhHHHHO........',
+    '.....OSSSSSSSHhHHHHhHHHO........',
+    '....OSGGGGSSSShHHHHHHHO.........',
+    '....OSGEgGGGGGssHHHhHHO.........',
+    '....OSGGGGSSSsSsHHHHHO..........',
+    '...OSSSSSSSSSSsHHHHHO...........',
+    '....OSSSSSbSSSSHHHHO............',
+    '....OMbbbbbbbbbbOO..............',
+    '.....Obbbbbbbbbb................',
+    '......OOOOOOOOO.................',
+  ],
+  [],
+);
+const FERRI_UP = backHead(FERRI_DOWN, 16);
+const FERRI = man({
+  pal: {
+    O: hex('#241a1c'),
+    H: hex('#3c2618'),
+    h: hex('#22140e'),
+    S: hex('#dca27a'),
+    s: hex('#bc8058'),
+    G: hex('#1c1c26'),
+    g: hex('#c4d4e4'),
+    E: hex('#3a2a20'),
+    W: hex('#ffffff'),
+    b: hex('#8c8480'),
+    M: hex('#8a3a3a'),
+    C: hex('#4c5262'),
+    c: hex('#383c4a'),
+    N: hex('#6c7284'),
+    L: hex('#3a74cc'),
+    w: hex('#a8c0e0'),
+    P: hex('#cab692'),
+    p: hex('#a8946e'),
+    K: hex('#34302e'),
+  },
+  down: FERRI_DOWN,
+  left: FERRI_LEFT,
+  up: FERRI_UP,
+  // The lanyard round the neck down to the badge.
+  downBody: [
+    [19, 13, 'L'],
+    [19, 18, 'L'],
+    [20, 14, 'L'],
+    [20, 17, 'L'],
+    [21, 15, 'LL'],
+    [22, 14, 'WWWW'],
+    [23, 14, 'WwwW'],
+  ],
+  leftBody: [
+    [19, 10, 'L'],
+    [20, 10, 'L'],
+    [21, 10, 'W'],
+    [22, 10, 'w'],
+  ],
+  upBody: [[18, 12, 'LLLLLLLL']],
+});
+
+// ── Manu: dark hair combed back, a full black beard, light grey suit over an open white shirt, brown shoes.
+const MANU_DOWN = sym([
+  '................',
+  '................',
+  '...........OOOOO',
+  '.........OOHHHHH',
+  '........OHHHHHHH',
+  '.......OHHRRRHHH',
+  '.......OHHHHHRRR',
+  '.......OHHHHHHHH',
+  '.......OHhSSSSSS',
+  '.......OHSSSSSSS',
+  '.......OhSXXXSSS',
+  '.......OhSSeeSSS',
+  '......OsSSSEWSSS',
+  '......OsXSSSSSSS',
+  '.......OXXXSSSSS',
+  '.......OXXXXXXMM',
+  '........OXXXXXXX',
+  '.........OOXXXXX',
+]);
+const MANU_LEFT = [
+  '................................',
+  '................................',
+  '...........OOOOOOO..............',
+  '.........OOHHHHHHHOO............',
+  '........OHHRRRHHHHHHO...........',
+  '.......OHHHHRRRRHHHHHO..........',
+  '.......OHHHHHHHHRRRHHO..........',
+  '......OHHHHHHHHHHHHHHHO.........',
+  '......OHSSSSHHHHHHHHHHO.........',
+  '.....OSSSSSSShHHHHHHHHO.........',
+  '.....OXXXSSSSSsHHHHHHO..........',
+  '.....OSeeSSSSSssHHHHHO..........',
+  '.....OSWESSSSXsSHHHHHO..........',
+  '....OSSSSSSSXXXsHHHHO...........',
+  '.....OXXSSXXXXXXHHHO............',
+  '.....OMXXXXXXXXXXOO.............',
+  '......OXXXXXXXXXO...............',
+  '.......OOOOOOOOO................',
+];
+const MANU = man({
+  pal: {
+    O: hex('#221a1c'),
+    H: hex('#30201a'),
+    h: hex('#1c120e'),
+    R: hex('#4c362a'),
+    S: hex('#f2b9a0'),
+    s: hex('#d6967a'),
+    X: hex('#1c1416'),
+    E: hex('#2c2020'),
+    e: hex('#1c1416'),
+    W: hex('#ffffff'),
+    M: hex('#a04848'),
+    C: hex('#acacb8'),
+    c: hex('#84849a'),
+    N: hex('#f4f4f4'),
+    P: hex('#9a9aaa'),
+    p: hex('#7a7a8c'),
+    K: hex('#6c3c24'),
+  },
+  down: MANU_DOWN,
+  left: MANU_LEFT,
+  up: backHead(MANU_DOWN, 16),
+  // The open white shirt between the lapels.
+  downBody: [
+    [18, 13, 'XXXXXX'],
+    [19, 14, 'NNNN'],
+    [20, 14, 'cNNc'],
+    [21, 15, 'NN'],
+    [22, 15, 'cc'],
+  ],
+  upBody: [[18, 13, 'NNNNNN']],
+});
+
+// ── Fran: short messy dark hair with a quiff, stubble, navy puffer jacket with a teal hood, dark jeans.
+const FRAN_DOWN = patch(
+  sym([
+    '................',
+    '.............OO.',
+    '..........OOOHHO',
+    '.........OHHHHHH',
+    '........OHHRHHHH',
+    '.......OHHHHHRHH',
+    '.......OHHHHHHHH',
+    '.......OHHHHHHHH',
+    '.......OHHSHHSSS',
+    '.......OHSSSSSSS',
+    '.......OhSSSSSSS',
+    '.......OSSeeSSSS',
+    '......OsSSEWSSSS',
+    '......OsSSSSSSSS',
+    '.......OSdSSSSSS',
+    '.......OdddSSSMM',
+    '........Oddddddd',
+    '.........OOOOOOO',
+  ]),
+  [
+    [0, 13, 'OO'],
+    [1, 12, 'OHRO'],
+  ],
+);
+const FRAN_LEFT = [
+  '................................',
+  '..........OO..OO................',
+  '.........OHHOOHHOO..............',
+  '........OHRHHHHHHHO.............',
+  '.......OHHHRHHHHHHHO............',
+  '.......OHHHHHHRHHHHHO...........',
+  '......OHHHHHHHHHHHHHHO..........',
+  '......OHHHHHHHHHHHHHHHO.........',
+  '......OHSSHSSHHHHHHHHHO.........',
+  '.....OSSSSSSShHHHHHHHHO.........',
+  '.....OSSSSSSSSsHHHHHHO..........',
+  '.....OSeeSSSSSssHHHHHO..........',
+  '.....OSEWSSSSSsSHHHHHO..........',
+  '....OSSSSSSSSSssHHHHO...........',
+  '.....OSdSSSSSSSSHHHO............',
+  '.....OMddddSSSSSSOO.............',
+  '......OddddddSSSO...............',
+  '.......OOOOOOOOO................',
+];
+const FRAN = man({
+  pal: {
+    O: hex('#1e1a20'),
+    H: hex('#2a1a18'),
+    h: hex('#180e0c'),
+    R: hex('#5c3226'),
+    S: hex('#d8a07c'),
+    s: hex('#b67e5e'),
+    d: hex('#8e6a56'),
+    E: hex('#2a2020'),
+    e: hex('#1a1214'),
+    W: hex('#ffffff'),
+    M: hex('#8c3c3c'),
+    C: hex('#2e3c5c'),
+    c: hex('#202a44'),
+    N: hex('#3a9098'),
+    Z: hex('#c8ccd8'),
+    P: hex('#2a3452'),
+    p: hex('#1c2438'),
+    K: hex('#262428'),
+  },
+  down: FRAN_DOWN,
+  left: FRAN_LEFT,
+  up: backHead(FRAN_DOWN, 16),
+  // Teal hood round the neck, the zip and the puffer's quilted lines.
+  downBody: [
+    [18, 12, 'NNNNNNNN'],
+    [19, 11, 'NN'],
+    [19, 19, 'NN'],
+    [20, 15, 'ZZ'],
+    [21, 11, 'cccc'],
+    [21, 15, 'ZZ'],
+    [21, 17, 'cccc'],
+    [22, 15, 'ZZ'],
+    [23, 11, 'cccc'],
+    [23, 15, 'ZZ'],
+    [23, 17, 'cccc'],
+  ],
+  leftBody: [
+    [18, 10, 'ONNNNO'],
+    [19, 13, 'NNN'],
+    [21, 10, 'cc'],
+    [23, 10, 'cc'],
+  ],
+  // The hood lying on his back.
+  upBody: [
+    [18, 11, 'NNNNNNNNNN'],
+    [19, 11, 'NNNNNNNNNN'],
+    [20, 12, 'NNNNNNNN'],
+    [21, 13, 'NNNNNN'],
+  ],
+});
+
 /** Hand-drawn sheets by flexymon id. */
-export const PERSON_ART: Readonly<Record<string, PersonArt>> = { ferrando: FERRANDO };
+export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
+  ferri: FERRI,
+  ferrando: FERRANDO,
+  manu: MANU,
+  fran: FRAN,
+};
 
 /** Paint one 32 × 32 frame. */
 function paint(rows: readonly string[], pal: Readonly<Record<string, Rgba>>): Pix {

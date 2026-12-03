@@ -512,35 +512,12 @@ export const NPC_LOOKS: Record<string, Look> = {
 };
 
 /**
- * Looks for the combat-room "person" flexymon (Ferri, Ferrando, Manu, Fran): recognisable GBA chibis for
- * walking the Sala de combate (`flexymon.json › sprite.overworld`), drawn by {@link drawCharacterSheet}.
- * Placeholders by signature hair / clothes / style — tweak the colours and `style` to match each person. A person
- * with a hand-drawn sheet in `tools/art/people.ts` (Ferrando) needs no look here.
+ * Fallback looks for combat-room "person" flexymon (`flexymon.json › sprite.overworld`) that have no hand-drawn
+ * sheet in `tools/art/people.ts`: a quick GBA chibi from {@link drawCharacterSheet} by hair, clothes and style.
+ * Today every person (Ferri, Ferrando, Manu, Fran) is hand-drawn, so it is empty; add a look here for a new person
+ * until they get their own frames.
  */
-export const PERSON_LOOKS: Record<string, Look> = {
-  ferri: {
-    skin: SKIN.light,
-    hair: HAIR.brown,
-    style: 'short',
-    shirt: hex('#30a8a0'),
-    pants: hex('#384058'),
-  },
-  manu: {
-    skin: SKIN.mid,
-    hair: HAIR.chestnut,
-    style: 'cap',
-    hat: hex('#e05030'),
-    shirt: hex('#f09030'),
-    pants: hex('#405080'),
-  },
-  fran: {
-    skin: SKIN.tan,
-    hair: HAIR.blond,
-    style: 'short',
-    shirt: hex('#48a068'),
-    pants: hex('#404840'),
-  },
-};
+export const PERSON_LOOKS: Record<string, Look> = {};
 
 /** A look for a sprite name that has none in {@link NPC_LOOKS} (picked from the name, so it is stable). */
 export function lookFor(name: string): Look {

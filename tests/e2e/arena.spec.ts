@@ -81,18 +81,22 @@ async function face(page: Page, dir: Dir): Promise<void> {
   await expect.poll(async () => (await arena(page))?.player?.facing).toBe(dir);
 }
 
-/** One step `dir` (turning first if needed), resolving once the player stands on the next tile, not moving. */
-async function step(page: Page, dir: Dir): Promise<void> {
+/**
+ * One step `dir` (turning first if needed). True once the player stands on the next tile, not moving; false if it
+ * did not get there in time (another rival walking by can take the tile first) — the caller looks again.
+ */
+async function step(page: Page, dir: Dir): Promise<boolean> {
   await face(page, dir);
   const before = (await arena(page))!.player!;
   const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
   await press(page, KEY[dir]);
-  await expect
-    .poll(async () => {
-      const p = (await arena(page))?.player;
-      return p ? { x: p.x, y: p.y, moving: p.moving } : null;
-    })
-    .toEqual({ x: before.x + d[0]!, y: before.y + d[1]!, moving: false });
+  const deadline = Date.now() + 2_000;
+  while (Date.now() < deadline) {
+    const p = (await arena(page))?.player;
+    if (p && !p.moving && p.x === before.x + d[0]! && p.y === before.y + d[1]!) return true;
+    await page.waitForTimeout(50);
+  }
+  return false;
 }
 
 test('boots into the combat room offering the custom flexymon as characters', async ({ page }, testInfo) => {
@@ -135,8 +139,10 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
     .toBe(true);
 
   // Walk up next to it (it holds while we are close), face it.
-  while (dist((await arena(page))!.player!, rival!) > 1)
+  const walkUntil = Date.now() + 20_000;
+  while (dist((await arena(page))!.player!, rival!) > 1 && Date.now() < walkUntil)
     await step(page, toward((await arena(page))!.player!, rival!));
+  expect(dist((await arena(page))!.player!, rival!)).toBe(1);
   await face(page, toward((await arena(page))!.player!, rival!));
   await page.screenshot({ path: testInfo.outputPath(`arena-room-${testInfo.project.name}.png`) });
   const ahead = rival!;

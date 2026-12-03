@@ -210,7 +210,8 @@
       "front": "assets/sprites/flexymon/ferri_front.png",
       "back": "assets/sprites/flexymon/ferri_back.png",
       "icon": "assets/sprites/flexymon/ferri_icon.png",
-      "overworld": "assets/sprites/flexymon/ferri_overworld.png"
+      "overworld": "assets/sprites/flexymon/ferri_overworld.png",
+      "portrait": "assets/sprites/flexymon/ferri_portrait.png"
     },
     "cry": "assets/audio/sfx/cry_ferri.ogg",
     "stats": {
@@ -233,7 +234,8 @@
       "front": "assets/sprites/flexymon/ferrando_front.png",
       "back": "assets/sprites/flexymon/ferrando_back.png",
       "icon": "assets/sprites/flexymon/ferrando_icon.png",
-      "overworld": "assets/sprites/flexymon/ferrando_overworld.png"
+      "overworld": "assets/sprites/flexymon/ferrando_overworld.png",
+      "portrait": "assets/sprites/flexymon/ferrando_portrait.png"
     },
     "cry": "assets/audio/sfx/cry_ferrando.ogg",
     "stats": {
@@ -259,7 +261,8 @@
       "front": "assets/sprites/flexymon/manu_front.png",
       "back": "assets/sprites/flexymon/manu_back.png",
       "icon": "assets/sprites/flexymon/manu_icon.png",
-      "overworld": "assets/sprites/flexymon/manu_overworld.png"
+      "overworld": "assets/sprites/flexymon/manu_overworld.png",
+      "portrait": "assets/sprites/flexymon/manu_portrait.png"
     },
     "cry": "assets/audio/sfx/cry_manu.ogg",
     "stats": {
@@ -282,7 +285,8 @@
       "front": "assets/sprites/flexymon/fran_front.png",
       "back": "assets/sprites/flexymon/fran_back.png",
       "icon": "assets/sprites/flexymon/fran_icon.png",
-      "overworld": "assets/sprites/flexymon/fran_overworld.png"
+      "overworld": "assets/sprites/flexymon/fran_overworld.png",
+      "portrait": "assets/sprites/flexymon/fran_portrait.png"
     },
     "cry": "assets/audio/sfx/cry_fran.ogg",
     "stats": {

@@ -36,6 +36,8 @@ export const speciesSchema = z.strictObject({
     back: imagePathSchema,
     icon: imagePathSchema,
     overworld: imagePathSchema.optional(),
+    /** Optional big full-body picture (any size, transparent background) for the character select and title. */
+    portrait: imagePathSchema.optional(),
   }),
   cry: soundPathSchema,
   stats: statsSchema,

@@ -94,6 +94,9 @@ JSON (content text is not duplicated in `es.json`).
      played when it speaks (on top of the typing voice, which is the species `cry`). Without a `taunt`, a rival says
      a single generic line (`arena.taunt_default`). Optional `rematch`: one or two lines said instead once the
      character you play has beaten this one (e.g. `["Me has ganado... ¿vas pa'l baño?"]`).
+   - `sprite.portrait` (optional): a big full-body picture of the character (any size, transparent background; the
+     four people's are about 320 px tall) shown, smoothly scaled, on the character select cards and the "¡EMPLEADO DEL
+     MES!" screen. Without one those screens use the `front` sprite.
    - `sprite.overworld` (optional): a 64 × 128 walk sheet (same layout as the player's; see [SPRITES.md](SPRITES.md))
      used when the character walks around the combat room. Without one, the `front` sprite is shown as a still token.
      The people's sheets are drawn by `npm run art`: hand-drawn full-size frames from `tools/art/people.ts`
@@ -117,7 +120,7 @@ JSON (content text is not duplicated in `es.json`).
 
 This build ships only the **Sala de combate** (`src/scenes/arena-scene.ts`), the screen the game boots into. The
 rest of the content — the world maps, enemy NPCs, shops, the intro and the story realm — stays in the repo and is
-still validated, but is not entered. The player **picks a character** on a row of big cards (each one's `front` sprite and name), then **walks a small
+still validated, but is not entered. The player **picks a character** on a row of big cards (each one's `portrait`, or `front` sprite, and name), then **walks a small
 town** where the OTHER custom flexymon stroll along their routes; catching up with one (it stops when the player is
 close) and talking (its two `taunt` lines) starts a normal battle against it (no catching, no euros, no save). Back
 from a battle the player is still in town and can fight another. You never fight a copy of your own character

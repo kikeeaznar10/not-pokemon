@@ -1,8 +1,11 @@
 /**
- * Character picker: a row of cards, one per character, each showing the character's big 64 × 64 `front` sprite and
- * its name, drawn ×1.5 (96 px). The selected card is lit and its sprite drawn ×2 (128 px) — one step smaller each
- * when there are too many characters for 128 px cards — so the choice reads at a glance on a phone. Left/right (or up/down) move with wrap-around, A chooses; B does
- * nothing (it is the top level). Everything is fixed to the camera. Input comes from `src/core/input.ts`.
+ * Character picker: a row of cards, one per character, each showing a big picture of the character and its name, so
+ * the choice reads at a glance on a phone. The picture is the species' `portrait` (a large full-body image, drawn
+ * smoothly scaled to fit the card: the selected one fills it, the others are a little smaller and dimmed) or, without
+ * one, its 64 × 64 `front` sprite (pixel-scaled ×1.5, the selected one ×2; one step smaller each when there are too
+ * many characters for 128 px cards). The selected card is lit. Left/right (or up/down) move with wrap-around, A
+ * chooses; B does nothing (it is the top level). Everything is fixed to the camera. Input comes from
+ * `src/core/input.ts`.
  *
  * `state()` has the same shape as `GridMenu`'s (`options`, `cursor`), so tests read it the same way.
  */
@@ -16,8 +19,10 @@ import type { GridMenuState } from './grid-menu';
 /** One character on the picker. */
 export interface PickerEntry {
   label: string;
-  /** Texture key of the big picture (the species' 64 × 64 `front`). */
+  /** Texture key of the picture: the species' `portrait`, or its 64 × 64 `front`. */
   image: string;
+  /** True for a `portrait`: scaled smoothly to fit the card instead of in whole pixel steps. */
+  smooth?: boolean;
 }
 
 /** Widest a card gets (base pixels). */
@@ -26,8 +31,13 @@ const CARD_MAX_W = 128;
 const CARD_TOP = 64;
 const CARD_H = 172;
 /** Where the sprites stand (their feet) inside the card. */
-const SPRITE_BASE = CARD_TOP + 140;
+const SPRITE_BASE = CARD_TOP + 146;
 const SPRITE_SIZE = 64;
+/** Tallest a portrait is drawn: the selected one, and the others. */
+const PORTRAIT_H_ON = 140;
+const PORTRAIT_H_OFF = 116;
+/** Tint of the cards not selected (portraits only). */
+const DIM = 0xa8a8b8;
 const CARD_FILL = 0x2a2340;
 const CARD_FILL_ON = 0x4a4068;
 const NAME_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
@@ -75,8 +85,10 @@ export class CharacterPicker {
       const box = this.scene.add
         .rectangle(cx, CARD_TOP + CARD_H / 2, cardW - 6, CARD_H, CARD_FILL)
         .setStrokeStyle(2, FRAME.border);
+      if (e.smooth && this.scene.textures.exists(e.image))
+        this.scene.textures.get(e.image).setFilter(Phaser.Textures.FilterMode.LINEAR);
       const sprite = this.scene.add.image(cx, SPRITE_BASE, e.image).setOrigin(0.5, 1);
-      const name = this.scene.add.text(cx, CARD_TOP + CARD_H - 16, e.label, NAME_STYLE).setOrigin(0.5);
+      const name = this.scene.add.text(cx, CARD_TOP + CARD_H - 13, e.label, NAME_STYLE).setOrigin(0.5);
       items.push(box, sprite, name);
       return { box, sprite };
     });
@@ -117,17 +129,21 @@ export class CharacterPicker {
     return { options: this.entries.map((e) => ({ label: e.label, enabled: true })), cursor: this.cursor };
   }
 
-  /**
-   * Light the selected card and enlarge its sprite: on full-width cards the selected one is ×2 and the others ×1.5;
-   * on narrower cards (many characters) ×1.5 and ×1.
-   */
+  /** Light the selected card and size every picture (see the module comment). */
   private paint(): void {
     this.cards.forEach(({ box, sprite }, i) => {
       const on = i === this.cursor;
-      const big = box.width + 6 >= SPRITE_SIZE * 2 ? 2 : 1.5;
       box
         .setFillStyle(on ? CARD_FILL_ON : CARD_FILL)
         .setStrokeStyle(on ? 3 : 2, on ? FRAME.accent : FRAME.border);
+      if (this.entries[i]?.smooth) {
+        const h = on ? PORTRAIT_H_ON : PORTRAIT_H_OFF;
+        sprite.setScale(Math.min(h / sprite.height, (box.width - 6) / sprite.width));
+        if (on) sprite.clearTint();
+        else sprite.setTint(DIM);
+        return;
+      }
+      const big = box.width + 6 >= SPRITE_SIZE * 2 ? 2 : 1.5;
       const size = SPRITE_SIZE * (on ? big : big === 2 ? 1.5 : 1);
       sprite.setDisplaySize(size, size);
     });

@@ -66,7 +66,9 @@ also has a 64 × 128 **walk sheet** — the same layout as the player and NPCs (
 stubble, polo with lanyard; Ferrando: long auburn hair with caramel ends, black turtleneck; Manu: combed-back hair,
 full black beard, grey suit; Fran: messy quiff, stubble, navy puffer with a teal hood; David, the final boss: bald with grey sides, big grin,
 black T-shirt with a logo and a blue badge). David's battle sprites (`david_front/_back/_icon.png`) are supplied PNGs,
-like the four people's (`SUPPLIED_SPECIES` in `tools/art/flexymon.ts`). A new person without frames
+like the four people's (`SUPPLIED_SPECIES` in `tools/art/flexymon.ts`). The four people also have a big
+**portrait** (`<id>_portrait.png`, `sprite.portrait`): a full-body picture about 320 px tall on a transparent
+background, cut out of the supplied 1024 px pictures, shown on the character select and the Empleado del mes screen. A new person without frames
 gets a GBA chibi from `PERSON_LOOKS` in `tools/art/characters.ts`; a hand-made sheet dropped at that path replaces
 one.
 Without a sheet, the `front` sprite is shown as a still token. Each may also have an optional one-shot **taunt clip**

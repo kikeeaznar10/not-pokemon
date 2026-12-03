@@ -109,6 +109,8 @@ interface Rival {
 const FLASH_MS = 160;
 /** Size of the character's portrait on the "¡EMPLEADO DEL MES!" screen (base pixels). */
 const TITLE_PORTRAIT = 128;
+/** Height of the character's big `portrait` on that screen (base pixels). */
+const TITLE_PORTRAIT_H = 176;
 /** Longest frame time fed to movement (ms), so a stalled tab does not jump the characters. */
 const MAX_FRAME_MS = 250;
 const TITLE_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
@@ -249,7 +251,11 @@ export class ArenaScene extends Phaser.Scene {
       return;
     }
     this.menu.open(
-      species.map((s) => ({ label: s.name, image: s.sprite.front })),
+      species.map((s) => ({
+        label: s.name,
+        image: s.sprite.portrait ?? s.sprite.front,
+        smooth: s.sprite.portrait !== undefined,
+      })),
       t('arena.select'),
       (i) => {
         const chosen = species[i];
@@ -521,9 +527,12 @@ export class ArenaScene extends Phaser.Scene {
     log(`Arena: ${fighter.id} is Empleado del mes`);
     const veil = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x101018, 0.95).setOrigin(0);
     const banner = this.add.text(GAME_WIDTH / 2, 34, t('arena.title_banner'), TITLE_STYLE).setOrigin(0.5);
-    const portrait = this.add
-      .image(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 4, fighter.sprite.front)
-      .setDisplaySize(TITLE_PORTRAIT, TITLE_PORTRAIT);
+    // The big `portrait` when the species has one (smoothly scaled to TITLE_PORTRAIT tall), else the `front` sprite.
+    const big = fighter.sprite.portrait;
+    if (big && this.textures.exists(big)) this.textures.get(big).setFilter(Phaser.Textures.FilterMode.LINEAR);
+    const portrait = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 4, big ?? fighter.sprite.front);
+    if (big) portrait.setScale(TITLE_PORTRAIT_H / portrait.height);
+    else portrait.setDisplaySize(TITLE_PORTRAIT, TITLE_PORTRAIT);
     const sub = this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT - 50, t('arena.title_sub', { name: fighter.name }), MESSAGE_STYLE)
       .setOrigin(0.5);

@@ -28,6 +28,7 @@ export function collectAssets(data: GameData): AssetList {
   for (const sp of data.flexymon.values()) {
     images.add(sp.sprite.front).add(sp.sprite.back).add(sp.sprite.icon);
     if (sp.sprite.overworld) images.add(sp.sprite.overworld);
+    if (sp.sprite.portrait) images.add(sp.sprite.portrait);
     sounds.add(sp.cry);
     // The combat-room taunt's optional one-shot clip.
     if (sp.taunt?.sound) sounds.add(sp.taunt.sound);

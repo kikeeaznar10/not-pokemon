@@ -2,7 +2,8 @@
 
 The world is a set of **zones**. Each zone is one map file `public/maps/<zone>.tmj` (Tiled JSON, 32 × 32 px tiles)
 plus one entry in `public/data/zones.json`. Zones are joined by **warps**: doors, map edges, the metro and the train, and the Audi. One more zone, the story
-board `historia`, is not joined to anything: the office's mystery door opens it (see *The story map*).
+board `historia`, is not joined to anything: the office's mystery door opens it (see *The story map*). Likewise the
+combat room's town `sala` (see *The combat room's town*).
 
 ## Two ways to edit maps
 
@@ -296,6 +297,17 @@ warps: the StoryScene draws it (the debug teleport can still put the overworld p
 The stops, the path between them and where each boss stands are not in the map but in `story.json`
 ([CONTENT.md](CONTENT.md) › The story realm), checked at boot against the map: every stop and every tile of every leg
 must be walkable. To add a stop, draw its landmark and a `{` on the path, then add the boss to `story.json`.
+
+## The combat room's town
+
+`sala` (30 × 22, `tools/world/sala.txt`) is the small town the combat room (Sala de combate, this build's entry) is
+played on: a forest border with a fence along the south, the **Ahora office** on top (grey roof, navy façade with the
+logo `QUG`, brick and roller shutters, no door), two streets with a plaza and fountain between them, six houses whose
+roof colours the tool picks, lamps, flowers and bushes, and the **Horno Isa** at the bottom centre — a building skin
+(`zones.json › sala.buildings`, `assets/buildings/bar_centro.png` over the 6 × 3 house drawn there). It is a zone (so
+it loads and is checked like any map) with no warps, entered only by the ArenaScene. The player's spawn and the
+rivals' patrol routes are not in the map but in `arena.json` ([CONTENT.md](CONTENT.md) › The combat room), checked at
+boot: the spawn and every tile of every route must be walkable. If you move a building, keep the routes on open tiles.
 
 ## The world tileset
 

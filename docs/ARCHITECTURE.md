@@ -81,7 +81,7 @@ Hud (save icon) and Debug (F2 overlay) run on top of everything.
 
 | Scene | Job |
 | --- | --- |
-| `Arena` | The combat room (this build's entry): pick a character, walk the room (`src/world/room-character.ts`), talk to a rival (two lines) and battle it. |
+| `Arena` | The combat room (this build's entry): pick a character, walk the town `arena.json › map` (`src/world/room-character.ts`), catch a rival walking its route (`src/logic/patrol.ts`), talk (two lines) and battle it. |
 | `Title` | Title image, *Continuar* (only with a valid save) / *Nueva partida*. |
 | `Name` | Letter grid or physical keyboard; 1–10 letters. |
 | `Intro` | Runs the `intro.json` script on the spawn map, builds the new game, hands over the starter. |
@@ -112,7 +112,7 @@ Full per-scene details: `src/scenes/README.md`.
 Scenes talk through the typed event bus in `src/core/events.ts`, never by reaching into each other. The
 `GameEvents` interface lists every event and its payload: for example `zone:entered`, `player:moved`,
 `battle:started`, `battle:ended`, `save:request`, `save:done`, `overlay:closed`, `options:changed`, `car:ended`,
-`story:entered` and the `debug:*` commands. To add an event, add it to `GameEvents` with a doc comment.
+`story:entered`, `arena:entered` (the combat room's town music; unlike `zone:entered` it does not arm auto-saving) and the `debug:*` commands. To add an event, add it to `GameEvents` with a doc comment.
 
 ## Input
 

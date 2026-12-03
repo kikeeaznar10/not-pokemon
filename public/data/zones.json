@@ -605,5 +605,24 @@
     "music": "assets/audio/music/valencia.ogg",
     "indoor": false,
     "encounters": {}
+  },
+  {
+    "id": "sala",
+    "buildings": [
+      {
+        "id": "horno_isa",
+        "image": "assets/buildings/bar_centro.png",
+        "x": 11,
+        "y": 16,
+        "width": 6,
+        "height": 3
+      }
+    ],
+    "name": "Sala de combate",
+    "file": "maps/sala.tmj",
+    "region": "sala",
+    "music": "assets/audio/music/valencia.ogg",
+    "indoor": false,
+    "encounters": {}
   }
 ]

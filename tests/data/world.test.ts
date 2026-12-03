@@ -69,6 +69,8 @@ const VALENCIA_SIDE = ['alboraya', 'valencia', 'pueblo'];
 const MURCIA_SIDE = ['murcia'];
 /** The story realm's board: reached only through the office's mystery door. */
 const STORY = ['historia'];
+/** The combat room's town (`arena.json › map`): a standalone map, never walked to from the world. */
+const ARENA = ['sala'];
 const INTERIORS = [
   'oficina',
   'bar_centro',
@@ -94,7 +96,7 @@ describe('the real world', () => {
 
   it('has every shipped zone and no test map', () => {
     expect([...data.zones.keys()].sort()).toEqual(
-      [...VALENCIA_SIDE, ...MURCIA_SIDE, ...INTERIORS, ...STORY].sort(),
+      [...VALENCIA_SIDE, ...MURCIA_SIDE, ...INTERIORS, ...STORY, ...ARENA].sort(),
     );
     expect(
       [...data.zones.values()]
@@ -152,7 +154,7 @@ describe('the real world', () => {
       ...INTERIORS.filter((i) => !['tienda_murcia', 'empresa_poligono'].includes(i)),
     ])
       expect(maps.has(id), id).toBe(true);
-    for (const id of [...MURCIA_SIDE, ...STORY, 'tienda_murcia', 'empresa_poligono'])
+    for (const id of [...MURCIA_SIDE, ...STORY, ...ARENA, 'tienda_murcia', 'empresa_poligono'])
       expect(maps.has(id), id).toBe(false);
     // The respawn point is on the same walkable network.
     expect(tiles.has(`${data.start.respawn.map}:${data.start.respawn.x},${data.start.respawn.y}`)).toBe(true);

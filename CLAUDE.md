@@ -5,9 +5,9 @@ monster-collecting RPGs, set in a cartoon Valencia region. The game is complete;
 and fixes.
 
 **Current build — the combat room.** The game boots straight into the **Sala de combate** (`src/scenes/arena-scene.ts`):
-you pick a character, then walk around a one-screen room (`src/world/room-character.ts`) where the OTHER custom
-flexymon (species flagged `arena: true` in `flexymon.json`) stand as rivals; step up to one and press A to hear its
-two lines (`taunt`) and fight it. The rest — the overworld, story realm, shops and intro — stays
+you pick a character, then walk around a small town (the zone `sala`, `public/data/arena.json`) where the OTHER custom
+flexymon (species flagged `arena: true` in `flexymon.json`) stroll along fixed routes (`src/logic/patrol.ts`); catch up
+with one (it stops when you get close) and press A to hear its two lines (`taunt`) and fight it. The rest — the overworld, story realm, shops and intro — stays
 in the repo and is still validated, but is not entered (Preload starts `ArenaScene` instead of `TitleScene`). Only
 the combat room's e2e specs run (`playwright.config.ts` › `testMatch`: `smoke` + `arena`); the set-aside specs stay
 but are not collected. The rules below still describe the full engine, which is intact as reference. To re-expand,
@@ -109,7 +109,7 @@ Screen: base resolution **512 × 288** (16 × 9 tiles of 32 px), `pixelArt: true
 ```
 README.md, CONTRIBUTING.md   overview and contributor workflow
 docs/                        the guides listed above
-public/data/                 game content JSON (12 files; guide: docs/CONTENT.md)
+public/data/                 game content JSON (13 files; guide: docs/CONTENT.md)
 public/maps/                 Tiled maps, one per zone (generated from tools/world/); test/ = frozen test maps
 public/assets/               sprites, tilesets, ui (title, minimaps), audio (sfx, music)
 public/test-world/data/      frozen test content (do not add real content)

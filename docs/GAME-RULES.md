@@ -10,15 +10,17 @@ If you change a rule, change this file, the code and the test in the same commit
 
 The shipped game is the **Sala de combate** (`src/scenes/arena-scene.ts`), reached straight from boot. Only the
 custom flexymon (species flagged `arena: true` in `flexymon.json`) take part. The player **picks a character** on a
-full-screen menu, then **walks a one-screen room** — a grassy clearing in a forest, drawn with the shared world tileset (grid movement, like the overworld) — where the OTHER custom
-flexymon stand as rivals (option A: never a copy of yourself; layout and placement in `src/logic/arena-room.ts`).
-Standing in front of a rival and pressing A makes it say its two `taunt` lines (with its `cry` as the typing voice
+full-screen menu, then **walks a small town** (the zone `arena.json › map`, grid movement and collisions like the
+overworld, the camera following) where the OTHER custom flexymon (option A: never a copy of yourself) walk fixed
+routes (`arena.json › routes`, rules in `src/logic/patrol.ts`): one tile at a time, a random pause at every route
+point, holding still while the player is within `ARENA_HOLD_DISTANCE` (2) tiles, never walking through anyone.
+Standing in front of a rival (on its tile or the one it is stepping into) and pressing A stops it; it turns to the player and says its two `taunt` lines (with its `cry` as the typing voice
 and its optional one-shot clip), then starts a normal battle under the rules below — kind `arena` (no fleeing,
 no catching; the rival's weighted AI above), with a throwaway team of just the chosen character, no euros, no items
-and **no save**. Winning or losing drops the player back in the room to fight another rival; B on the floor returns
+and **no save**. Winning or losing drops the player back in town to fight another rival; B (standing) returns
 to the character select. The pillars and systems below (free wandering, catching, merging, the economy, the story
 realm…) remain implemented and validated, but their scenes are set aside in this build. The pickable roster comes
-from `arenaRoster` in `src/logic/arena.ts`; the rivals from `roomRivals` in `src/logic/arena-room.ts`.
+from `arenaRoster` in `src/logic/arena.ts`; the rivals from `roomRivals` / `assignRoutes` in `src/logic/arena-room.ts`.
 
 ## Design pillars
 

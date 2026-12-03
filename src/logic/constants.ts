@@ -48,6 +48,11 @@ export const NPC_LOW_HP = 0.25;
 export const ARENA_WEIGHT_DAMAGE = 40;
 export const ARENA_WEIGHT_HEAL = 35;
 export const ARENA_WEIGHT_SUPPORT = 25;
+/**
+ * Combat room: a patrolling rival does not start a new step while the player is this close (Manhattan tiles), so
+ * walking up to one stops it and it is easy to talk to (`src/logic/patrol.ts`).
+ */
+export const ARENA_HOLD_DISTANCE = 2;
 
 /** Current save format version (`flexymon.save.v1`). */
 export const SAVE_VERSION = 1;

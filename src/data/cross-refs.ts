@@ -1,7 +1,7 @@
 /**
  * Cross-reference checks run after every file passed its schema: every id used somewhere exists,
- * ids are unique, shops sell only buyable items, secret names do not collide, and the story realm's map, shop
- * (priced battle items) and boss teams exist.
+ * ids are unique, shops sell only buyable items, secret names do not collide, the story realm's map, shop
+ * (priced battle items) and boss teams exist, and the combat room's town is a zone with a route for every rival.
  * Map-dependent checks (walkable spawns, warps) live in `map-checks.ts`.
  */
 import { normalizeName } from '../logic/names';
@@ -126,6 +126,18 @@ export function checkCrossRefs(raw: RawGameData): DataError[] {
   story.bosses.forEach((boss, i) =>
     boss.team.forEach((m, j) => needFlexymon('story.json', ['bosses', i, 'team', j, 'id'], m.id)),
   );
+
+  // arena.json: the town is a zone, and every rival has a route (the chosen character is never a rival, so the
+  // most rivals at once is the number of arena species minus one).
+  const arena = raw.arena;
+  needMap('arena.json', ['map'], arena.map);
+  const rivalsAtOnce = raw.flexymon.filter((s) => s.arena === true).length - 1;
+  if (arena.routes.length < rivalsAtOnce)
+    add(
+      'arena.json',
+      ['routes'],
+      `needs a route for every rival: ${rivalsAtOnce} (the arena flexymon minus the chosen one), has ${arena.routes.length}`,
+    );
 
   return errors;
 }

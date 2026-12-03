@@ -95,6 +95,8 @@ JSON (content text is not duplicated in `es.json`).
      a single generic line (`arena.taunt_default`).
    - `sprite.overworld` (optional): a 64 × 128 walk sheet (same layout as the player's; see [SPRITES.md](SPRITES.md))
      used when the character walks around the combat room. Without one, the `front` sprite is shown as a still token.
+     The four people's sheets are drawn by `npm run art` from their `PERSON_LOOKS` entry in `tools/art/characters.ts`
+     (a GBA chibi: hair colour and style, skin, shirt, trousers, cap, tie…); give a new person a look there too.
 3. **Art and sound.** Run `npm run art` and `npm run placeholders`. A new id gets a generic round creature in its own
    colour and a beep for its cry. For a real look, either drop PNGs at those paths (front / back 64 × 64, icon
    16 × 16) or add a drawing for the id to `SPECIES` in `tools/art/flexymon.ts` and run `npm run art -- --force`
@@ -112,18 +114,38 @@ JSON (content text is not duplicated in `es.json`).
 
 This build ships only the **Sala de combate** (`src/scenes/arena-scene.ts`), the screen the game boots into. The
 rest of the content — the world maps, enemy NPCs, shops, the intro and the story realm — stays in the repo and is
-still validated, but is not entered. The player **picks a character** on a full-screen menu, then **walks around a
-one-screen room** where the OTHER custom flexymon stand as rivals; walking up to one and talking (its two `taunt`
-lines) starts a normal battle against it (no catching, no euros, no save). On the way back from a battle the player
-is still in the room and can fight the next rival. You never fight a copy of your own character ("option A").
+still validated, but is not entered. The player **picks a character** on a full-screen menu, then **walks a small
+town** where the OTHER custom flexymon stroll along their routes; catching up with one (it stops when the player is
+close) and talking (its two `taunt` lines) starts a normal battle against it (no catching, no euros, no save). Back
+from a battle the player is still in town and can fight another. You never fight a copy of your own character
+("option A").
 
-Only the custom flexymon take part in the room — both as the pickable characters and as the rivals. To add one, give
-its species `"arena": true` in `flexymon.json` (see *Add a flexymon*); the built-in species (Portátil, Ratón…) are
-not offered. The pickable roster keeps `flexymon.json`'s order (`src/logic/arena.ts`: `arenaRoster` / `arenaFighters`);
-the rivals for a chosen character are the rest of that roster (`src/logic/arena-room.ts`: `roomRivals`, placed by
-`placeRivals`). Give a new character a `taunt` and a `sprite.overworld` walk sheet (both optional; see *Add a
-flexymon*) so it has lines and walks properly. No other content is needed — the wild encounter and enemy-NPC wiring
-above only matters for the set-aside world.
+Only the custom flexymon take part — both as the pickable characters and as the rivals. To add one, give its
+species `"arena": true` in `flexymon.json` (see *Add a flexymon*), a `taunt`, a look in `PERSON_LOOKS`, and **one
+more route** in `arena.json` (there must be a route for every rival). The pickable roster keeps `flexymon.json`'s
+order (`src/logic/arena.ts`); the rivals for a chosen character are the rest of it (`roomRivals`), given the routes
+in order (`assignRoutes`, `src/logic/arena-room.ts`).
+
+### `arena.json`
+
+```json
+{
+  "map": "sala",
+  "spawn": { "x": 13, "y": 15, "facing": "up" },
+  "routes": [
+    { "path": [{ "x": 19, "y": 15 }, { "x": 8, "y": 15 }, { "x": 8, "y": 8 }, { "x": 19, "y": 8 }], "waitMs": [600, 1600] }
+  ]
+}
+```
+
+- `map`: the town, a zone of `zones.json` (`sala`, drawn from `tools/world/sala.txt`; see [MAPS.md](MAPS.md)).
+- `spawn`: where the chosen character appears, and facing.
+- `routes`: one per rival, in order (first rival → first route). A route is a closed loop: the rival starts on the
+  first point, walks to each next point and from the last back to the first, one tile at a time, waiting a random
+  `waitMs` [min, max] ms at every point. Every leg must be a straight line (two points = back and forth). It holds
+  still while the player is within `ARENA_HOLD_DISTANCE` tiles and never walks through the player or another rival.
+- Checks at load: route starts are distinct and not the spawn; the spawn and every tile of every route are walkable on
+  the map; there are at least as many routes as rivals (arena species minus one).
 
 ## Add an attack
 

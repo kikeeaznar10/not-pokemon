@@ -12,6 +12,8 @@
  *   tile either actor walks onto are walkable, and no walk enters the tile where the other actor stands.
  * - the story map (`story.json › map`): every stop is walkable, every leg of `path` between two stops is a straight
  *   line over walkable tiles, and every boss's `stand` tile lies inside the map.
+ * - the combat room (`arena.json`): the spawn and every tile of every rival route (all legs, and the closing leg back
+ *   to the first point) are walkable on its town map.
  * {@link mapWarnings} lists the opposite case (a group in zones.json drawn on no rectangle): a warning,
  * not an error, so content can be added to zones.json before the map is drawn.
  * "Walkable" = inside the map and not solid (`src/data/tiled.ts`). Errors use the usual
@@ -102,6 +104,23 @@ export function checkMaps(data: GameData, maps: ReadonlyMap<string, MapInfo>): D
       }
     });
   }
+
+  // The combat room's town: the spawn is walkable, and so is every tile of every route (each leg, and the closing
+  // leg back to the first point). The schema already made every leg a straight line.
+  const { arena } = data;
+  point('arena.json', ['spawn'], { map: arena.map, x: arena.spawn.x, y: arena.spawn.y });
+  arena.routes.forEach((route, i) =>
+    route.path.forEach((p, j) => {
+      const next = route.path[(j + 1) % route.path.length]!;
+      for (const t of [p, ...(legTiles(p, [], next) ?? [])]) {
+        const problem = tileProblem(maps, arena.map, t.x, t.y);
+        if (problem) {
+          errors.push({ file: 'arena.json', path: ['routes', i, 'path', j], message: problem });
+          break;
+        }
+      }
+    }),
+  );
 
   for (const zone of data.zones.values()) {
     const info = maps.get(zone.id);

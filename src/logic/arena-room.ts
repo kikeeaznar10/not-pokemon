@@ -1,53 +1,20 @@
 /**
- * Combat-room (Sala de combate) layout and rules: a single screen-sized room you walk around after
- * picking a character. Pure — no Phaser; the scene draws the result. The pickable characters and the
- * rivals are the custom flexymon flagged `arena: true` (see `arena.ts`).
+ * Combat-room (Sala de combate) rules: who the rivals are and where they walk. Pure — no Phaser; the scene draws
+ * the town map (`arena.json › map`) and the characters. The pickable characters and the rivals are the custom
+ * flexymon flagged `arena: true` (see `arena.ts`).
  *
- * Option A: once you pick a character, the OTHER arena species stand in the room as rivals (you never
- * fight a copy of yourself). Walk up to one and talk to fight it; see `arena-scene.ts`.
+ * Option A: once you pick a character, the OTHER arena species walk the town as rivals (you never fight a copy of
+ * yourself). Each rival patrols one route of `arena.json` (`src/logic/patrol.ts`); walk up to one and talk to fight
+ * it. See `arena-scene.ts`.
  */
 import type { Facing, Species } from '../data/schemas';
-import type { Point } from './npc-state';
 import { arenaRoster } from './arena';
+import type { PatrolRoute } from './patrol';
 
-/** The room is exactly one screen (no scrolling): 16 × 9 tiles. */
-export const ROOM_SIZE = { cols: 16, rows: 9 } as const;
-
-/** An inclusive tile rectangle (both corners walkable). */
-export interface RoomRect {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-}
-
-/**
- * The walkable floor (inclusive). It stops above the bottom rows so characters are never hidden behind
- * the dialogue box (80 px ≈ 2.5 tiles), and inside the side/top walls.
- */
-export const ROOM_FLOOR: RoomRect = { x0: 2, y0: 1, x1: 13, y1: 5 };
-
-/** Where the chosen character starts: bottom-centre of the floor, looking up into the room. */
-export const ROOM_SPAWN: { x: number; y: number; facing: Facing } = { x: 8, y: 5, facing: 'up' };
-
-/**
- * Tiles rivals stand on, filled in roster order. The first is straight above {@link ROOM_SPAWN}; the
- * rest spread across the top, then a second row, so 1–7 rivals are laid out tidily. All face `down`
- * (towards the player) until talked to.
- */
-export const RIVAL_SLOTS: readonly Point[] = [
-  { x: 8, y: 1 },
-  { x: 4, y: 1 },
-  { x: 12, y: 1 },
-  { x: 6, y: 3 },
-  { x: 10, y: 3 },
-  { x: 3, y: 3 },
-  { x: 13, y: 3 },
-];
-
-/** A rival placed in the room. */
+/** A rival put on its route: it starts on the route's first point, facing the second. */
 export interface RivalPlacement {
   species: Species;
+  route: PatrolRoute;
   x: number;
   y: number;
   facing: Facing;
@@ -61,22 +28,26 @@ export function roomRivals(fighterId: string, flexymon: ReadonlyMap<string, Spec
   return arenaRoster(flexymon).filter((s) => s.id !== fighterId);
 }
 
-/**
- * Put `rivals` on the room's slots, in order. Rivals past the available slots are dropped (the room
- * only has so much space); with the four custom flexymon only three ever appear, so this never happens.
- */
-export function placeRivals(rivals: readonly Species[]): RivalPlacement[] {
-  return rivals.slice(0, RIVAL_SLOTS.length).map((species, i) => {
-    const slot = RIVAL_SLOTS[i]!;
-    return { species, x: slot.x, y: slot.y, facing: 'down' as Facing };
-  });
+/** The way to face to look from `from` along the first leg towards `to` (`down` when they are the same tile). */
+export function facingAlong(from: { x: number; y: number }, to: { x: number; y: number }): Facing {
+  if (to.x > from.x) return 'right';
+  if (to.x < from.x) return 'left';
+  if (to.y < from.y) return 'up';
+  return 'down';
 }
 
-/** True if tile (x, y) cannot be entered: outside the floor, or a tile something already occupies. */
-export function roomBlocked(x: number, y: number, occupied: readonly Point[]): boolean {
-  const f = ROOM_FLOOR;
-  if (x < f.x0 || x > f.x1 || y < f.y0 || y > f.y1) return true;
-  return occupied.some((p) => p.x === x && p.y === y);
+/**
+ * Give each rival a route, in order (first rival → first route…). Rivals past the routes are left out; the load
+ * checks (`src/data/cross-refs.ts`) require a route for every rival, so with valid content this never happens.
+ */
+export function assignRoutes(rivals: readonly Species[], routes: readonly PatrolRoute[]): RivalPlacement[] {
+  return rivals.flatMap((species, i) => {
+    const route = routes[i];
+    const start = route?.path[0];
+    if (!route || !start) return [];
+    const next = route.path[1] ?? start;
+    return [{ species, route, x: start.x, y: start.y, facing: facingAlong(start, next) }];
+  });
 }
 
 /**

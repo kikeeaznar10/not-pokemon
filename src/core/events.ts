@@ -52,6 +52,11 @@ export interface GameEvents {
   'debug:reloaded': void;
   /** The StoryScene (the story realm's map) started; `main.ts` plays `story.json › music`. */
   'story:entered': void;
+  /**
+   * The combat room's town was entered with a character; `main.ts` plays the town zone's music (`arena.json › map`).
+   * Unlike `zone:entered` it does not start auto-saving: the combat room never saves.
+   */
+  'arena:entered': void;
   /** The CarScene finished the trip (played out or skipped); the overworld moves to the arrival point. */
   'car:ended': { to: 'murcia' | 'valencia' };
 }

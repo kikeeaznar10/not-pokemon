@@ -65,6 +65,7 @@ export function validateGameData(files: RawFiles): LoadResult {
     intro: parsed['intro.json'],
     sounds: parsed['sounds.json'],
     story: parsed['story.json'],
+    arena: parsed['arena.json'],
   } as RawGameData; // Safe: every entry passed its schema above.
 
   const refErrors = checkCrossRefs(raw);

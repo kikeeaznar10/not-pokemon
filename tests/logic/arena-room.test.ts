@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Species, Taunt } from '../../src/data/schemas';
-import {
-  placeRivals,
-  RIVAL_SLOTS,
-  ROOM_FLOOR,
-  roomBlocked,
-  roomRivals,
-  tauntLines,
-} from '../../src/logic/arena-room';
+import { assignRoutes, facingAlong, roomRivals, tauntLines } from '../../src/logic/arena-room';
+import type { PatrolRoute } from '../../src/logic/patrol';
 
 /** A minimal valid species; only `id`, `arena` and `taunt` matter for these rules. */
 function sp(id: string, arena?: boolean, taunt?: Taunt): Species {
@@ -28,6 +22,11 @@ function map(...species: Species[]): ReadonlyMap<string, Species> {
   return new Map(species.map((s) => [s.id, s]));
 }
 
+const route = (...path: [number, number][]): PatrolRoute => ({
+  path: path.map(([x, y]) => ({ x, y })),
+  waitMs: [0, 0],
+});
+
 describe('roomRivals', () => {
   it('is every arena species except the chosen fighter, in file order (option A)', () => {
     const data = map(sp('portatil'), sp('ferri', true), sp('raton'), sp('manu', true), sp('fran', true));
@@ -40,43 +39,31 @@ describe('roomRivals', () => {
   });
 });
 
-describe('placeRivals', () => {
-  it('puts the rivals on the slots in order, all facing down', () => {
-    const placed = placeRivals([sp('a', true), sp('b', true), sp('c', true)]);
-    expect(placed.map((p) => p.species.id)).toEqual(['a', 'b', 'c']);
-    expect(placed.map((p) => ({ x: p.x, y: p.y }))).toEqual(RIVAL_SLOTS.slice(0, 3));
-    expect(placed.every((p) => p.facing === 'down')).toBe(true);
-  });
-
-  it('drops rivals past the available slots', () => {
-    const many = Array.from({ length: RIVAL_SLOTS.length + 2 }, (_, i) => sp(`r${i}`, true));
-    expect(placeRivals(many)).toHaveLength(RIVAL_SLOTS.length);
-  });
-
-  it('places every slot inside the floor', () => {
-    for (const slot of RIVAL_SLOTS) {
-      expect(roomBlocked(slot.x, slot.y, [])).toBe(false);
-    }
+describe('facingAlong', () => {
+  it('faces along the first leg', () => {
+    expect(facingAlong({ x: 2, y: 2 }, { x: 5, y: 2 })).toBe('right');
+    expect(facingAlong({ x: 5, y: 2 }, { x: 2, y: 2 })).toBe('left');
+    expect(facingAlong({ x: 2, y: 5 }, { x: 2, y: 2 })).toBe('up');
+    expect(facingAlong({ x: 2, y: 2 }, { x: 2, y: 5 })).toBe('down');
+    expect(facingAlong({ x: 2, y: 2 }, { x: 2, y: 2 })).toBe('down');
   });
 });
 
-describe('roomBlocked', () => {
-  it('blocks tiles outside the floor rectangle', () => {
-    expect(roomBlocked(ROOM_FLOOR.x0 - 1, ROOM_FLOOR.y0, [])).toBe(true);
-    expect(roomBlocked(ROOM_FLOOR.x1 + 1, ROOM_FLOOR.y1, [])).toBe(true);
-    expect(roomBlocked(ROOM_FLOOR.x0, ROOM_FLOOR.y0 - 1, [])).toBe(true);
-    expect(roomBlocked(ROOM_FLOOR.x1, ROOM_FLOOR.y1 + 1, [])).toBe(true);
+describe('assignRoutes', () => {
+  it('puts each rival on the first point of its route, in order, facing the second point', () => {
+    const routes = [route([5, 1], [5, 4]), route([9, 3], [2, 3]), route([1, 1], [4, 1])];
+    const placed = assignRoutes([sp('a', true), sp('b', true), sp('c', true)], routes);
+    expect(placed.map((p) => [p.species.id, p.x, p.y, p.facing])).toEqual([
+      ['a', 5, 1, 'down'],
+      ['b', 9, 3, 'left'],
+      ['c', 1, 1, 'right'],
+    ]);
+    expect(placed[1]!.route).toBe(routes[1]);
   });
 
-  it('allows the floor corners', () => {
-    expect(roomBlocked(ROOM_FLOOR.x0, ROOM_FLOOR.y0, [])).toBe(false);
-    expect(roomBlocked(ROOM_FLOOR.x1, ROOM_FLOOR.y1, [])).toBe(false);
-  });
-
-  it('blocks an occupied tile', () => {
-    const occupied = [{ x: ROOM_FLOOR.x0 + 1, y: ROOM_FLOOR.y0 }];
-    expect(roomBlocked(ROOM_FLOOR.x0 + 1, ROOM_FLOOR.y0, occupied)).toBe(true);
-    expect(roomBlocked(ROOM_FLOOR.x0, ROOM_FLOOR.y0, occupied)).toBe(false);
+  it('leaves out rivals past the routes', () => {
+    const placed = assignRoutes([sp('a', true), sp('b', true)], [route([1, 1], [3, 1])]);
+    expect(placed.map((p) => p.species.id)).toEqual(['a']);
   });
 });
 

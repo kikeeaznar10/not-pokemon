@@ -118,6 +118,13 @@ events.on('story:entered', () => {
   zoneMusic = getGameData().story.music;
   music.play(zoneMusic);
 });
+// The combat room's town plays its zone's music, and goes back to it after its battles.
+events.on('arena:entered', () => {
+  const z = getGameData().zones.get(getGameData().arena.map);
+  if (!z) return;
+  zoneMusic = z.music;
+  music.play(zoneMusic);
+});
 events.on('battle:started', () => music.play(getGameData().sounds.battleMusic));
 events.on('battle:ended', () => {
   if (zoneMusic) music.play(zoneMusic);

@@ -3,6 +3,7 @@
  * (`data.flexymon.get('portatil')`). Built once at boot by the loader; read anywhere via {@link getGameData}.
  */
 import type {
+  Arena,
   Attack,
   Car,
   Intro,
@@ -42,6 +43,8 @@ export interface GameData {
   readonly sounds: Readonly<Sounds>;
   /** The story realm behind the mystery door (`story.json`). */
   readonly story: Readonly<Story>;
+  /** The combat room: its town map, the player's spawn and the rivals' routes (`arena.json`). */
+  readonly arena: Readonly<Arena>;
   /** Zone id → its loaded map. Empty when only the JSON content was validated (unit tests). */
   readonly maps: ReadonlyMap<string, LoadedMap>;
 }
@@ -60,6 +63,7 @@ export interface RawGameData {
   intro: Intro;
   sounds: Sounds;
   story: Story;
+  arena: Arena;
 }
 
 /** Recursively freeze plain objects and arrays. */
@@ -102,6 +106,7 @@ export function buildGameData(raw: RawGameData): GameData {
     intro: frozen.intro,
     sounds: frozen.sounds,
     story: frozen.story,
+    arena: frozen.arena,
     maps: frozenMap<LoadedMap>([]),
   });
 }

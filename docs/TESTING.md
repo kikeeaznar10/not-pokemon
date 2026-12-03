@@ -47,7 +47,7 @@ them back. On Windows the default `webServer` command uses a POSIX env prefix, s
 | Spec | Covers |
 | --- | --- |
 | `smoke.spec.ts` | The game boots (into the combat room). **Run.** |
-| `arena.spec.ts` | The combat room on the real world: boots into the character select (custom flexymon only), picks one, walks up to a rival, talks (its two lines) and starts an arena battle against it (no save). Also proves the real content loads. **Run.** |
+| `arena.spec.ts` | The combat room on the real world: boots into the character select (custom flexymon only), picks one, waits for a walking rival to come close (it holds still), walks up to it, talks (its two lines) and starts an arena battle against it (no save). Also proves the real content loads. **Run.** |
 | `title-screen.spec.ts` | 16:9 canvas, scaling without blur. |
 | `data-validation.spec.ts` | Valid data loads; a broken id shows the red error screen. |
 | `overworld.spec.ts` | Grid movement, walls, tap to turn, F2 coordinates. |

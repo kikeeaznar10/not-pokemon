@@ -214,7 +214,7 @@ describe('make-world', () => {
   });
 
   it('the shipped layouts build, and the tool never overwrites without --force', () => {
-    expect(buildWorld(readWorld()).size).toBe(20);
+    expect(buildWorld(readWorld()).size).toBe(21);
     expect(makeWorld(false)).toEqual([]);
   });
 });

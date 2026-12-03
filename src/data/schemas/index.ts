@@ -1,4 +1,5 @@
 /** The content files (`DATA_FILES`) and the zod schema of each. */
+import { arenaFileSchema } from './arena';
 import { attacksFileSchema } from './attacks';
 import { carFileSchema } from './car';
 import { flexymonFileSchema } from './flexymon';
@@ -26,6 +27,7 @@ export const FILE_SCHEMAS = {
   'intro.json': introFileSchema,
   'sounds.json': soundsFileSchema,
   'story.json': storyFileSchema,
+  'arena.json': arenaFileSchema,
 } as const;
 
 /** Name of one content file. */
@@ -34,6 +36,7 @@ export type DataFileName = keyof typeof FILE_SCHEMAS;
 /** Every content file name, in load order. */
 export const DATA_FILES = Object.keys(FILE_SCHEMAS) as DataFileName[];
 
+export * from './arena';
 export * from './attacks';
 export * from './car';
 export * from './common';

@@ -1,8 +1,9 @@
 // Checks the combat room (Sala de combate), this build's entry point: the game boots straight into the
-// Arena on the REAL world, offers the custom flexymon to play as, drops you into a room with the OTHER
-// custom flexymon as rivals, and walking up to one and talking (two messages) starts an arena battle
-// against it — writing no save. The room reads the real content (arena species in flexymon.json), so
-// this spec drops the test-world switch (playwright.config.ts sets it for the older specs) before loading.
+// Arena on the REAL world, offers the custom flexymon to play as, drops you into the town with the OTHER
+// custom flexymon walking their routes (arena.json), and catching up with one and talking (two messages)
+// starts an arena battle against it — writing no save. Rivals hold still once the player is within
+// ARENA_HOLD_DISTANCE tiles, so the spec waits for one to come close, walks up to it and talks. The room reads
+// the real content, so this spec drops the test-world switch (playwright.config.ts sets it) before loading.
 import { test, expect, type Page } from '@playwright/test';
 
 interface Tile {
@@ -15,7 +16,7 @@ interface ArenaView {
   ui: 'select' | 'room' | 'battle';
   fighter: string | null;
   roster: string[];
-  rivals: { id: string; x: number; y: number }[];
+  rivals: { id: string; x: number; y: number; moving: boolean }[];
   player: Tile | null;
   menu: { options: { label: string; enabled: boolean }[]; cursor: number } | null;
   dialog: { full: string } | null;
@@ -62,21 +63,33 @@ async function openRoom(page: Page): Promise<string[]> {
   return errors;
 }
 
-/** One step up (turning first if needed), resolving once the player stands on the tile above, not moving. */
-async function stepUp(page: Page): Promise<void> {
+type Dir = 'up' | 'down' | 'left' | 'right';
+const KEY: Record<Dir, string> = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+/** The way to go from `a` one tile towards `b` (x first). */
+const toward = (a: { x: number; y: number }, b: { x: number; y: number }): Dir =>
+  b.x > a.x ? 'right' : b.x < a.x ? 'left' : b.y > a.y ? 'down' : 'up';
+
+/** Turn to `dir` (standing still, a new direction only turns), then settle. */
+async function face(page: Page, dir: Dir): Promise<void> {
+  if ((await arena(page))!.player!.facing === dir) return;
+  await press(page, KEY[dir]);
+  await expect.poll(async () => (await arena(page))?.player?.facing).toBe(dir);
+}
+
+/** One step `dir` (turning first if needed), resolving once the player stands on the next tile, not moving. */
+async function step(page: Page, dir: Dir): Promise<void> {
+  await face(page, dir);
   const before = (await arena(page))!.player!;
-  if (before.facing !== 'up') {
-    await press(page, 'ArrowUp');
-    await expect.poll(async () => (await arena(page))?.player?.facing).toBe('up');
-  }
-  const target = { x: before.x, y: before.y - 1 };
-  await press(page, 'ArrowUp');
+  const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
+  await press(page, KEY[dir]);
   await expect
     .poll(async () => {
       const p = (await arena(page))?.player;
       return p ? { x: p.x, y: p.y, moving: p.moving } : null;
     })
-    .toEqual({ ...target, moving: false });
+    .toEqual({ x: before.x + d[0]!, y: before.y + d[1]!, moving: false });
 }
 
 test('boots into the combat room offering the custom flexymon as characters', async ({ page }, testInfo) => {
@@ -93,24 +106,37 @@ test('boots into the combat room offering the custom flexymon as characters', as
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('pick a character, walk to a rival, talk (two messages) and fight it; no save', async ({
+test('pick a character, catch a walking rival, talk (two messages) and fight it; no save', async ({
   page,
 }, testInfo) => {
   const errors = await openRoom(page);
 
-  // A on the first character (ferri, first in file order) → the room, with the other three as rivals.
+  // A on the first character (ferri, first in file order) → the town, with the other three walking about.
   await press(page, 'z');
   await expect.poll(async () => (await arena(page))?.ui).toBe('room');
   const room = (await arena(page))!;
   expect(room.fighter).toBe('ferri');
   expect(room.rivals.map((r) => r.id).sort()).toEqual(['ferrando', 'fran', 'manu']);
-  // A rival stands straight above the spawn (same column): walk up to it.
-  const ahead = room.rivals.find((r) => r.x === room.player!.x);
-  expect(ahead, 'a rival should stand in the spawn column').toBeTruthy();
 
-  // Walk up until standing right below that rival (it blocks the tile, so the player stops one short).
-  while ((await arena(page))!.player!.y > ahead!.y + 1) await stepUp(page);
+  // The rivals walk their routes: wait for one to come close (it then holds still), standing at the spawn.
+  let rival: ArenaView['rivals'][number] | undefined;
+  await expect
+    .poll(
+      async () => {
+        const v = (await arena(page))!;
+        rival = v.rivals.find((r) => !r.moving && dist(r, v.player!) <= 2);
+        return rival !== undefined;
+      },
+      { timeout: 25_000 },
+    )
+    .toBe(true);
+
+  // Walk up next to it (it holds while we are close), face it.
+  while (dist((await arena(page))!.player!, rival!) > 1)
+    await step(page, toward((await arena(page))!.player!, rival!));
+  await face(page, toward((await arena(page))!.player!, rival!));
   await page.screenshot({ path: testInfo.outputPath(`arena-room-${testInfo.project.name}.png`) });
+  const ahead = rival!;
 
   // A talks: two messages appear, then the battle starts.
   await press(page, 'z');

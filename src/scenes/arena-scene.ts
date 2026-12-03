@@ -1,24 +1,27 @@
 /**
- * ArenaScene — the combat room (Sala de combate), the whole game in this build: pick a character, then
- * walk around a single-screen room where the other custom flexymon stand as rivals, step up to one and
- * talk to fight it. The world, story realm, shops and intro are set aside (their scenes stay registered
- * but are never entered).
+ * ArenaScene — the combat room (Sala de combate), the whole game in this build: pick a character, then walk around
+ * a small town where the other custom flexymon stroll along their routes, catch up with one and talk to fight it.
+ * The world, story realm, shops and intro are set aside (their scenes stay registered but are never entered).
  *
  * Flow (`ui`):
  * - `select`: "Elige tu personaje" — a full-screen menu of the custom flexymon (`arenaFighters`; only
- *   species flagged `arena: true`), icon + name. A chooses and enters the room; B does nothing.
- * - `room`: the chosen character walks around (arrows/WASD; `src/world/room-character.ts`). The OTHER
- *   arena species stand on fixed tiles (`src/logic/arena-room.ts`, option A: never a copy of yourself).
- *   A while facing a rival starts a talk; B goes back to the character select.
- * - talk: the rival turns to the player and says its two lines (`taunt`, with its `cry` as the typing
- *   voice and its optional `taunt.sound` played once); when the last box closes the battle starts.
- * - `battle`: a BattleScene (`kind: 'arena'`, `arena: true`) runs over this sleeping scene. On
- *   `battle:ended` the scene wakes, the player stays where they were and can fight the next rival.
+ *   species flagged `arena: true`), icon + name. A chooses and enters the town; B does nothing.
+ * - `room`: the town map `arena.json › map` (a zone, drawn once with `drawZoneMap`; its solid tiles block), the
+ *   camera following the chosen character from `arena.json › spawn` (arrows/WASD, `src/world/room-character.ts`).
+ *   The OTHER arena species (option A: never a copy of yourself) each walk one `arena.json › routes` loop
+ *   (`src/logic/arena-room.ts` + `src/logic/patrol.ts`): one tile at a time, pausing at every point, holding still
+ *   while the player is within `ARENA_HOLD_DISTANCE` tiles, never stepping onto the player or another rival.
+ *   A while facing a rival (the tile it stands on or is arriving at) starts a talk; B goes back to the select.
+ * - talk: the player turns to the rival; the rival finishes its step, turns to the player and says its lines
+ *   (`taunt`, its `cry` as the typing voice and its optional `taunt.sound` played once). The other rivals keep
+ *   walking. When the last box closes the battle starts.
+ * - `battle`: a BattleScene (`kind: 'arena'`, `arena: true`) runs over this sleeping scene. On `battle:ended` the
+ *   scene wakes: everyone is where they were and the rival walks on once the player moves away.
  *
- * Each match uses a throwaway game state (the chosen character alone at full HP, no euros, no items):
- * see `startDuel`. The arena battle writes nothing back and never saves (BattleScene's `arena` branch),
- * so a character is always fresh for the next fight. Text comes from `src/i18n/es.json`; the roster,
- * layout and lines come from `src/logic/arena*.ts` (no rule is computed here).
+ * Entering the town emits `arena:entered` (main.ts plays the town zone's music) — never `zone:entered`, which would
+ * start auto-saving. Each match uses a throwaway game state (the chosen character alone at full HP, no euros, no
+ * items): see `startDuel`. The arena battle writes nothing back and never saves (BattleScene's `arena` branch).
+ * Text comes from `src/i18n/es.json`; roster, routes and lines come from `src/logic/arena*.ts` and `patrol.ts`.
  */
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, TILE_SIZE } from '../config/game';
@@ -30,28 +33,23 @@ import { rng } from '../core/rng';
 import { setGameState } from '../core/session';
 import { getGameData } from '../data/game-data';
 import type { Facing, Species } from '../data/schemas';
+import { isBlocked, type MapInfo } from '../data/tiled';
 import { t } from '../i18n';
 import { arenaFighters } from '../logic/arena';
-import {
-  placeRivals,
-  ROOM_FLOOR,
-  ROOM_SIZE,
-  ROOM_SPAWN,
-  roomBlocked,
-  roomRivals,
-  tauntLines,
-} from '../logic/arena-room';
+import { assignRoutes, roomRivals, tauntLines } from '../logic/arena-room';
 import { createInstance } from '../logic/instance';
 import { FACING_DELTA, type Point } from '../logic/npc-state';
+import { createPatrol, updatePatrol, type Patrol, type PatrolRoute } from '../logic/patrol';
 import { DialogBox, type DialogState } from '../ui/dialog-box';
 import { GridMenu, type GridMenuState } from '../ui/grid-menu';
 import { RoomCharacter } from '../world/room-character';
+import { drawZoneMap } from '../world/zone-map';
 import { BATTLE_SCENE, type BattleSceneData } from './battle-scene';
 
 /** Scene key of {@link ArenaScene}. */
 export const ARENA_SCENE = 'Arena';
 
-/** What the room is showing: the character picker, walking the room, or a battle running over it. */
+/** What the room is showing: the character picker, walking the town, or a battle running over it. */
 export type ArenaUi = 'select' | 'room' | 'battle';
 
 /** A rival as plain data (for the E2E hooks). */
@@ -59,6 +57,8 @@ export interface ArenaRivalView {
   id: string;
   x: number;
   y: number;
+  /** True while a step is in progress. */
+  moving: boolean;
 }
 
 /** The room as plain data (for the E2E hooks). */
@@ -68,18 +68,25 @@ export interface ArenaView {
   fighter: string | null;
   /** Species ids pickable as characters (those flagged `arena: true`). */
   roster: string[];
-  /** The rivals placed in the room (empty before a character is picked). */
+  /** The rivals walking the town (empty before a character is picked). */
   rivals: ArenaRivalView[];
-  /** The chosen character's tile, facing and whether a step is in progress while in the room, else `null`. */
+  /** The chosen character's tile, facing and whether a step is in progress while in the town, else `null`. */
   player: { x: number; y: number; facing: Facing; moving: boolean } | null;
-  /** The open character-select menu, or `null` (while in the room or a battle). */
+  /** The open character-select menu, or `null` (while in the town or a battle). */
   menu: GridMenuState | null;
   /** The open talk box, or `null`. */
   dialog: DialogState | null;
 }
 
+/** A rival walking its route. */
+interface Rival {
+  char: RoomCharacter;
+  route: PatrolRoute;
+  patrol: Patrol;
+}
+
 const FLASH_MS = 160;
-/** Longest frame time fed to movement (ms), so a stalled tab does not jump the character. */
+/** Longest frame time fed to movement (ms), so a stalled tab does not jump the characters. */
 const MAX_FRAME_MS = 250;
 const TITLE_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: 'monospace',
@@ -102,12 +109,6 @@ const BACKDROP_BANDS: readonly (readonly [number, number])[] = [
   [120, 0x3a3158],
   [200, 0x4a4068],
 ];
-/** The shared world tileset (`docs/MAPS.md`): 8 columns of 32 px tiles; the few indices the room draws. */
-const WORLD_TILESET = 'assets/tilesets/world.png';
-const TILESET_COLS = 8;
-const TILE = { grass: 0, path: 1, treeCrown: 5 } as const;
-/** Grass green used if the tileset is not loaded (e.g. a world without it). */
-const GRASS_FALLBACK = 0x5aa23c;
 
 /** The combat room. */
 export class ArenaScene extends Phaser.Scene {
@@ -116,10 +117,12 @@ export class ArenaScene extends Phaser.Scene {
   private menu!: GridMenu;
   private dialog!: DialogBox;
   private message!: Phaser.GameObjects.Text;
-  /** Objects making up the room (tiles, characters), destroyed when leaving it. */
-  private roomLayer: Phaser.GameObjects.GameObject[] = [];
+  /** The town map's rule data once drawn (it is drawn once and kept), else `null`. */
+  private town: MapInfo | null = null;
   private player: RoomCharacter | null = null;
-  private rivals: RoomCharacter[] = [];
+  private rivals: Rival[] = [];
+  /** The rival being talked to (it stops and faces the player), or `null`. */
+  private talking: Rival | null = null;
   /** True while a talk box is up or a battle is launching: the character cannot move. */
   private locked = false;
 
@@ -130,9 +133,10 @@ export class ArenaScene extends Phaser.Scene {
   create(): void {
     this.ui = 'select';
     this.fighter = null;
-    this.roomLayer = [];
+    this.town = null;
     this.player = null;
     this.rivals = [];
+    this.talking = null;
     this.locked = false;
 
     this.drawSelectBackdrop();
@@ -141,10 +145,11 @@ export class ArenaScene extends Phaser.Scene {
     this.message = this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT - 16, '', MESSAGE_STYLE)
       .setOrigin(0.5)
+      .setScrollFactor(0)
       .setDepth(50)
       .setVisible(false);
 
-    // The battle runs over this sleeping scene; coming back drops the player back in the room.
+    // The battle runs over this sleeping scene; coming back drops the player back in the town.
     const off = events.on('battle:ended', () => this.returnFromDuel());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
 
@@ -157,36 +162,40 @@ export class ArenaScene extends Phaser.Scene {
       if (this.menu.isOpen) this.menu.update();
       return;
     }
-    if (this.ui !== 'room' || !this.player) return;
+    const player = this.player;
+    if (this.ui !== 'room' || !player) return;
     const dt = Math.min(delta, MAX_FRAME_MS);
     if (this.dialog.isOpen) this.dialog.update(dt);
+    this.updateRivals(dt);
     const frozen = this.locked || this.dialog.isOpen;
     const dir = frozen ? null : input.direction();
     const fresh = dir !== null && input.justPressed(dir);
-    this.player.update(dir, dt, (x, y) => this.blockedForPlayer(x, y), fresh);
-    if (frozen || this.player.state.step) return;
+    player.update(dir, dt, (x, y) => this.blockedForPlayer(x, y), fresh);
+    if (frozen || player.state.step) return;
     if (input.justPressed('a')) this.tryTalk();
     else if (input.justPressed('b')) this.openSelect();
   }
 
-  /** A dark backdrop with the room's title, behind the character-select menu. */
+  /** A dark backdrop with the room's title, behind the character-select menu (fixed to the camera). */
   private drawSelectBackdrop(): void {
     BACKDROP_BANDS.forEach(([y, colour]) =>
       this.add
         .rectangle(0, y, GAME_WIDTH, GAME_HEIGHT - y, colour)
         .setOrigin(0)
+        .setScrollFactor(0)
         .setDepth(-1),
     );
     this.add
       .text(GAME_WIDTH / 2, 30, t('arena.title'), TITLE_STYLE)
       .setOrigin(0.5)
+      .setScrollFactor(0)
       .setDepth(-1);
   }
 
   /** "Elige tu personaje": the custom flexymon. B does nothing (top level). */
   private openSelect(): void {
     this.ui = 'select';
-    this.clearRoom();
+    this.clearCharacters();
     this.fighter = null;
     this.message.setVisible(false);
     const species = arenaFighters(getGameData().flexymon);
@@ -204,41 +213,80 @@ export class ArenaScene extends Phaser.Scene {
     });
   }
 
-  /** Pick done: build the room and drop the chosen character in at the spawn. */
+  /** Pick done: draw the town (once), drop the chosen character at the spawn and put the rivals on their routes. */
   private enterRoom(fighter: Species): void {
+    const data = getGameData();
+    const zone = data.zones.get(data.arena.map);
+    if (!zone) return;
     this.fighter = fighter;
     this.ui = 'room';
     this.menu.close();
     this.message.setVisible(false);
-    this.drawRoom();
-    this.player = this.addCharacter(
-      new RoomCharacter(this, fighter, ROOM_SPAWN.x, ROOM_SPAWN.y, ROOM_SPAWN.facing),
-    );
-    const rivals = placeRivals(roomRivals(fighter.id, getGameData().flexymon));
-    this.rivals = rivals.map((r) =>
-      this.addCharacter(new RoomCharacter(this, r.species, r.x, r.y, r.facing)),
-    );
-    log(`Arena: ${fighter.id} enters, rivals ${rivals.map((r) => r.species.id).join(', ')}`);
+    this.town ??= drawZoneMap(this, zone);
+    const { spawn } = data.arena;
+    this.player = new RoomCharacter(this, fighter, spawn.x, spawn.y, spawn.facing);
+    this.rivals = assignRoutes(roomRivals(fighter.id, data.flexymon), data.arena.routes).map((p) => ({
+      char: new RoomCharacter(this, p.species, p.x, p.y, p.facing),
+      route: p.route,
+      patrol: createPatrol(p.route, rng),
+    }));
+    this.cameras.main.startFollow(this.player.sprite, true, 1, 1, -TILE_SIZE / 2, -TILE_SIZE / 2);
+    events.emit('arena:entered');
+    log(`Arena: ${fighter.id} enters, rivals ${this.rivals.map((r) => r.char.species.id).join(', ')}`);
   }
 
-  /** A in the room: if a rival stands on the tile the player faces, talk to it (then fight). */
+  /**
+   * Each frame in the town: finish the rivals' steps in progress; a standing rival either faces the player (the
+   * one being talked to) or asks its patrol what to do next.
+   */
+  private updateRivals(dt: number): void {
+    const p = this.player?.state;
+    if (!p) return;
+    for (const r of this.rivals) {
+      r.char.update(null, dt, () => true);
+      const s = r.char.state;
+      if (s.step) continue;
+      if (r === this.talking) {
+        r.char.face(this.facingTo(s, p));
+        continue;
+      }
+      const res = updatePatrol(
+        r.patrol,
+        r.route,
+        dt,
+        {
+          at: { x: s.x, y: s.y },
+          player: { x: p.x, y: p.y },
+          blocked: (x, y) => this.blockedForRival(r, x, y),
+        },
+        rng,
+      );
+      r.patrol = res.patrol;
+      if (res.step) r.char.stepTo(res.step);
+    }
+  }
+
+  /** A in the town: if a rival stands on (or is arriving at) the tile the player faces, talk to it (then fight). */
   private tryTalk(): void {
     const s = this.player?.state;
     if (!s) return;
     const d = FACING_DELTA[s.facing];
     const front: Point = { x: s.x + d.x, y: s.y + d.y };
-    const rival = this.rivals.find((r) => r.state.x === front.x && r.state.y === front.y);
+    const rival = this.rivals.find((r) => {
+      const at = r.char.arrival();
+      return at.x === front.x && at.y === front.y;
+    });
     if (rival) this.talkTo(rival);
   }
 
-  /** The rival turns to the player and says its lines (voice + optional clip); then the duel starts. */
-  private talkTo(rival: RoomCharacter): void {
+  /** The rival stops and turns to the player, then says its lines (voice + optional clip); then the duel starts. */
+  private talkTo(rival: Rival): void {
     const player = this.player;
     if (!player) return;
     this.locked = true;
-    rival.face(this.facingTo(rival.state, player.state));
-    player.face(this.facingTo(player.state, rival.state));
-    const species = rival.species;
+    this.talking = rival;
+    player.face(this.facingTo(player.state, rival.char.arrival()));
+    const species = rival.char.species;
     if (species.taunt?.sound && this.cache.audio.exists(species.taunt.sound)) {
       this.sound.play(species.taunt.sound, { volume: sfxVolume() });
     }
@@ -276,86 +324,38 @@ export class ArenaScene extends Phaser.Scene {
     });
   }
 
-  /** Wake after a battle: the player is back in the room (same tile), free to move again. */
+  /** Wake after a battle: everyone is where they were, and the player is free to move again. */
   private returnFromDuel(): void {
     if (!this.scene.isSleeping()) return;
     this.scene.wake();
     this.cameras.main.resetFX();
     this.locked = false;
+    this.talking = null;
     this.ui = 'room';
   }
 
-  /**
-   * Draw the room as a grassy clearing in a forest, using the shared world tileset: grass everywhere, a
-   * dirt path (a plaza row and a lane up the middle), and a tree-crown border around the walkable floor.
-   * Falls back to a plain green floor if the tileset is not loaded.
-   */
-  private drawRoom(): void {
-    const f = ROOM_FLOOR;
-    if (!this.textures.exists(WORLD_TILESET)) {
-      this.track(this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, GRASS_FALLBACK).setOrigin(0).setDepth(-1));
-      return;
-    }
-    for (let y = 0; y < ROOM_SIZE.rows; y += 1)
-      for (let x = 0; x < ROOM_SIZE.cols; x += 1) {
-        this.drawTile(x, y, TILE.grass, -1);
-        // Everything outside the walkable floor is forest (crowns read as dense foliage from above).
-        if (x < f.x0 || x > f.x1 || y < f.y0 || y > f.y1) this.drawTile(x, y, TILE.treeCrown, 1);
-      }
-    // A dirt path: a plaza strip on the spawn row and a lane up the middle of the clearing.
-    for (let x = f.x0; x <= f.x1; x += 1) this.drawTile(x, f.y1, TILE.path, -0.5);
-    for (let y = f.y0; y <= f.y1; y += 1) this.drawTile(ROOM_SPAWN.x, y, TILE.path, -0.5);
-  }
-
-  /** Draw tile `index` of the world tileset at tile (tileX, tileY), at `depth` (kept for cleanup). */
-  private drawTile(tileX: number, tileY: number, index: number, depth: number): void {
-    this.track(
-      this.add
-        .image(tileX * TILE_SIZE, tileY * TILE_SIZE, WORLD_TILESET, this.worldFrame(index))
-        .setOrigin(0)
-        .setDepth(depth),
-    );
-  }
-
-  /** Ensure a named frame for tileset `index` exists (added once) and return its name. */
-  private worldFrame(index: number): string {
-    const key = `w${index}`;
-    const tex = this.textures.get(WORLD_TILESET);
-    if (!tex.has(key)) {
-      const col = index % TILESET_COLS;
-      const row = Math.floor(index / TILESET_COLS);
-      tex.add(key, 0, col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE);
-    }
-    return key;
-  }
-
-  /** Destroy the room's objects (tiles and characters). */
-  private clearRoom(): void {
-    this.roomLayer.forEach((o) => o.destroy());
-    this.roomLayer = [];
+  /** Remove the characters (the town map stays drawn for the next pick) and stop following the player. */
+  private clearCharacters(): void {
+    this.cameras.main.stopFollow();
+    this.player?.sprite.destroy();
+    this.rivals.forEach((r) => r.char.sprite.destroy());
     this.player = null;
     this.rivals = [];
+    this.talking = null;
+    this.locked = false;
   }
 
-  /** Remember a room object so {@link clearRoom} destroys it. */
-  private track<T extends Phaser.GameObjects.GameObject>(o: T): T {
-    this.roomLayer.push(o);
-    return o;
-  }
-
-  /** Remember a character (by its sprite) so {@link clearRoom} destroys it. */
-  private addCharacter(c: RoomCharacter): RoomCharacter {
-    this.roomLayer.push(c.sprite);
-    return c;
-  }
-
-  /** Player blocking: outside the floor, or a rival's tile. */
+  /** Player blocking: the town's solid tiles and map edges, and any tile a rival stands on or steps into. */
   private blockedForPlayer(x: number, y: number): boolean {
-    return roomBlocked(
-      x,
-      y,
-      this.rivals.map((r) => ({ x: r.state.x, y: r.state.y })),
-    );
+    if (!this.town || isBlocked(this.town, x, y)) return true;
+    return this.rivals.some((r) => r.char.occupies(x, y));
+  }
+
+  /** Rival blocking: solid tiles and map edges, the player's tiles, and the other rivals' tiles. */
+  private blockedForRival(self: Rival, x: number, y: number): boolean {
+    if (!this.town || isBlocked(this.town, x, y)) return true;
+    if (this.player?.occupies(x, y)) return true;
+    return this.rivals.some((r) => r !== self && r.char.occupies(x, y));
   }
 
   /** Which way `from` must face to look at the adjacent tile `to`. */
@@ -380,7 +380,12 @@ export class ArenaScene extends Phaser.Scene {
       ui: this.ui,
       fighter: this.fighter?.id ?? null,
       roster: arenaFighters(getGameData().flexymon).map((s) => s.id),
-      rivals: this.rivals.map((r) => ({ id: r.species.id, x: r.state.x, y: r.state.y })),
+      rivals: this.rivals.map((r) => ({
+        id: r.char.species.id,
+        x: r.char.state.x,
+        y: r.char.state.y,
+        moving: r.char.state.step !== null,
+      })),
       player: p ? { x: p.x, y: p.y, facing: p.facing, moving: p.step !== null } : null,
       menu: this.menu.isOpen ? this.menu.state() : null,
       dialog: this.dialog?.state() ?? null,

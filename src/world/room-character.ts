@@ -21,6 +21,7 @@ import {
   type MoveEvent,
   type MoveState,
 } from '../logic/movement';
+import type { Point } from '../logic/npc-state';
 import { npcFrame, prepareSheet } from './npc';
 import { playerFrame } from './player';
 
@@ -81,6 +82,29 @@ export class RoomCharacter {
     if (this.move.step) return;
     this.move = createMoveState(this.move.x, this.move.y, facing);
     this.draw();
+  }
+
+  /**
+   * Start one step onto the adjacent tile `to`, facing that way (a patrolling rival; the caller checked the tile is
+   * free). Ignored mid-step. The step then runs on {@link update} calls with no direction held.
+   */
+  stepTo(to: Point): void {
+    if (this.move.step) return;
+    const from = { x: this.move.x, y: this.move.y };
+    const facing: Facing = to.x > from.x ? 'right' : to.x < from.x ? 'left' : to.y < from.y ? 'up' : 'down';
+    this.move = { ...this.move, facing, hold: null, step: { from, to: { x: to.x, y: to.y }, elapsed: 0 } };
+    this.draw();
+  }
+
+  /** The tile it stands on once its current step ends. */
+  arrival(): Point {
+    return this.move.step ? this.move.step.to : { x: this.move.x, y: this.move.y };
+  }
+
+  /** True if it stands on, or is stepping into, tile (x, y). */
+  occupies(x: number, y: number): boolean {
+    const s = this.move;
+    return (s.x === x && s.y === y) || (s.step !== null && s.step.to.x === x && s.step.to.y === y);
   }
 
   private draw(): void {

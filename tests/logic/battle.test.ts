@@ -47,6 +47,38 @@ describe('battle: setup', () => {
   });
 });
 
+describe('battle: bonus and overuse', () => {
+  it('heals and buffs, warns on the second use, and only hurts the user afterwards', () => {
+    const attacks = new Map(data.attacks);
+    attacks.set('compilar', {
+      id: 'compilar',
+      name: 'x',
+      sound: 'x.ogg',
+      accuracy: 100,
+      target: 'self',
+      effect: { type: 'heal', percent: 25 },
+      bonus: { stat: 'attack', percent: 15, turns: 3 },
+      overuse: { uses: 2, message: 'x', selfDamagePercent: 15 },
+    });
+    let state = createBattle([inst('portatil', 'p')], [inst('raton', 'w')], 'wild');
+    const mine: string[][] = [];
+    for (let round = 0; round < 3; round += 1) {
+      // The wild Ratón uses its speed debuff and misses, so only the player's attack changes anything.
+      const step = chooseAction(
+        state,
+        { type: 'attack', attackId: 'compilar' },
+        { data: { ...data, attacks }, rng: scriptedRng({ pick: [1], int: [100, 1], chance: [true] }) },
+      );
+      state = step.state;
+      mine.push(step.events.filter((e) => 'who' in e && e.who === 'player').map((e) => e.type));
+    }
+    expect(mine[0]).toEqual(['attack', 'heal', 'modifier']);
+    expect(mine[1]).toEqual(['attack', 'heal', 'modifier', 'overuse']);
+    expect(mine[2]).toEqual(['attack', 'damage']);
+    expect(activeFlexymon(state, 'player').currentHp).toBe(34);
+  });
+});
+
 describe('battle: attacks', () => {
   it('the faster flexymon attacks first and damage follows the formula', () => {
     const s = createBattle([inst('portatil', 'p')], [inst('raton', 'w')], 'wild');

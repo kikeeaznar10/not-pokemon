@@ -270,5 +270,22 @@
       "speed": 18
     },
     "attacks": ["buencha", "te_meto_una", "al_uso_bro"]
+  },
+  {
+    "id": "sandoval",
+    "name": "Sandoval",
+    "sprite": {
+      "front": "assets/sprites/flexymon/sandoval_front.png",
+      "back": "assets/sprites/flexymon/sandoval_back.png",
+      "icon": "assets/sprites/flexymon/sandoval_icon.png"
+    },
+    "cry": "assets/audio/sfx/cry_sandoval.ogg",
+    "stats": {
+      "hp": 50,
+      "attack": 20,
+      "defense": 17,
+      "speed": 19
+    },
+    "attacks": ["tirar_babas", "has_follao", "cerveza_laboral"]
   }
 ]

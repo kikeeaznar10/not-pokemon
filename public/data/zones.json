@@ -51,6 +51,10 @@
           {
             "id": "fran",
             "weight": 15
+          },
+          {
+            "id": "sandoval",
+            "weight": 15
           }
         ]
       },
@@ -79,6 +83,10 @@
           },
           {
             "id": "fran",
+            "weight": 15
+          },
+          {
+            "id": "sandoval",
             "weight": 15
           }
         ]
@@ -112,6 +120,10 @@
           },
           {
             "id": "fran",
+            "weight": 15
+          },
+          {
+            "id": "sandoval",
             "weight": 15
           }
         ]
@@ -160,6 +172,10 @@
           {
             "id": "fran",
             "weight": 15
+          },
+          {
+            "id": "sandoval",
+            "weight": 15
           }
         ]
       },
@@ -188,6 +204,10 @@
           },
           {
             "id": "fran",
+            "weight": 15
+          },
+          {
+            "id": "sandoval",
             "weight": 15
           }
         ]
@@ -222,6 +242,10 @@
           {
             "id": "fran",
             "weight": 15
+          },
+          {
+            "id": "sandoval",
+            "weight": 15
           }
         ]
       },
@@ -250,6 +274,10 @@
           },
           {
             "id": "fran",
+            "weight": 15
+          },
+          {
+            "id": "sandoval",
             "weight": 15
           }
         ]
@@ -283,6 +311,10 @@
           },
           {
             "id": "fran",
+            "weight": 15
+          },
+          {
+            "id": "sandoval",
             "weight": 15
           }
         ]
@@ -327,6 +359,10 @@
           {
             "id": "fran",
             "weight": 15
+          },
+          {
+            "id": "sandoval",
+            "weight": 15
           }
         ]
       }
@@ -366,6 +402,10 @@
           {
             "id": "fran",
             "weight": 15
+          },
+          {
+            "id": "sandoval",
+            "weight": 15
           }
         ]
       },
@@ -399,6 +439,10 @@
           {
             "id": "fran",
             "weight": 15
+          },
+          {
+            "id": "sandoval",
+            "weight": 15
           }
         ]
       },
@@ -428,6 +472,10 @@
           {
             "id": "fran",
             "weight": 15
+          },
+          {
+            "id": "sandoval",
+            "weight": 15
           }
         ]
       },
@@ -456,6 +504,10 @@
           },
           {
             "id": "fran",
+            "weight": 15
+          },
+          {
+            "id": "sandoval",
             "weight": 15
           }
         ]

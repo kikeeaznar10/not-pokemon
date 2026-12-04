@@ -429,5 +429,50 @@
       "percent": 30,
       "turns": 3
     }
+  },
+  {
+    "id": "tirar_babas",
+    "name": "Tirar Babas",
+    "sound": "assets/audio/sfx/tirar_babas.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": {
+      "type": "damage",
+      "power": 58
+    }
+  },
+  {
+    "id": "has_follao",
+    "name": "Has follao?",
+    "sound": "assets/audio/sfx/has_follao.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": {
+      "type": "debuff",
+      "stat": "defense",
+      "percent": 30,
+      "turns": 3
+    }
+  },
+  {
+    "id": "cerveza_laboral",
+    "name": "Cerveza en horario laboral",
+    "sound": "assets/audio/sfx/cerveza_laboral.ogg",
+    "accuracy": 100,
+    "target": "self",
+    "effect": {
+      "type": "heal",
+      "percent": 25
+    },
+    "bonus": {
+      "stat": "attack",
+      "percent": 15,
+      "turns": 3
+    },
+    "overuse": {
+      "uses": 2,
+      "message": "David se ha puesto ebrio",
+      "selfDamagePercent": 15
+    }
   }
 ]

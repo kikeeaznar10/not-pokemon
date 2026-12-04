@@ -287,5 +287,22 @@
       "speed": 19
     },
     "attacks": ["tirar_babas", "has_follao", "cerveza_laboral"]
+  },
+  {
+    "id": "orts",
+    "name": "Orts",
+    "sprite": {
+      "front": "assets/sprites/flexymon/orts_front.png",
+      "back": "assets/sprites/flexymon/orts_back.png",
+      "icon": "assets/sprites/flexymon/orts_icon.png"
+    },
+    "cry": "assets/audio/sfx/cry_orts.ogg",
+    "stats": {
+      "hp": 54,
+      "attack": 20,
+      "defense": 19,
+      "speed": 13
+    },
+    "attacks": ["pulsacion"]
   }
 ]

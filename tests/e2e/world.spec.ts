@@ -285,7 +285,7 @@ test.describe('the real world', () => {
     await expect.poll(() => scene(page), { timeout: 20_000 }).toBe('Title');
     expect(await hook<string[]>(page, 'dataErrors')).toEqual([]);
     expect(await hook(page, 'dataSummary')).toMatchObject({
-      flexymon: 17,
+      flexymon: 18,
       attacks: 39,
       items: 8,
       npcs: 73,

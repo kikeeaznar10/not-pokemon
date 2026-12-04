@@ -341,6 +341,7 @@ export const SUPPLIED_SPECIES: ReadonlySet<string> = new Set([
   'manu',
   'fran',
   'sandoval',
+  'orts',
 ]);
 
 /** True if `id` has hand-made art, in {@link SPECIES} or supplied as PNGs (otherwise the generic blob is used). */

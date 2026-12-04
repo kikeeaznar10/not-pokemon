@@ -474,5 +474,50 @@
       "message": "David se ha puesto ebrio",
       "selfDamagePercent": 15
     }
+  },
+  {
+    "id": "tengo_un_tesla",
+    "name": "Tengo un tesla",
+    "sound": "assets/audio/sfx/tengo_un_tesla.ogg",
+    "accuracy": 95,
+    "target": "enemy",
+    "effect": {
+      "type": "damage",
+      "power": 35
+    },
+    "bonus": {
+      "stat": "attack",
+      "percent": 25,
+      "turns": 3
+    }
+  },
+  {
+    "id": "tercera_pierna",
+    "name": "Tercera pierna",
+    "sound": "assets/audio/sfx/tercera_pierna.ogg",
+    "accuracy": 85,
+    "target": "enemy",
+    "effect": {
+      "type": "damage",
+      "power": 65
+    }
+  },
+  {
+    "id": "postureo",
+    "name": "Postureo",
+    "sound": "assets/audio/sfx/postureo.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": {
+      "type": "debuff",
+      "stat": "defense",
+      "percent": 25,
+      "turns": 3
+    },
+    "bonus": {
+      "stat": "defense",
+      "percent": 25,
+      "turns": 3
+    }
   }
 ]

@@ -79,6 +79,29 @@ describe('battle: bonus and overuse', () => {
   });
 });
 
+describe('battle: bonus on attacks against the foe', () => {
+  it('a damage or debuff attack also buffs the user, and a mirrored use keeps both modifiers', () => {
+    const attacks = new Map(data.attacks);
+    attacks.set('pulsacion', {
+      id: 'pulsacion',
+      name: 'x',
+      sound: 'x.ogg',
+      accuracy: 100,
+      target: 'enemy',
+      effect: { type: 'debuff', stat: 'defense', percent: 25, turns: 3 },
+      bonus: { stat: 'defense', percent: 25, turns: 3 },
+    });
+    const s = createBattle([inst('raton', 'p')], [inst('raton', 'w')], 'wild');
+    const { state } = chooseAction(
+      s,
+      { type: 'attack', attackId: 'pulsacion' },
+      { data: { ...data, attacks }, rng: scriptedRng({ pick: [0], int: [1, 1], chance: [true] }) },
+    );
+    expect(state.player.mods.map((m) => m.kind).sort()).toEqual(['buff', 'debuff']);
+    expect(state.opponent.mods.map((m) => m.kind).sort()).toEqual(['buff', 'debuff']);
+  });
+});
+
 describe('battle: attacks', () => {
   it('the faster flexymon attacks first and damage follows the formula', () => {
     const s = createBattle([inst('portatil', 'p')], [inst('raton', 'w')], 'wild');

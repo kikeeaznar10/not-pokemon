@@ -3,7 +3,7 @@
  * buff/debuff (stat, percent 1–100, turns 1–9). Rule: heal and buff target `self`; damage and debuff
  * target `enemy`. A buff/debuff attack may carry an `effectMessage`: the text shown instead of the generic
  * "stat sube / baja" message when the effect lands (`{name}`, `{stat}` and `{turns}` are filled in).
- * A heal attack may add a `bonus` self buff. A self-target attack may add `overuse`: what happens when the
+ * A heal, damage or debuff attack may add a `bonus` self buff. A self-target attack may add `overuse`: what happens when the
  * same flexymon repeats it in one battle (docs/GAME-RULES.md › Overuse).
  */
 import { z } from 'zod';
@@ -30,7 +30,7 @@ export const attackEffectSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
-/** The extra self buff of a heal attack. */
+/** The extra self buff of a heal, damage or debuff attack. */
 const bonusSchema = z.strictObject({ stat: modStatSchema, percent: percentSchema, turns: turnsSchema });
 
 /** Repeating an attack: use number `uses` shows `message`; every later use only damages the user. */
@@ -68,8 +68,8 @@ export const attackSchema = z
         message: 'only a buff or debuff attack can have an effectMessage',
       });
     }
-    if (attack.bonus !== undefined && attack.effect.type !== 'heal') {
-      ctx.addIssue({ code: 'custom', path: ['bonus'], message: 'only a heal attack can have a bonus' });
+    if (attack.bonus !== undefined && attack.effect.type === 'buff') {
+      ctx.addIssue({ code: 'custom', path: ['bonus'], message: 'a buff attack cannot have a bonus' });
     }
     if (attack.overuse !== undefined && attack.target !== 'self') {
       ctx.addIssue({

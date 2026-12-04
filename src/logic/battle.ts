@@ -344,7 +344,7 @@ function performAttack(
       const atk = effective(s, who, 'attack', data);
       const def = effective(s, foe, 'defense', data);
       hurt(s, foe, computeDamage(effect.power, atk, def, rollDamageFactor(rng)), data, events);
-      return;
+      break;
     }
     case 'heal': {
       const side = s[who];
@@ -360,7 +360,6 @@ function performAttack(
         hp: instance.currentHp,
         maxHp: max,
       });
-      if (attack.bonus) addModifier(s, who, `attack:${attack.id}`, 'buff', attack.bonus, events);
       break;
     }
     case 'buff':
@@ -368,6 +367,8 @@ function performAttack(
       addModifier(s, effect.type === 'buff' ? who : foe, `attack:${attack.id}`, effect.type, effect, events);
       break;
   }
+  // Its own source, so a debuff from the same attack (used by the foe) never replaces it.
+  if (attack.bonus) addModifier(s, who, `attack:${attack.id}:bonus`, 'buff', attack.bonus, events);
   if (overuse && used === overuse.uses) events.push({ type: 'overuse', who, uid: attacker.uid, attackId });
 }
 

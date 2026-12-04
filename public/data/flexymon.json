@@ -303,6 +303,6 @@
       "defense": 19,
       "speed": 13
     },
-    "attacks": ["pulsacion"]
+    "attacks": ["tengo_un_tesla", "tercera_pierna", "postureo"]
   }
 ]

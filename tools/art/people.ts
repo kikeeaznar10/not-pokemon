@@ -747,17 +747,17 @@ const SANDOVAL = man({
   ],
 });
 
-// ── Orts: balding with short dark hair round the sides, a brown beard and a big grin, a beige shirt with rolled
-//    sleeves and a green lanyard, blue jeans, brown boots.
+// ── Orts: dark brown hair pulled up into a small high ponytail, a brown beard and a big grin, a beige shirt with
+//    rolled sleeves and a green lanyard, blue jeans, brown boots.
 const ORTS_DOWN = sym([
-  '................',
-  '................',
-  '...........OOOOO',
-  '.........OOSSSSS',
-  '........OSSSSYSS',
-  '.......OSSSYYSSS',
-  '.......OHSSSSSSS',
-  '.......OHHSSSSSS',
+  '..............OO',
+  '.............OHH',
+  '.............Ohh',
+  '.........OOOOHHH',
+  '........OHHHhHHH',
+  '.......OHHhHHHHH',
+  '.......OHHHHHhHH',
+  '.......OHHHSSSSS',
   '.......OHHSSSSSS',
   '.......OHSSSSSSS',
   '.......OHSSeeSSS',
@@ -770,17 +770,17 @@ const ORTS_DOWN = sym([
   '..........OOOOOO',
 ]);
 const ORTS_LEFT = [
-  '................................',
-  '................................',
-  '...........OOOOOOO',
-  '.........OOSSSSSSSOO',
-  '........OSSSSYYSSSSSO',
-  '.......OSSSYYSSSSSSSSO',
-  '.......OSSSSSSSSSSSSSO',
-  '......OSSSSSSSSSSHHHHHO',
-  '......OSSSSSSSSSsHHHHHHO',
-  '.....OSSSSSSSSSsSsHHHHHO',
-  '.....OSSSSSSSSSssHHHHHHO',
+  '...............OOO',
+  '..............OHHHO',
+  '..............OhhO',
+  '..........OOOOOHHOO',
+  '........OOHHHHHHhHHO',
+  '.......OHHHhHHHHHHHHO',
+  '.......OHHHHHHHhHHHHO',
+  '......OHHHHHHHHHHhHHHO',
+  '......OSSSSSSHHHHHHHHO',
+  '.....OSSSSSSSSsSHHHHHHO',
+  '.....OSSSSSSSSssHHHHHHO',
   '.....OSeeSSSSSSsSHHHHHO',
   '.....OSEWSSSSSSSsHHHHO',
   '....OBBBSSSSSSSBBHHHO',
@@ -789,17 +789,17 @@ const ORTS_LEFT = [
   '......OBBBBBBBBBBO',
   '.......OOOOOOOOOO',
 ];
-/** The back of his head: the bald crown, then the hair round the sides and back, then the neck. */
+/** The back of his head: hair all over (the ponytail on top), then the neck. */
 const ORTS_UP = ORTS_DOWN.map((r, y) =>
-  y < 6 ? r : y < 16 ? r.replace(/[SsEeWMYB]/g, 'H') : r.replace(/[EeWMHB]/g, 's'),
+  y < 16 ? r.replace(/[SsEeWMB]/g, 'H') : r.replace(/[EeWMHB]/g, 's'),
 );
 const ORTS = man({
   pal: {
     O: hex('#2a1c1a'),
     S: hex('#e09070'),
     s: hex('#c07050'),
-    Y: hex('#f0b08e'),
-    H: hex('#4a3426'),
+    H: hex('#3a281e'),
+    h: hex('#22160f'),
     B: hex('#6a4a32'),
     e: hex('#2a1c1a'),
     E: hex('#3c5a6a'),

@@ -38,7 +38,8 @@ Validated at boot by the zod schemas in `src/data/schemas/` (one per file), then
   inside the map. `flexymon.json › taunt.rematch`: 1–2 lines.
 - `attacks.json`: accuracy 1–100; damage power 1–200; heal percent 1–100; buff/debuff stat
   attack|defense|speed, percent 1–100, turns 1–9; heal/buff target `self`, damage/debuff target `enemy`;
-  `effectMessage` (optional, non-empty text) only on buff/debuff attacks.
+  `effectMessage` (optional, non-empty text) only on buff/debuff attacks; `bonus` (stat, percent, turns) on any
+  attack except a buff; `overuse` (uses 2–9, message, selfDamagePercent 1–100) only on self-target attacks.
 - `items.json`: `price` whole 0–999 999 or `null`; `usableIn` ⊂ {battle, field}, no duplicates; effects heal
   (`amount` 1–999), heal_full, revive (`percent` 1–100), buff, team_slot, key, catch. Shops may only list items with
   a price.

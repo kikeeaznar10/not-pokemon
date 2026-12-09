@@ -3,6 +3,8 @@
  * buff/debuff (stat, percent 1–100, turns 1–9). Rule: heal and buff target `self`; damage and debuff
  * target `enemy`. A buff/debuff attack may carry an `effectMessage`: the text shown instead of the generic
  * "stat sube / baja" message when the effect lands (`{name}`, `{stat}` and `{turns}` are filled in).
+ * A heal, damage or debuff attack may add a `bonus` self buff. A self-target attack may add `overuse`: what happens when the
+ * same flexymon repeats it in one battle (docs/GAME-RULES.md › Overuse).
  */
 import { z } from 'zod';
 import { idSchema, modStatSchema, soundPathSchema, textSchema } from './common';
@@ -28,6 +30,16 @@ export const attackEffectSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+/** The extra self buff of a heal, damage or debuff attack. */
+const bonusSchema = z.strictObject({ stat: modStatSchema, percent: percentSchema, turns: turnsSchema });
+
+/** Repeating an attack: use number `uses` shows `message`; every later use only damages the user. */
+const overuseSchema = z.strictObject({
+  uses: z.int().min(2).max(9),
+  message: textSchema,
+  selfDamagePercent: percentSchema,
+});
+
 /** Which target each effect type must use. */
 const REQUIRED_TARGET = { damage: 'enemy', debuff: 'enemy', heal: 'self', buff: 'self' } as const;
 
@@ -41,6 +53,8 @@ export const attackSchema = z
     target: z.enum(['enemy', 'self']),
     effect: attackEffectSchema,
     effectMessage: textSchema.optional(),
+    bonus: bonusSchema.optional(),
+    overuse: overuseSchema.optional(),
   })
   .superRefine((attack, ctx) => {
     if (
@@ -52,6 +66,16 @@ export const attackSchema = z
         code: 'custom',
         path: ['effectMessage'],
         message: 'only a buff or debuff attack can have an effectMessage',
+      });
+    }
+    if (attack.bonus !== undefined && attack.effect.type === 'buff') {
+      ctx.addIssue({ code: 'custom', path: ['bonus'], message: 'a buff attack cannot have a bonus' });
+    }
+    if (attack.overuse !== undefined && attack.target !== 'self') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['overuse'],
+        message: 'only a self-target attack can have overuse',
       });
     }
     const required = REQUIRED_TARGET[attack.effect.type];

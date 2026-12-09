@@ -111,6 +111,16 @@ and `MOD_MAX` (250 %) of the stat, then floored (minimum 1). Example: Defense 10
 Using the same attack or item again on the same flexymon replaces its old modifier (turns reset) instead of
 stacking. Modifiers are removed when a flexymon switches out or the battle ends. (`src/logic/modifiers.ts`)
 
+## Bonus and overuse
+
+A heal, damage or debuff attack with a `bonus` also gives the user that buff when it hits, following the buff rules
+above. The bonus is a separate modifier from the attack's own effect.
+
+A self-target attack with `overuse` is counted per flexymon for the whole battle (switching out does not reset the
+count). Use number `overuse.uses` works normally and then shows `overuse.message`. Every later use has no effect
+except damaging the user by `floor(maxHp × selfDamagePercent / 100)` (minimum 1), which can make it faint. The
+opponent AI does not take this into account. (`src/logic/battle.ts`)
+
 ## Opponent AI
 
 - **Wild:** picks a random attack (equal chance).

@@ -118,12 +118,12 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
 }, testInfo) => {
   const errors = await openRoom(page);
 
-  // A on the first character (ferri, first in file order) → the town, with the other three walking about.
+  // A on the first character (ferri, first in file order) → the town, with the others walking about.
   await press(page, 'z');
   await expect.poll(async () => (await arena(page))?.ui).toBe('room');
   const room = (await arena(page))!;
   expect(room.fighter).toBe('ferri');
-  expect(room.rivals.map((r) => r.id).sort()).toEqual(['ferrando', 'fran', 'manu']);
+  expect(room.rivals.map((r) => r.id).sort()).toEqual(['ferrando', 'fran', 'manu', 'orts', 'sandoval']);
 
   // The rivals walk their routes: wait for one to come close (it then holds still), standing at the spawn.
   let rival: ArenaView['rivals'][number] | undefined;

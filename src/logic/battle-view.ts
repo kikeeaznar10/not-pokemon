@@ -201,6 +201,12 @@ function eventSteps(event: BattleEvent, ctx: ViewContext, hp: HpTrack, previous?
           }),
         ),
       ];
+    case 'overuse': {
+      const text = data.attacks.get(event.attackId)?.overuse?.message;
+      return text === undefined
+        ? []
+        : [msg(fillText(text, { name: displayName(ctx, event.who, event.uid) }))];
+    }
     case 'faint':
       return [
         { type: 'faint', who: event.who },

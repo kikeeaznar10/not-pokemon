@@ -191,6 +191,11 @@ A `buff` or `debuff` attack may add `"effectMessage"`: the text shown when its e
 "¡Defensa de X baja!". `{name}` (the flexymon affected), `{stat}` (the stat's name) and `{turns}` (how many turns it
 lasts) are filled in. Only buff and debuff attacks may have it.
 
+A `heal`, `damage` or `debuff` attack may add `"bonus": { "stat", "percent", "turns" }`, a buff the user also gets when the attack hits. A
+self-target attack may add `"overuse": { "uses": 2, "message": "…", "selfDamagePercent": 15 }`: use number `uses`
+(2–9) in one battle shows `message` (`{name}` is filled in) and later uses only damage the user
+([GAME-RULES.md](GAME-RULES.md) › Bonus and overuse).
+
 `accuracy` is 1–100 (percent chance to hit). How these numbers turn into damage: [GAME-RULES.md](GAME-RULES.md) ›
 Hit and damage. Every attack must be known by at least one species (world test). Run `npm run placeholders` for
 its sound.

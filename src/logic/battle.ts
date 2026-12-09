@@ -12,6 +12,8 @@
  * of a round every modifier loses a turn. RNG call order per round (fixed, so seeds replay exactly):
  * AI choice → speed tie (only on a tie) → for each attack: hit roll, then damage roll (damage only).
  *
+ * An attack with `overuse` is counted per flexymon for the whole battle (switching does not reset it).
+ *
  * Event `who` field: for `attack` and `miss` it is the attacker; for every other event it is the side
  * whose flexymon is affected.
  */
@@ -66,6 +68,8 @@ export interface BattleState {
   opponent: BattleSide;
   /** The player's bag during the battle (item id → count). Items used here are subtracted. */
   items: Record<string, number>;
+  /** Times each attack with `overuse` has been used, keyed `side:uid:attackId`. */
+  uses: Record<string, number>;
 }
 
 /** What the player can do. */
@@ -94,6 +98,8 @@ export type BattleEvent =
       turns: number;
     }
   | { type: 'modifier_end'; who: Side; uid: string; kind: 'buff' | 'debuff'; stat: Modifier['stat'] }
+  /** The attack was just repeated enough to show its `overuse.message`. */
+  | { type: 'overuse'; who: Side; uid: string; attackId: string }
   | { type: 'faint'; who: Side; uid: string }
   | { type: 'switch'; who: Side; fromUid: string; toUid: string }
   | { type: 'item'; who: 'player'; itemId: string; targetUid: string }
@@ -172,6 +178,7 @@ export function createBattle(
     player: { team: structuredClone([...player]), active: p, mods: [] },
     opponent: { team: structuredClone([...opponent]), active: o, mods: [] },
     items: { ...items },
+    uses: {},
   };
 }
 
@@ -287,6 +294,21 @@ function hurt(s: BattleState, who: Side, amount: number, data: BattleData, event
   }
 }
 
+/** Give the active of `who` a buff or debuff coming from `source`. Mutates `s`. */
+function addModifier(
+  s: BattleState,
+  who: Side,
+  source: string,
+  kind: Modifier['kind'],
+  mod: { stat: Modifier['stat']; percent: number; turns: number },
+  events: BattleEvent[],
+): void {
+  const side = s[who];
+  const { stat, percent, turns } = mod;
+  side.mods = applyModifier(side.mods, { source, kind, stat, percent, turnsLeft: turns });
+  events.push({ type: 'modifier', who, uid: activeOf(side).uid, kind, stat, percent, turns });
+}
+
 /** Resolve one attack by the active of `who`. Mutates `s`. */
 function performAttack(
   s: BattleState,
@@ -303,14 +325,26 @@ function performAttack(
     events.push({ type: 'miss', who, uid: attacker.uid });
     return;
   }
-  const effect = attack.effect;
+  const { effect, overuse } = attack;
   const foe = other(who);
+  let used = 0;
+  if (overuse) {
+    const key = `${who}:${attacker.uid}:${attackId}`;
+    used = (s.uses[key] ?? 0) + 1;
+    s.uses[key] = used;
+    if (used > overuse.uses) {
+      const species = lookup(data.flexymon, attacker.speciesId, 'flexymon');
+      const amount = Math.max(1, Math.floor((maxHp(species, attacker) * overuse.selfDamagePercent) / 100));
+      hurt(s, who, amount, data, events);
+      return;
+    }
+  }
   switch (effect.type) {
     case 'damage': {
       const atk = effective(s, who, 'attack', data);
       const def = effective(s, foe, 'defense', data);
       hurt(s, foe, computeDamage(effect.power, atk, def, rollDamageFactor(rng)), data, events);
-      return;
+      break;
     }
     case 'heal': {
       const side = s[who];
@@ -326,31 +360,16 @@ function performAttack(
         hp: instance.currentHp,
         maxHp: max,
       });
-      return;
+      break;
     }
     case 'buff':
-    case 'debuff': {
-      const target = effect.type === 'buff' ? who : foe;
-      const side = s[target];
-      side.mods = applyModifier(side.mods, {
-        source: `attack:${attack.id}`,
-        kind: effect.type,
-        stat: effect.stat,
-        percent: effect.percent,
-        turnsLeft: effect.turns,
-      });
-      events.push({
-        type: 'modifier',
-        who: target,
-        uid: activeOf(side).uid,
-        kind: effect.type,
-        stat: effect.stat,
-        percent: effect.percent,
-        turns: effect.turns,
-      });
-      return;
-    }
+    case 'debuff':
+      addModifier(s, effect.type === 'buff' ? who : foe, `attack:${attack.id}`, effect.type, effect, events);
+      break;
   }
+  // Its own source, so a debuff from the same attack (used by the foe) never replaces it.
+  if (attack.bonus) addModifier(s, who, `attack:${attack.id}:bonus`, 'buff', attack.bonus, events);
+  if (overuse && used === overuse.uses) events.push({ type: 'overuse', who, uid: attacker.uid, attackId });
 }
 
 /** Use a battle item from the bag (already validated). Mutates `s`. */

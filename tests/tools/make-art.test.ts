@@ -47,9 +47,17 @@ describe('make-art', () => {
   });
 
   it('draws each combat-room person a 64 × 128 walk sheet, hand-drawn ones taking precedence', () => {
-    for (const id of ['ferri', 'ferrando', 'manu', 'fran', 'david'])
+    for (const id of ['ferri', 'ferrando', 'manu', 'fran', 'david', 'sandoval', 'orts'])
       expect(size(artFor(`assets/sprites/flexymon/${id}_overworld.png`))).toEqual([64, 128]);
-    expect(Object.keys(PERSON_ART).sort()).toEqual(['david', 'ferrando', 'ferri', 'fran', 'manu']);
+    expect(Object.keys(PERSON_ART).sort()).toEqual([
+      'david',
+      'ferrando',
+      'ferri',
+      'fran',
+      'manu',
+      'orts',
+      'sandoval',
+    ]);
     expect(artFor('assets/sprites/flexymon/ferrando_overworld.png')).toEqual(drawPersonSheet('ferrando'));
     expect(drawPersonSheet('nadie')).toBeNull();
     expect(artFor('assets/sprites/flexymon/portatil_overworld.png')).toBeNull();

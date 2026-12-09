@@ -95,7 +95,7 @@ JSON (content text is not duplicated in `es.json`).
      a single generic line (`arena.taunt_default`). Optional `rematch`: one or two lines said instead once the
      character you play has beaten this one (e.g. `["Me has ganado... ¿vas pa'l baño?"]`).
    - `sprite.portrait` (optional): a big full-body picture of the character (any size, transparent background; the
-     four people's are about 320 px tall) shown, smoothly scaled, on the character select cards and the "¡EMPLEADO DEL
+     people's are about 320 px tall) shown, smoothly scaled, on the character select cards and the "¡EMPLEADO DEL
      MES!" screen. Without one those screens use the `front` sprite.
    - `sprite.overworld` (optional): a 64 × 128 walk sheet (same layout as the player's; see [SPRITES.md](SPRITES.md))
      used when the character walks around the combat room. Without one, the `front` sprite is shown as a still token.

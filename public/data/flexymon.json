@@ -333,7 +333,9 @@
     "sprite": {
       "front": "assets/sprites/flexymon/sandoval_front.png",
       "back": "assets/sprites/flexymon/sandoval_back.png",
-      "icon": "assets/sprites/flexymon/sandoval_icon.png"
+      "icon": "assets/sprites/flexymon/sandoval_icon.png",
+      "overworld": "assets/sprites/flexymon/sandoval_overworld.png",
+      "portrait": "assets/sprites/flexymon/sandoval_portrait.png"
     },
     "cry": "assets/audio/sfx/cry_sandoval.ogg",
     "stats": {
@@ -351,7 +353,9 @@
     "sprite": {
       "front": "assets/sprites/flexymon/orts_front.png",
       "back": "assets/sprites/flexymon/orts_back.png",
-      "icon": "assets/sprites/flexymon/orts_icon.png"
+      "icon": "assets/sprites/flexymon/orts_icon.png",
+      "overworld": "assets/sprites/flexymon/orts_overworld.png",
+      "portrait": "assets/sprites/flexymon/orts_portrait.png"
     },
     "cry": "assets/audio/sfx/cry_orts.ogg",
     "stats": {

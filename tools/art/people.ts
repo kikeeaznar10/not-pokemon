@@ -662,6 +662,183 @@ const DAVID = man({
   ],
 });
 
+// ── Sandoval: long dark curly hair down to the shoulders, moustache and goatee, charcoal three-piece suit over a white
+//    shirt and a black tie, brown shoes.
+const SANDOVAL_DOWN = sym([
+  '................',
+  '..........OO.OOO',
+  '........OOHHOHHH',
+  '.......OHHhHHhHH',
+  '......OHhHHhHHhH',
+  '......OHHHhHHHHH',
+  '.....OHhHHHSSSSS',
+  '.....OHHhHSSSSSS',
+  '.....OhHHSSSSSSS',
+  '.....OHhHSSSSSSS',
+  '.....OHHhSSeeSSS',
+  '.....OhHHSSEWSSS',
+  '.....OHhHSSSSSSS',
+  '.....OhHHsSSSSSS',
+  '.....OHhHSSSXXXX',
+  '.....OhHhOSSSSMX',
+  '.....OHhHOOSSSXX',
+  '......OHhHOOOOXX',
+]);
+const SANDOVAL_LEFT = [
+  '................................',
+  '..........OO.OO.OO',
+  '.........OHHOHHOHHOO',
+  '........OHHhHHhHHhHHO',
+  '.......OHhHHhHHhHHhHHO',
+  '......OHHHhHHHhHHHhHHHO',
+  '......OHSSSSHHHHHhHHHHO',
+  '.....OSSSSSSSHhHHHHhHHHO',
+  '.....OSSSSSSSSHHhHHHHHHO',
+  '.....OSSSSSSSShHHHhHHHHO',
+  '....OSeeSSSSSssHHHHHhHHO',
+  '....OSEWSSSSSsSHhHHHHHHO',
+  '....OSSSSSSSSssHHHHhHHHO',
+  '...OSSSSSSSSSsHHhHHHHHO',
+  '....OXXXSSSSSSHHHHhHHO',
+  '....OMXSSSSSSHhHHHHHHO',
+  '.....OXXSSSSOHHhHHHO',
+  '......OOOOOOOHHHHHO',
+];
+const SANDOVAL = man({
+  pal: {
+    O: hex('#1c1416'),
+    H: hex('#2e1c14'),
+    h: hex('#1a0f0a'),
+    S: hex('#c8906a'),
+    s: hex('#a8704e'),
+    E: hex('#3a2a20'),
+    e: hex('#1a1214'),
+    W: hex('#ffffff'),
+    X: hex('#1c1210'),
+    M: hex('#8a4038'),
+    C: hex('#3a3c48'),
+    c: hex('#2a2c36'),
+    N: hex('#eceae4'),
+    T: hex('#141418'),
+    P: hex('#34363f'),
+    p: hex('#26272e'),
+    K: hex('#6a3c20'),
+  },
+  down: SANDOVAL_DOWN,
+  left: SANDOVAL_LEFT,
+  up: backHead(SANDOVAL_DOWN, 18),
+  // The curls falling on the shoulders, the white shirt and the black tie.
+  downBody: [
+    [18, 6, 'OHhH'],
+    [18, 22, 'HhHO'],
+    [19, 6, 'OH'],
+    [19, 24, 'HO'],
+    [18, 13, 'NNNNNN'],
+    [19, 14, 'NTTN'],
+    [20, 15, 'TT'],
+    [21, 15, 'TT'],
+    [22, 15, 'TT'],
+  ],
+  leftBody: [[18, 15, 'HHO']],
+  // The long hair down his back.
+  upBody: [
+    [18, 10, 'OHHHHHHHHHHO'],
+    [19, 10, 'HHHHHHHHHHHH'],
+  ],
+});
+
+// ── Orts: balding with short dark hair round the sides, a brown beard and a big grin, a beige shirt with rolled
+//    sleeves and a green lanyard, blue jeans, brown boots.
+const ORTS_DOWN = sym([
+  '................',
+  '................',
+  '...........OOOOO',
+  '.........OOSSSSS',
+  '........OSSSSYSS',
+  '.......OSSSYYSSS',
+  '.......OHSSSSSSS',
+  '.......OHHSSSSSS',
+  '.......OHHSSSSSS',
+  '.......OHSSSSSSS',
+  '.......OHSSeeSSS',
+  '......OsHSSEWSSS',
+  '......OsSSSSSSSS',
+  '.......OBBSSBBBB',
+  '.......OBBBBMWWW',
+  '........OBBBBBBB',
+  '.........OOBBBBB',
+  '..........OOOOOO',
+]);
+const ORTS_LEFT = [
+  '................................',
+  '................................',
+  '...........OOOOOOO',
+  '.........OOSSSSSSSOO',
+  '........OSSSSYYSSSSSO',
+  '.......OSSSYYSSSSSSSSO',
+  '.......OSSSSSSSSSSSSSO',
+  '......OSSSSSSSSSSHHHHHO',
+  '......OSSSSSSSSSsHHHHHHO',
+  '.....OSSSSSSSSSsSsHHHHHO',
+  '.....OSSSSSSSSSssHHHHHHO',
+  '.....OSeeSSSSSSsSHHHHHO',
+  '.....OSEWSSSSSSSsHHHHO',
+  '....OBBBSSSSSSSBBHHHO',
+  '.....OBMWWBBBBBBBHHO',
+  '.....OBBBBBBBBBBBBO',
+  '......OBBBBBBBBBBO',
+  '.......OOOOOOOOOO',
+];
+/** The back of his head: the bald crown, then the hair round the sides and back, then the neck. */
+const ORTS_UP = ORTS_DOWN.map((r, y) =>
+  y < 6 ? r : y < 16 ? r.replace(/[SsEeWMYB]/g, 'H') : r.replace(/[EeWMHB]/g, 's'),
+);
+const ORTS = man({
+  pal: {
+    O: hex('#2a1c1a'),
+    S: hex('#e09070'),
+    s: hex('#c07050'),
+    Y: hex('#f0b08e'),
+    H: hex('#4a3426'),
+    B: hex('#6a4a32'),
+    e: hex('#2a1c1a'),
+    E: hex('#3c5a6a'),
+    W: hex('#ffffff'),
+    M: hex('#8c2c2c'),
+    C: hex('#bcb49a'),
+    c: hex('#948c74'),
+    N: hex('#d8d0b8'),
+    L: hex('#3c8a3c'),
+    w: hex('#e8b048'),
+    P: hex('#2e4c80'),
+    p: hex('#1e345c'),
+    K: hex('#7a4a24'),
+  },
+  down: ORTS_DOWN,
+  left: ORTS_LEFT,
+  up: ORTS_UP,
+  // Rolled-up sleeves (bare forearms) and the green lanyard down to its badge.
+  downBody: [
+    [22, 8, 'SS'],
+    [23, 8, 'SS'],
+    [22, 22, 'SS'],
+    [23, 22, 'SS'],
+    [19, 13, 'L'],
+    [19, 18, 'L'],
+    [20, 14, 'L'],
+    [20, 17, 'L'],
+    [21, 15, 'LL'],
+    [22, 15, 'LL'],
+    [23, 15, 'ww'],
+  ],
+  leftBody: [
+    [19, 10, 'L'],
+    [20, 10, 'L'],
+    [21, 10, 'L'],
+  ],
+  upBody: [[18, 12, 'LLLLLLLL']],
+});
+
 /** Hand-drawn sheets by flexymon id. */
 export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   ferri: FERRI,
@@ -669,6 +846,8 @@ export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   manu: MANU,
   fran: FRAN,
   david: DAVID,
+  sandoval: SANDOVAL,
+  orts: ORTS,
 };
 
 /** Paint one 32 × 32 frame. */

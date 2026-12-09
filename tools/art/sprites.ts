@@ -1,6 +1,6 @@
 /**
- * Item icons (16 × 16), the side-view car (96 × 40) and the title picture (512 × 288), in the style of
- * `docs/ART.md`. Items are drawn at their real size; the car and the title at half size and scaled ×2.
+ * Item icons (16 × 16), the side-view car (96 × 40), the combat room's clock-in machine (32 × 32) and the title
+ * picture (512 × 288), in the style of `docs/ART.md`. Items are drawn at their real size; the car and the title at half size and scaled ×2.
  * Unknown item ids get a generic parcel coloured from the id.
  */
 import { hash, hex, Pix, shade, type Rgba } from './pixels';
@@ -88,6 +88,37 @@ export function drawItem(id: string): Buffer {
   }
   // Items fill 1..14, so the outline fits.
   return p.crop(0, 0, 16, 16).outline(OUT).png();
+}
+
+/**
+ * The clock-in machine on the Ahora wall (`arena.json › clock.image`, 32 × 32, drawn over a brick tile): a grey
+ * box like a big desk calculator, green screen with the time, a keypad, a card slot and a green light.
+ */
+export function drawClockIn(): Buffer {
+  const p = new Pix(32, 32);
+  const body = hex('#d8d8d0');
+  p.round(6, 3, 20, 26, 2, shade(body, -0.35));
+  p.round(6, 3, 20, 25, 2, body);
+  p.rect(7, 4, 18, 1, shade(body, 0.25));
+  // Screen: dark frame, green glass, "09:00" as blocks.
+  p.rect(8, 6, 16, 8, hex('#303840'));
+  p.rect(9, 7, 14, 6, hex('#88d870'));
+  p.rect(9, 7, 14, 1, hex('#b0f098'));
+  const digit = hex('#285020');
+  for (const x of [10, 13, 18, 21]) p.rect(x, 9, 2, 3, digit);
+  p.set(16, 9, digit).set(16, 11, digit);
+  // Keypad: 3 × 4 keys, the last row red / grey / green.
+  for (let row = 0; row < 4; row++)
+    for (let col = 0; col < 3; col++) {
+      const c = row === 3 ? [hex('#e04848'), hex('#a8a8a0'), hex('#48b048')][col]! : hex('#f8f8f0');
+      const x = 10 + col * 4;
+      const y = 16 + row * 3;
+      p.rect(x, y, 3, 2, c).rect(x, y + 1, 3, 1, shade(c, -0.25));
+    }
+  // Card slot and the green "ready" light.
+  p.rect(23, 17, 1, 8, hex('#404048'));
+  p.rect(22, 15, 2, 1, hex('#58e058'));
+  return p.outline(OUT).png();
 }
 
 /** The white Audi seen from the side, nose to the right (96 × 40, `car.json › sprite`). */

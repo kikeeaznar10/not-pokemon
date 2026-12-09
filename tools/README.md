@@ -106,6 +106,7 @@ folders), plus `assets/sprites/player.png`:
 | `sprites/flexymon/<id>_front/_back.png`, `_icon.png` | `art/flexymon.ts` (hand-made per id; unknown ids get a round creature; ids in `SUPPLIED_SPECIES` keep their own PNGs, even with `--force`) | 64 × 64, 16 × 16 |
 | `sprites/items/<id>.png` | `art/sprites.ts` (unknown ids get a parcel) | 16 × 16 |
 | `sprites/car/*.png` | `art/sprites.ts` | 96 × 40 |
+| `sprites/arena/fichaje.png` | `art/sprites.ts` (`drawClockIn`) | 32 × 32 |
 | the title (`intro.json › titleImage`) | `art/sprites.ts` (built from the world tiles) | 512 × 288 |
 
 Never overwrites: `npm run art -- --force` redraws everything after changing the art code, `-- --dry-run` lists what

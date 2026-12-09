@@ -5,7 +5,8 @@
  *   (`tools/art/characters.ts`; a sprite name without a hand-picked look gets one made from its name);
  * - `assets/sprites/flexymon/<id>_front.png` / `_back.png` (64 × 64) and `_icon.png` (16 × 16)
  *   (`tools/art/flexymon.ts`; ids without hand-made art get a generic blob creature);
- * - `assets/sprites/items/<id>.png` (16 × 16), `assets/sprites/car/*.png` (96 × 40) and the title picture
+ * - `assets/sprites/items/<id>.png` (16 × 16), `assets/sprites/car/*.png` (96 × 40), the combat room's clock-in
+ *   machine `assets/sprites/arena/fichaje.png` (32 × 32) and the title picture
  *   (`intro.json › titleImage`, 512 × 288) (`tools/art/sprites.ts`).
  *
  * Any other PNG path is left alone. Like the other tools it never overwrites an existing file: pass `--force` to
@@ -17,13 +18,15 @@ import { fileURLToPath } from 'node:url';
 import { drawCharacterSheet, lookFor, PERSON_LOOKS, PLAYER_LOOK } from './art/characters';
 import { drawFlexymon, drawFlexymonIcon, SUPPLIED_SPECIES } from './art/flexymon';
 import { drawPersonSheet } from './art/people';
-import { drawCar, drawItem, drawTitle } from './art/sprites';
+import { drawCar, drawClockIn, drawItem, drawTitle } from './art/sprites';
 import { readAssetPaths, TITLE_IMAGE } from './make-placeholders';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = join(ROOT, 'public');
 /** The player sheet (not named in any content file; see `src/world/player.ts › PLAYER_SPRITE`). */
 export const PLAYER_PATH = 'assets/sprites/player.png';
+/** The combat room's clock-in machine (`arena.json › clock.image`). */
+export const CLOCK_IN_PATH = 'assets/sprites/arena/fichaje.png';
 
 /** The styled art for an asset path, or null if the art tool does not draw that path. */
 export function artFor(assetPath: string): Buffer | null {
@@ -34,6 +37,7 @@ export function artFor(assetPath: string): Buffer | null {
   if (assetPath.startsWith('assets/sprites/npcs/')) return drawCharacterSheet(lookFor(name));
   if (assetPath.startsWith('assets/sprites/items/')) return drawItem(name);
   if (assetPath.startsWith('assets/sprites/car/')) return drawCar();
+  if (assetPath === CLOCK_IN_PATH) return drawClockIn();
   if (assetPath.startsWith('assets/sprites/flexymon/')) {
     const m = /^(.*)_(front|back|icon|overworld)$/.exec(name);
     if (!m) return null;

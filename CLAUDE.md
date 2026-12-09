@@ -7,7 +7,8 @@ and fixes.
 **Current build — the combat room.** The game boots straight into the **Sala de combate** (`src/scenes/arena-scene.ts`):
 you pick a character, then walk around a small town (the zone `sala`, `public/data/arena.json`) where the OTHER custom
 flexymon (species flagged `arena: true` in `flexymon.json`) stroll along fixed routes (`src/logic/patrol.ts`); catch up
-with one (it stops when you get close) and press A to hear its two lines (`taunt`) and fight it. HP carries from
+with one (it stops when you get close) — after clocking in at the machine on the Ahora wall (`arena.json › clock`;
+otherwise management's email pops up) — and press A to hear its two lines (`taunt`) and fight it. HP carries from
 fight to fight (heal at the Horno Isa; losing wakes you there); beating every rival brings out the final boss (David, `arena.json › boss`) and beating him makes you "Empleado del mes"
 (wins and titles in `localStorage` `flexymon.arena.v1`, rules in `src/logic/arena-run.ts`). The rest — the overworld, story realm, shops and intro — stays
 in the repo and is still validated, but is not entered (Preload starts `ArenaScene` instead of `TitleScene`). Only

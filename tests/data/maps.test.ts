@@ -184,4 +184,25 @@ describe('maps at load time', () => {
       'story.json › bosses[1].stand › tile (40, 0) is outside map "test"',
     ]);
   });
+
+  it('the combat room: every clock-in machine tile is inside the town map', async () => {
+    expect(
+      await load((file, json) => {
+        if (file === 'arena.json')
+          json.clock = {
+            tiles: [{ x: 40, y: 0 }],
+            image: 'assets/sprites/arena/fichaje.png',
+            email: {
+              from: 'a',
+              to: 'b',
+              date: 'c',
+              subject: 'd',
+              avatar: 'assets/x.png',
+              body: ['e'],
+              signature: [],
+            },
+          };
+      }),
+    ).toEqual(['arena.json › clock.tiles[0] › tile (40, 0) is outside map "test"']);
+  });
 });

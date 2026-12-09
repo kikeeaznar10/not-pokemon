@@ -24,6 +24,12 @@ and **no game save**. Once you have beaten a rival, talking to it again shows it
   Rivals always start at full HP. A facing the **Horno Isa**'s door (`arena.json › healer`) heals it fully (a slice
   of cake). **Losing** means it fainted: it wakes up in front of the Horno Isa (`arena.json › respawn`), healed;
   the rivals it had beaten stay beaten. Picking a character starts it at full HP.
+- **Clocking in (fichar):** before fighting anyone, the character must clock in at the machine on the Ahora wall
+  (`arena.json › clock`, a wall calculator under a yellow "FICHAR" label). A facing it clocks the run in ("Has
+  fichado a las HH:MM", the device's time; again: "Ya has fichado"). Until then the HUD says "Sin fichar" and talking
+  to a rival or the boss starts no fight: María Ferrando's email "Fichaje y pausas" (`clock.email`) fills the screen
+  until A, then a line says where to clock in. Clocking in lasts the whole run (fainting does not undo it); picking
+  a character again starts a new run, not clocked in. A room without `clock` needs no clocking in.
 - **Final boss:** once a run has beaten every walking rival, the Ahora door opens ("¡Se abre la puerta de Ahora!")
   and the boss (`arena.json › boss`, today **David**) appears on its `stand` tile, in front of the office, and waits
   there. Talking to it (its `taunt`, then `taunt.rematch` once beaten) starts the boss fight, a normal arena battle.

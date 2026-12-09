@@ -15,9 +15,20 @@
  * - `boss` (optional): the final boss — a species (it need not be `arena: true`) that appears standing on `stand` once
  *   the run has beaten every walking rival; beating it makes you Empleado del mes. `stand` must be on the map; the
  *   player talks to it from the tile it faces.
+ * - `clock` (optional): the clock-in machine on the Ahora wall. `tiles`: where it hangs (A while facing one clocks
+ *   in; each must be on the map); `image`: its picture, drawn over each tile. With a machine, no duel starts until
+ *   the run has clocked in: talking to a rival or the boss shows `email` instead (the reminder from management —
+ *   `from`, `to`, `date`, `subject`, `body` paragraphs, `signature` lines, `avatar` picture).
  */
 import { z } from 'zod';
-import { facingSchema, idSchema, tileCoordSchema, tilePointSchema } from './common';
+import {
+  facingSchema,
+  idSchema,
+  imagePathSchema,
+  textSchema,
+  tileCoordSchema,
+  tilePointSchema,
+} from './common';
 
 /** One patrol route: a closed loop of straight legs, with a wait at every point. */
 export const routeSchema = z
@@ -41,6 +52,21 @@ export const routeSchema = z
     });
   });
 
+/** The clock-in machine and the email shown when a duel is tried before clocking in. */
+export const clockSchema = z.strictObject({
+  tiles: z.array(tilePointSchema).min(1, 'needs at least one tile'),
+  image: imagePathSchema,
+  email: z.strictObject({
+    from: textSchema,
+    to: textSchema,
+    date: textSchema,
+    subject: textSchema,
+    avatar: imagePathSchema,
+    body: z.array(textSchema).min(1, 'needs at least one paragraph'),
+    signature: z.array(textSchema),
+  }),
+});
+
 /** The whole file. */
 export const arenaFileSchema = z
   .strictObject({
@@ -56,6 +82,7 @@ export const arenaFileSchema = z
         stand: z.strictObject({ x: tileCoordSchema, y: tileCoordSchema, facing: facingSchema }),
       })
       .optional(),
+    clock: clockSchema.optional(),
   })
   .superRefine((a, ctx) => {
     const seen = new Set<string>([`${a.spawn.x},${a.spawn.y}`]);
@@ -75,3 +102,4 @@ export const arenaFileSchema = z
 
 export type Route = z.infer<typeof routeSchema>;
 export type Arena = z.infer<typeof arenaFileSchema>;
+export type ArenaClock = z.infer<typeof clockSchema>;

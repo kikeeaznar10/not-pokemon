@@ -23,6 +23,8 @@ interface ArenaView {
   hp: { current: number; max: number } | null;
   beaten: string[];
   titleScreen: boolean;
+  clockedIn: boolean;
+  email: boolean;
 }
 interface BattleView {
   kind: string;
@@ -99,6 +101,40 @@ async function step(page: Page, dir: Dir): Promise<boolean> {
   return false;
 }
 
+type Rival = ArenaView['rivals'][number];
+
+/** Standing at the spawn, wait for a rival to come close (it then holds still), walk up next to it and face it. */
+async function catchRival(page: Page): Promise<Rival> {
+  let rival: Rival | undefined;
+  await expect
+    .poll(
+      async () => {
+        const v = (await arena(page))!;
+        rival = v.rivals.find((r) => !r.moving && dist(r, v.player!) <= 2);
+        return rival !== undefined;
+      },
+      { timeout: 25_000 },
+    )
+    .toBe(true);
+  const walkUntil = Date.now() + 20_000;
+  while (dist((await arena(page))!.player!, rival!) > 1 && Date.now() < walkUntil)
+    await step(page, toward((await arena(page))!.player!, rival!));
+  expect(dist((await arena(page))!.player!, rival!)).toBe(1);
+  await face(page, toward((await arena(page))!.player!, rival!));
+  return rival!;
+}
+
+/** Clock in at the machine on the Ahora wall (arena.json › clock, tile (12, 6)), then go back to the spawn. */
+async function clockInAndReturn(page: Page): Promise<void> {
+  const spawn = (await arena(page))!.player!;
+  expect(await hook<boolean>(page, 'arenaPlace', 12, 7, 'up')).toBe(true);
+  await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.dialog?.full ?? '').toContain('máquina de fichar');
+  while ((await arena(page))?.dialog) await press(page, 'z');
+  expect((await arena(page))!.clockedIn).toBe(true);
+  expect(await hook<boolean>(page, 'arenaPlace', spawn.x, spawn.y, spawn.facing)).toBe(true);
+}
+
 test('boots into the combat room offering the custom flexymon as characters', async ({ page }, testInfo) => {
   const errors = await openRoom(page);
 
@@ -124,28 +160,12 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
   const room = (await arena(page))!;
   expect(room.fighter).toBe('ferri');
   expect(room.rivals.map((r) => r.id).sort()).toEqual(['ferrando', 'fran', 'manu', 'orts', 'sandoval']);
+  expect(room.clockedIn).toBe(false);
 
-  // The rivals walk their routes: wait for one to come close (it then holds still), standing at the spawn.
-  let rival: ArenaView['rivals'][number] | undefined;
-  await expect
-    .poll(
-      async () => {
-        const v = (await arena(page))!;
-        rival = v.rivals.find((r) => !r.moving && dist(r, v.player!) <= 2);
-        return rival !== undefined;
-      },
-      { timeout: 25_000 },
-    )
-    .toBe(true);
-
-  // Walk up next to it (it holds while we are close), face it.
-  const walkUntil = Date.now() + 20_000;
-  while (dist((await arena(page))!.player!, rival!) > 1 && Date.now() < walkUntil)
-    await step(page, toward((await arena(page))!.player!, rival!));
-  expect(dist((await arena(page))!.player!, rival!)).toBe(1);
-  await face(page, toward((await arena(page))!.player!, rival!));
+  // Clock in first, then catch a rival walking its route near the spawn.
+  await clockInAndReturn(page);
+  const ahead = await catchRival(page);
   await page.screenshot({ path: testInfo.outputPath(`arena-room-${testInfo.project.name}.png`) });
-  const ahead = rival!;
 
   // A talks: two messages appear, then the battle starts.
   await press(page, 'z');
@@ -169,6 +189,36 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
 
   // A sparring match writes no save.
   expect(await hook<string | null>(page, 'savedGame')).toBeNull();
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('before clocking in, talking to a rival shows the management email and starts no duel', async ({
+  page,
+}, testInfo) => {
+  const errors = await openRoom(page);
+  await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.ui).toBe('room');
+  await catchRival(page);
+
+  await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.email).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath(`arena-email-${testInfo.project.name}.png`) });
+  await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.dialog?.full ?? '').toContain('fichar');
+  while ((await arena(page))?.dialog) await press(page, 'z');
+  const v = (await arena(page))!;
+  expect(v.email).toBe(false);
+  expect(v.ui).toBe('room');
+  expect(await scene(page)).toBe('Arena');
+
+  // The machine on the Ahora wall clocks in; a second A says it already has.
+  expect(await hook<boolean>(page, 'arenaPlace', 12, 7, 'up')).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath(`arena-clock-${testInfo.project.name}.png`) });
+  await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.clockedIn).toBe(true);
+  while ((await arena(page))?.dialog) await press(page, 'z');
+  await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.dialog?.full ?? '').toContain('Ya has fichado');
   expect(errors, errors.join('\n')).toEqual([]);
 });
 

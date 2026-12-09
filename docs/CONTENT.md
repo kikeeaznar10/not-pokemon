@@ -144,7 +144,17 @@ in order (`assignRoutes`, `src/logic/arena-room.ts`).
   "healer": [{ "x": 13, "y": 18 }, { "x": 14, "y": 18 }],
   "board": [{ "x": 14, "y": 6 }, { "x": 15, "y": 6 }],
   "respawn": { "x": 13, "y": 19, "facing": "up" },
-  "boss": { "species": "david", "stand": { "x": 16, "y": 6, "facing": "down" } }
+  "boss": { "species": "david", "stand": { "x": 16, "y": 6, "facing": "down" } },
+  "clock": {
+    "tiles": [{ "x": 12, "y": 6 }],
+    "image": "assets/sprites/arena/fichaje.png",
+    "email": {
+      "from": "María Ferrando", "to": "Para ceesiall", "date": "30 nov", "subject": "Fichaje y pausas",
+      "avatar": "assets/sprites/arena/ferrando_avatar.png",
+      "body": ["Buenas tardes,", "Registrar el fichaje…", "Seamos más riguros@s…", "Un saludo,"],
+      "signature": ["María Ferrando", "Directora ejecutiva y cincuentona"]
+    }
+  }
 }
 ```
 
@@ -162,10 +172,15 @@ in order (`assignRoutes`, `src/logic/arena-room.ts`).
   door, on the building) once every rival of the run is beaten; the player talks to it from the tile it faces.
   Beating it gives the Empleado del mes title. Today it is David (`david` in `flexymon.json`; his three attacks
   `reunion_cinco_minutos`, `feedback_constructivo` and `objetivos_q4` and his lines are placeholders).
+- `clock` (optional): the clock-in machine. `tiles`: the wall tiles it hangs on (A while facing one clocks in);
+  `image`: its picture, drawn over each tile under a "FICHAR" label. With a `clock`, no fight starts until the run
+  has clocked in: talking to a rival or the boss shows `email` full screen instead — `from`, `to` (the line under the
+  sender), `date`, `subject` (the top bar), `avatar` (a round photo, drawn smooth), `body` (paragraphs, wrapped)
+  and `signature` (first line in blue, the rest under it). See [GAME-RULES.md](GAME-RULES.md) › Clocking in.
 - Checks at load: route starts are distinct and not the spawn; the spawn, the respawn and every tile of every route
-  are walkable on the map; every `healer` and `board` tile and the boss's `stand` are inside it; the boss species
+  are walkable on the map; every `healer`, `board` and `clock.tiles` tile and the boss's `stand` are inside it; the boss species
   exists and is not `arena: true`; there are at least as many routes as rivals
-  (arena species minus one). The texts (cake, board, title screen) are the `arena.*` keys of `src/i18n/es.json`.
+  (arena species minus one). The texts (cake, board, title screen, clocking in) are the `arena.*` keys of `src/i18n/es.json`.
 
 ## Add an attack
 

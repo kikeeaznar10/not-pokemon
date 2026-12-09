@@ -19,6 +19,10 @@
  *   scene wakes: everyone is where they were and the rival walks on once the player moves away.
  * - A facing an `arena.json › healer` tile (the Horno Isa's door) heals the character fully; facing a `board` tile
  *   reads the "Empleado del mes" board (wins and titles per character, `src/logic/arena-run.ts`).
+ * - Clocking in (`arena.json › clock`, optional): the machine's picture hangs on its wall tiles under a "FICHAR"
+ *   label. A facing it clocks the run in. Until then, talking to a rival or the boss starts no duel: management's
+ *   email (`clock.email`) fills the screen until A, then a line says where to clock in. The HUD shows "Sin fichar"
+ *   until the run clocks in.
  *
  * The character's HP carries from fight to fight (a HUD shows it): each duel runs on a throwaway game state holding
  * the character's instance (see `startDuel`), and the battle hands the team back. Losing means it fainted: it wakes
@@ -48,7 +52,15 @@ import { isBlocked, type MapInfo } from '../data/tiled';
 import { t } from '../i18n';
 import { arenaFighters } from '../logic/arena';
 import { assignRoutes, rivalLines, roomRivals } from '../logic/arena-room';
-import { afterDuel, boardRows, isBeaten, newRun, type ArenaRun } from '../logic/arena-run';
+import {
+  afterDuel,
+  boardRows,
+  clockIn,
+  isBeaten,
+  mustClockIn,
+  newRun,
+  type ArenaRun,
+} from '../logic/arena-run';
 import { createInstance, healFull, maxHp, type FlexymonInstance } from '../logic/instance';
 import { FACING_DELTA, type Point } from '../logic/npc-state';
 import { createPatrol, updatePatrol, type Patrol, type PatrolRoute } from '../logic/patrol';
@@ -97,6 +109,10 @@ export interface ArenaView {
   titleScreen: boolean;
   /** The final boss once it has appeared (after every rival is beaten), else `null`. */
   boss: { id: string; x: number; y: number } | null;
+  /** True once the run has clocked in at the machine (`arena.json › clock`). */
+  clockedIn: boolean;
+  /** True while management's "clock in" email fills the screen. */
+  email: boolean;
 }
 
 /** A rival walking its route. */
@@ -121,6 +137,29 @@ const TITLE_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
   stroke: '#202028',
   strokeThickness: 5,
 };
+/** Depth of the clock-in machine and its label: over the buildings, under the characters. */
+const CLOCK_DEPTH = 1.8;
+const CLOCK_LABEL_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
+  fontFamily: 'monospace',
+  fontSize: '9px',
+  fontStyle: 'bold',
+  color: '#f8e048',
+  stroke: '#202028',
+  strokeThickness: 3,
+};
+/** The email screen: a dark mail app (base pixels and colours). */
+const EMAIL = {
+  margin: 16,
+  barHeight: 34,
+  avatar: 32,
+  font: 'sans-serif',
+  bg: 0x000000,
+  bar: 0x262626,
+  text: '#f2f2f2',
+  dim: '#bdbdbd',
+  accent: '#29a8ff',
+  urgent: '#e83030',
+} as const;
 const MESSAGE_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: 'monospace',
   fontSize: '12px',
@@ -160,6 +199,8 @@ export class ArenaScene extends Phaser.Scene {
   private boss: RoomCharacter | null = null;
   /** The "¡EMPLEADO DEL MES!" screen while it is up. */
   private titleScreen: Phaser.GameObjects.Container | null = null;
+  /** The "clock in" email while it is up. */
+  private emailScreen: Phaser.GameObjects.Container | null = null;
 
   constructor() {
     super(ARENA_SCENE);
@@ -177,6 +218,7 @@ export class ArenaScene extends Phaser.Scene {
     this.run = newRun();
     this.dueling = null;
     this.titleScreen = null;
+    this.emailScreen = null;
 
     this.drawSelectBackdrop();
     this.menu = new CharacterPicker(this);
@@ -206,6 +248,10 @@ export class ArenaScene extends Phaser.Scene {
     if (this.ui !== 'room' || !player) return;
     if (this.titleScreen) {
       if (input.justPressed('a')) this.closeTitle();
+      return;
+    }
+    if (this.emailScreen) {
+      if (input.justPressed('a')) this.closeEmail();
       return;
     }
     const dt = Math.min(delta, MAX_FRAME_MS);
@@ -273,7 +319,10 @@ export class ArenaScene extends Phaser.Scene {
     this.ui = 'room';
     this.menu.close();
     this.message.setVisible(false);
-    this.town ??= drawZoneMap(this, zone);
+    if (!this.town) {
+      this.town = drawZoneMap(this, zone);
+      this.drawClock();
+    }
     this.mine = createInstance(fighter, rng);
     this.run = newRun();
     const { spawn } = data.arena;
@@ -286,6 +335,21 @@ export class ArenaScene extends Phaser.Scene {
     this.updateHud();
     events.emit('arena:entered');
     log(`Arena: ${fighter.id} enters, rivals ${this.rivals.map((r) => r.char.species.id).join(', ')}`);
+  }
+
+  /** Hang the clock-in machine (`arena.json › clock`) on its wall tiles, each under a "FICHAR" label. */
+  private drawClock(): void {
+    const clock = getGameData().arena.clock;
+    if (!clock) return;
+    for (const tile of clock.tiles) {
+      const x = tile.x * TILE_SIZE;
+      const y = tile.y * TILE_SIZE;
+      this.add.image(x, y, clock.image).setOrigin(0).setDepth(CLOCK_DEPTH);
+      this.add
+        .text(x + TILE_SIZE / 2, y + 2, t('arena.clock_label'), CLOCK_LABEL_STYLE)
+        .setOrigin(0.5, 1)
+        .setDepth(CLOCK_DEPTH);
+    }
   }
 
   /**
@@ -320,8 +384,9 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   /**
-   * A in the town, on the tile the player faces: a rival standing on it (or arriving at it) → talk, then fight;
-   * the Horno Isa's door → heal; the board → read it.
+   * A in the town, on the tile the player faces: a rival standing on it (or arriving at it) → talk, then fight (or,
+   * before clocking in, management's email); the clock-in machine → clock in; the Horno Isa's door → heal; the
+   * board → read it.
    */
   private tryTalk(): void {
     const s = this.player?.state;
@@ -335,10 +400,96 @@ export class ArenaScene extends Phaser.Scene {
     });
     const { arena } = getGameData();
     const boss = this.boss;
-    if (rival) this.talkTo(rival.char, rival);
-    else if (boss && boss.state.x === front.x && boss.state.y === front.y) this.talkTo(boss, null);
+    const foe = rival ?? (boss && boss.state.x === front.x && boss.state.y === front.y ? boss : null);
+    if (foe && mustClockIn(this.run, arena.clock !== undefined)) this.showEmail();
+    else if (rival) this.talkTo(rival.char, rival);
+    else if (boss && foe === boss) this.talkTo(boss, null);
+    else if (arena.clock && at(arena.clock.tiles)) this.clockInAtMachine();
     else if (at(arena.healer)) this.healAtOven();
     else if (at(arena.board)) this.readBoard();
+  }
+
+  /** The clock-in machine: the run clocks in at the current time (or is told it already has). */
+  private clockInAtMachine(): void {
+    if (this.run.clockedIn) {
+      this.say([t('arena.clock_already')]);
+      return;
+    }
+    this.run = clockIn(this.run);
+    this.updateHud();
+    uiSound('confirm');
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    log('Arena: clocked in');
+    this.say([t('arena.clock_in'), t('arena.clock_done', { time })]);
+  }
+
+  /** Management's email (`arena.json › clock.email`) over the whole screen, until A. */
+  private showEmail(): void {
+    const mail = getGameData().arena.clock?.email;
+    if (!mail) return;
+    this.locked = true;
+    uiSound('error');
+    log('Arena: duel refused, not clocked in');
+    const { margin: m, barHeight, avatar: size } = EMAIL;
+    const style = (
+      fontSize: number,
+      color: string,
+      bold = false,
+    ): Phaser.Types.GameObjects.Text.TextStyle => ({
+      fontFamily: EMAIL.font,
+      fontSize: `${fontSize}px`,
+      fontStyle: bold ? 'bold' : 'normal',
+      color,
+    });
+    const parts: Phaser.GameObjects.GameObject[] = [
+      this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, EMAIL.bg).setOrigin(0),
+      this.add.rectangle(0, 0, GAME_WIDTH, barHeight, EMAIL.bar).setOrigin(0),
+      this.add.text(m, barHeight / 2, t('arena.email_back'), style(16, EMAIL.text)).setOrigin(0, 0.5),
+      this.add.text(m + 28, barHeight / 2, mail.subject, style(15, EMAIL.text, true)).setOrigin(0, 0.5),
+    ];
+    const top = barHeight + 10;
+    // The avatar is a smooth photo, not pixel art.
+    if (this.textures.exists(mail.avatar))
+      this.textures.get(mail.avatar).setFilter(Phaser.Textures.FilterMode.LINEAR);
+    parts.push(
+      this.add.image(m, top, mail.avatar).setOrigin(0).setDisplaySize(size, size),
+      this.add.text(m + size + 10, top, mail.from, style(13, EMAIL.text)),
+      this.add.text(m + size + 10, top + 17, mail.to, style(11, EMAIL.dim)),
+      this.add.text(GAME_WIDTH - m, top, mail.date, style(11, EMAIL.dim)).setOrigin(1, 0),
+      this.add.text(GAME_WIDTH - m - 6, top + 16, '!', style(13, EMAIL.urgent, true)).setOrigin(1, 0),
+    );
+    const body = this.add.text(m, top + size + 14, mail.body.join('\n\n'), {
+      ...style(11, EMAIL.text),
+      wordWrap: { width: GAME_WIDTH - 2 * m },
+      lineSpacing: 2,
+    });
+    parts.push(body);
+    const sigTop = body.y + body.height + 12;
+    const [sigName, ...sigRest] = mail.signature;
+    if (sigName) {
+      const lines = 1 + sigRest.length;
+      parts.push(
+        this.add
+          .rectangle(m + 4, sigTop, 2, lines * 14, Number.parseInt(EMAIL.accent.slice(1), 16))
+          .setOrigin(0),
+        this.add.text(m + 12, sigTop, sigName, style(12, EMAIL.accent, true)),
+        ...sigRest.map((line, i) =>
+          this.add.text(m + 12, sigTop + 14 * (i + 1), line, style(11, EMAIL.text, true)),
+        ),
+      );
+    }
+    parts.push(
+      this.add.text(GAME_WIDTH - m, GAME_HEIGHT - 8, t('arena.title_press'), MESSAGE_STYLE).setOrigin(1, 1),
+    );
+    this.emailScreen = this.add.container(0, 0, parts).setScrollFactor(0).setDepth(60);
+  }
+
+  /** Close the email and say where to clock in. */
+  private closeEmail(): void {
+    this.emailScreen?.destroy();
+    this.emailScreen = null;
+    this.say([t('arena.clock_hint')]);
   }
 
   /** The Horno Isa: a slice of cake heals the character fully (or Isa says it does not need one). */
@@ -515,9 +666,9 @@ export class ArenaScene extends Phaser.Scene {
       this.hud.setVisible(false);
       return;
     }
-    this.hud
-      .setText(t('arena.hp', { name: fighter.name, hp: mine.currentHp, max: maxHp(fighter, mine) }))
-      .setVisible(true);
+    const hp = t('arena.hp', { name: fighter.name, hp: mine.currentHp, max: maxHp(fighter, mine) });
+    const unclocked = mustClockIn(this.run, getGameData().arena.clock !== undefined);
+    this.hud.setText(unclocked ? `${hp}\n${t('arena.unclocked')}` : hp).setVisible(true);
   }
 
   /** The "¡EMPLEADO DEL MES!" screen: the character's portrait over a dark veil, until A. */
@@ -565,6 +716,8 @@ export class ArenaScene extends Phaser.Scene {
     this.locked = false;
     this.mine = null;
     this.closeTitle();
+    this.emailScreen?.destroy();
+    this.emailScreen = null;
     this.hud?.setVisible(false);
   }
 
@@ -610,6 +763,8 @@ export class ArenaScene extends Phaser.Scene {
           : null,
       beaten: [...this.run.beaten],
       titleScreen: this.titleScreen !== null,
+      clockedIn: this.run.clockedIn,
+      email: this.emailScreen !== null,
     };
   }
 

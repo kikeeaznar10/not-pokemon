@@ -120,5 +120,28 @@
       "y": 6,
       "facing": "down"
     }
+  },
+  "clock": {
+    "tiles": [
+      {
+        "x": 12,
+        "y": 6
+      }
+    ],
+    "image": "assets/sprites/arena/fichaje.png",
+    "email": {
+      "from": "María Ferrando",
+      "to": "Para ceesiall",
+      "date": "30 nov",
+      "subject": "Fichaje y pausas",
+      "avatar": "assets/sprites/arena/ferrando_avatar.png",
+      "body": [
+        "Buenas tardes,",
+        "Registrar el fichaje de la jornada laboral es obligatorio por ley. No hacerlo es motivo de sanción. Cualquier pausa (café, almuerzo, comida, etc.) debe ficharse.",
+        "Seamos más riguros@s con este asunto. Gracias.",
+        "Un saludo,"
+      ],
+      "signature": ["María Ferrando", "Directora ejecutiva y cincuentona"]
+    }
   }
 }

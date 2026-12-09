@@ -219,6 +219,8 @@ skin up: [MAPS.md](MAPS.md) › Building skins. Not part of the delivery count b
 | File | Size | Design at | Notes |
 | --- | --- | --- | --- |
 | `public/assets/ui/title.png` | 512 × 288 | 256 × 144, scaled ×2 | Full-screen title picture, no transparency. The game writes "Flexymon" and the menu over it, so keep the centre calm. Today it shows the office front. |
+| `public/assets/sprites/arena/fichaje.png` | 32 × 32 | 32 × 32 | The combat room's clock-in machine: a grey wall box like a big calculator (green time screen, keypad, card slot), transparent around it; drawn over a brick tile of the Ahora wall. |
+| `public/assets/sprites/arena/ferrando_avatar.png` | 64 × 64 | photo, drawn smooth | The round face on María Ferrando's "Fichaje y pausas" email (cut from `ferrando_portrait.png`). |
 | `public/assets/sprites/car/audi.png` | 96 × 40 now (any size works) | 48 × 20, scaled ×2 | The office Audi in side view, nose to the right, transparent background. Shown driving during the trip to Murcia. |
 | `public/assets/ui/minimap_<zone>.png` | Any; shrunk to fit 128 × 96 | — | Optional. One map picture per outdoor zone: `valencia`, `alboraya`, `pueblo`, `murcia`. Must match the map's layout, since the player's dot is placed by tile. |
 

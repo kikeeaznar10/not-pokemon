@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   afterDuel,
   bossReady,
+  clockIn,
+  mustClockIn,
   boardRows,
   emptyRecord,
   isBeaten,
@@ -44,7 +46,7 @@ describe('afterDuel', () => {
   });
 
   it('a loss means the fighter fainted and changes nothing else; a flee changes nothing', () => {
-    const run = { beaten: ['manu'], titled: false };
+    const run = { beaten: ['manu'], titled: false, clockedIn: true };
     const rec = { wins: { ferri: 1 }, titles: {} };
     expect(afterDuel(run, rec, 'ferri', 'fran', RIVALS, 'lose')).toEqual({
       run,
@@ -99,5 +101,19 @@ describe('boardRows', () => {
       { id: 'fran', wins: 7, titles: 0 },
       { id: 'ferrando', wins: 0, titles: 0 },
     ]);
+  });
+});
+
+describe('clocking in', () => {
+  it('a fresh run has not clocked in, so a room with a machine holds every duel until it does', () => {
+    const run = newRun();
+    expect(mustClockIn(run, true)).toBe(true);
+    expect(mustClockIn(run, false)).toBe(false);
+    expect(mustClockIn(clockIn(run), true)).toBe(false);
+  });
+
+  it('a duel keeps the run clocked in', () => {
+    const o = afterDuel(clockIn(newRun()), emptyRecord(), 'ferri', 'manu', RIVALS, 'win');
+    expect(o.run.clockedIn).toBe(true);
   });
 });

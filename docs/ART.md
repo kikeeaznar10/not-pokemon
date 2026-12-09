@@ -16,6 +16,8 @@ assets or the word "Pokémon".
 | Item | `assets/sprites/items/<id>.png` | 16 × 16 | `npm run art` |
 | Player | `assets/sprites/player.png` | 64 × 128 walk sheet | `npm run art` |
 | NPC | `assets/sprites/npcs/<name>.png` | 64 × 128 walk sheet (or any still image, e.g. 32 × 32) | `npm run art` |
+| Clock-in machine (combat room) | `assets/sprites/arena/fichaje.png` | 32 × 32, drawn over a wall tile | `npm run art` |
+| Email avatar (combat room) | `assets/sprites/arena/ferrando_avatar.png` | 64 × 64 round photo, drawn smooth | supplied (cut from `ferrando_portrait.png`) |
 | Audi (trip scene) | `assets/sprites/car/audi.png` | any; side view, nose right (96 × 40 now) | `npm run art` |
 | Title | `assets/ui/title.png` | 512 × 288 | `npm run art` |
 | World tileset | `assets/tilesets/world.png` | 8 columns of 32 × 32 tiles | `npm run world` |

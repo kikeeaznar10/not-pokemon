@@ -20,7 +20,7 @@ export interface AssetList {
 /**
  * Collect sprites (flexymon, items, NPCs, title + coworker, the minimap of every outdoor zone, the Audi)
  * and sounds (cries, attacks, voices, zone music, jingle, engine, interface sounds), plus the story bosses' sprites and
- * voices and the story music.
+ * voices, the story music, and the combat room's clock-in machine and its email avatar.
  */
 export function collectAssets(data: GameData): AssetList {
   const images = new Set<string>();
@@ -57,6 +57,8 @@ export function collectAssets(data: GameData): AssetList {
     images.add(boss.sprite);
     sounds.add(boss.voice);
   }
+  // The combat room's clock-in machine and the avatar on its email.
+  if (data.arena.clock) images.add(data.arena.clock.image).add(data.arena.clock.email.avatar);
   // The interface sounds (cursor, confirm, cancel, error, money).
   for (const path of Object.values(data.sounds)) sounds.add(path);
 

@@ -2,8 +2,10 @@
  * Combat-room progress (docs/GAME-RULES.md › Combat room): one **run** (from picking a character until going back to
  * the character select) and the lasting **record** behind the "Empleado del mes" board.
  *
- * - Run: which rivals the chosen character has beaten so far, and whether this run already earned the title. The
- *   character's HP lives in its instance (carried from fight to fight by the scene), not here.
+ * - Run: which rivals the chosen character has beaten so far, whether this run already earned the title, and whether
+ *   the character has clocked in at the Ahora clock-in machine (`arena.json › clock`): with a machine in the room,
+ *   no duel starts until it has ({@link mustClockIn}). The character's HP lives in its instance (carried from fight
+ *   to fight by the scene), not here.
  * - {@link afterDuel}: a win marks the rival beaten and adds a win to the fighter's record. With a **boss**
  *   (`arena.json › boss`), beating every rival of the run unlocks it (`bossUnlocked`, once) and beating the boss names
  *   the fighter **Empleado del mes**; without a boss, beating every rival does. One title per run. A loss means the
@@ -29,10 +31,11 @@ export interface BoardRow {
   titles: number;
 }
 
-/** The current run: the rivals beaten so far and whether the title was already given. */
+/** The current run: the rivals beaten so far, whether the title was already given and whether it clocked in. */
 export interface ArenaRun {
   beaten: string[];
   titled: boolean;
+  clockedIn: boolean;
 }
 
 /** What a finished duel changed. */
@@ -77,9 +80,19 @@ export function serializeRecord(record: ArenaRecord): string {
 
 const bump = (counts: Record<string, number>, id: string) => ({ ...counts, [id]: (counts[id] ?? 0) + 1 });
 
-/** A fresh run: nobody beaten, no title yet. */
+/** A fresh run: nobody beaten, no title yet, not clocked in. */
 export function newRun(): ArenaRun {
-  return { beaten: [], titled: false };
+  return { beaten: [], titled: false, clockedIn: false };
+}
+
+/** The run after clocking in at the machine (it stays clocked in until the run ends). */
+export function clockIn(run: ArenaRun): ArenaRun {
+  return { ...run, clockedIn: true };
+}
+
+/** True when a duel must wait: the room has a clock-in machine (`hasClock`) and the run has not clocked in yet. */
+export function mustClockIn(run: ArenaRun, hasClock: boolean): boolean {
+  return hasClock && !run.clockedIn;
 }
 
 /** True if the run's character already beat `rivalId`. */
@@ -108,13 +121,19 @@ export function afterDuel(
   if (result !== 'win') return { run, record, title: false, bossUnlocked: false, fainted: result === 'lose' };
   const wasReady = bossReady(run, rivalIds);
   const beaten = isBeaten(run, rivalId) ? run.beaten : [...run.beaten, rivalId];
-  const after = { beaten, titled: run.titled };
+  const after = { ...run, beaten };
   let next: ArenaRecord = { ...record, wins: bump(record.wins, fighterId) };
   const earned = bossId === null ? bossReady(after, rivalIds) : rivalId === bossId;
   const title = !run.titled && earned;
   if (title) next = { ...next, titles: bump(next.titles, fighterId) };
   const bossUnlocked = bossId !== null && !wasReady && bossReady(after, rivalIds);
-  return { run: { beaten, titled: run.titled || title }, record: next, title, bossUnlocked, fainted: false };
+  return {
+    run: { ...run, beaten, titled: run.titled || title },
+    record: next,
+    title,
+    bossUnlocked,
+    fainted: false,
+  };
 }
 
 /** The board: every character of `roster`, most titles first, then most wins, then roster order. */

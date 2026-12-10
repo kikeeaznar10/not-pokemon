@@ -3,8 +3,9 @@
  * buff/debuff (stat, percent 1–100, turns 1–9), swap_hp (the user and the foe swap their current HP). Rule: heal and
  * buff target `self`; damage, debuff and swap_hp target `enemy`. A buff/debuff attack may carry an `effectMessage`: the text shown instead of the generic
  * "stat sube / baja" message when the effect lands (`{name}`, `{stat}` and `{turns}` are filled in).
- * A heal, damage or debuff attack may add a `bonus` self buff. A self-target attack may add `overuse`: what happens when the
- * same flexymon repeats it in one battle (docs/GAME-RULES.md › Overuse).
+ * Any attack may add a `bonus` self buff (on a buff attack, of a different stat than the buff's own). Any attack may
+ * add `recoil`: the percent of the user's max HP it loses when the attack hits. A self-target attack may add
+ * `overuse`: what happens when the same flexymon repeats it in one battle (docs/GAME-RULES.md › Overuse).
  */
 import { z } from 'zod';
 import { idSchema, modStatSchema, soundPathSchema, textSchema } from './common';
@@ -31,7 +32,7 @@ export const attackEffectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('swap_hp') }),
 ]);
 
-/** The extra self buff of a heal, damage or debuff attack. */
+/** The extra self buff of an attack (on a buff attack, of another stat). */
 const bonusSchema = z.strictObject({ stat: modStatSchema, percent: percentSchema, turns: turnsSchema });
 
 /** Repeating an attack: use number `uses` shows `message`; every later use only damages the user. */
@@ -61,6 +62,7 @@ export const attackSchema = z
     effect: attackEffectSchema,
     effectMessage: textSchema.optional(),
     bonus: bonusSchema.optional(),
+    recoil: percentSchema.optional(),
     overuse: overuseSchema.optional(),
   })
   .superRefine((attack, ctx) => {
@@ -75,8 +77,16 @@ export const attackSchema = z
         message: 'only a buff or debuff attack can have an effectMessage',
       });
     }
-    if (attack.bonus !== undefined && attack.effect.type === 'buff') {
-      ctx.addIssue({ code: 'custom', path: ['bonus'], message: 'a buff attack cannot have a bonus' });
+    if (
+      attack.bonus !== undefined &&
+      attack.effect.type === 'buff' &&
+      attack.bonus.stat === attack.effect.stat
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['bonus'],
+        message: "a buff attack's bonus must raise a different stat",
+      });
     }
     if (attack.overuse !== undefined && attack.target !== 'self') {
       ctx.addIssue({

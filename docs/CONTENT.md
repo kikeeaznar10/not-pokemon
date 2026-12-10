@@ -88,7 +88,7 @@ JSON (content text is not duplicated in `es.json`).
    - `attacks`: 1–3 attack ids.
    - `arena` (optional, default `false`): `true` makes the species a pickable character and a rival in the combat
      room (Sala de combate — this build's only screen; see *The combat room*). The custom "person" flexymon (Ferri,
-     Ferrando, Manu, Fran, Sandoval, Orts, Enrique, Toni, Dani Lluc) set it; mark a new one the same way to add it to the room.
+     Ferrando, Manu, Fran, Sandoval, Orts, Enrique, Toni, Dani Lluc, Rafa) set it; mark a new one the same way to add it to the room.
    - `taunt` (optional): the two lines this character says before a combat-room fight, as
      `{ "lines": ["…", "…"], "sound": "assets/…ogg" }` — one or two `lines`, and an optional one-shot `sound` clip
      played when it speaks (on top of the typing voice, which is the species `cry`). Without a `taunt`, a rival says
@@ -207,10 +207,12 @@ A `buff` or `debuff` attack may add `"effectMessage"`: the text shown when its e
 "¡Defensa de X baja!". `{name}` (the flexymon affected), `{stat}` (the stat's name) and `{turns}` (how many turns it
 lasts) are filled in. Only buff and debuff attacks may have it.
 
-A `heal`, `damage` or `debuff` attack may add `"bonus": { "stat", "percent", "turns" }`, a buff the user also gets when the attack hits. A
+Any attack may add `"bonus": { "stat", "percent", "turns" }`, a buff the user also gets when the attack hits (on a
+`buff` attack, of a different stat than its own). Any attack may add `"recoil": 10`, the percent (1–100) of its max HP
+the user loses when the attack hits ([GAME-RULES.md](GAME-RULES.md) › Bonus, recoil and overuse). A
 self-target attack may add `"overuse": { "uses": 2, "message": "…", "selfDamagePercent": 15 }`: use number `uses`
 (2–9) in one battle shows `message` (`{name}` is filled in) and later uses only damage the user
-([GAME-RULES.md](GAME-RULES.md) › Bonus and overuse).
+([GAME-RULES.md](GAME-RULES.md) › Bonus, recoil and overuse).
 
 `accuracy` is 1–100 (percent chance to hit). How these numbers turn into damage: [GAME-RULES.md](GAME-RULES.md) ›
 Hit and damage. Every attack must be known by at least one species (world test). Run `npm run placeholders` for

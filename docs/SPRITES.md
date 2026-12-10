@@ -61,10 +61,11 @@ The front shows a face (eyes, mouth, blush); the back shows the object's rear (c
 | `enrique` | Enrique | A person (hand-made art, not code-drawn) |
 | `toni` | Toni | A person (hand-made art, not code-drawn) |
 | `dani` | Dani Lluc | A person (hand-made art, not code-drawn) |
+| `rafa` | Rafa | A person (hand-made art, not code-drawn) |
 
 Folder: `public/assets/sprites/flexymon/`, e.g. `raton_front.png`, `raton_back.png`, `raton_icon.png`.
 
-**Combat-room characters (the people).** A flexymon that walks the combat room (Ferri, Ferrando, Manu, Fran, Sandoval, Orts, Enrique, Toni, Dani Lluc)
+**Combat-room characters (the people).** A flexymon that walks the combat room (Ferri, Ferrando, Manu, Fran, Sandoval, Orts, Enrique, Toni, Dani Lluc, Rafa)
 also has a 64 × 128 **walk sheet** — the same layout as the player and NPCs (see *Player and NPCs*), referenced as
 `sprite.overworld` in `flexymon.json` (`<id>_overworld.png` in the flexymon folder). `npm run art` draws them from hand-drawn
 32 × 32 frames in `tools/art/people.ts`, each with the person's signature traits (Ferri: curly hair, glasses, grey
@@ -74,7 +75,8 @@ goatee, charcoal three-piece suit with a black tie; Orts: dark hair in a small h
 with rolled sleeves and a green lanyard, jeans; Enrique: short dark grey hair, a serious frown, grey stubble, charcoal
 T-shirt with a small logo, dark trousers; Toni: swept dark grey-brown hair with grey temples, a smile, light blue shirt
 with rolled sleeves, brown belt, jeans; Dani Lluc: messy dark hair, a short grey beard and a smile, black T-shirt
-with a small label, black belt, light jeans; David, the final boss: bald with grey sides, big grin,
+with a small label, black belt, light jeans; Rafa: short spiky light brown hair, light stubble, a big smile, blue shirt
+with rolled sleeves, brown belt, dark jeans; David, the final boss: bald with grey sides, big grin,
 black T-shirt with a logo and a blue badge). David's battle sprites (`david_front/_back/_icon.png`) are supplied PNGs,
 like the people's (`SUPPLIED_SPECIES` in `tools/art/flexymon.ts`). The people also have a big
 **portrait** (`<id>_portrait.png`, `sprite.portrait`): a full-body picture about 320 px tall on a transparent

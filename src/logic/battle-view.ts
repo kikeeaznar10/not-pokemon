@@ -213,6 +213,8 @@ function eventSteps(event: BattleEvent, ctx: ViewContext, hp: HpTrack, previous?
         { type: 'hp', who: foe, hp: event.foeHp, maxHp: event.foeMaxHp },
       ];
     }
+    case 'recoil':
+      return [msg(t('battle.recoil', { name: displayName(ctx, event.who, event.uid) }))];
     case 'overuse': {
       const text = data.attacks.get(event.attackId)?.overuse?.message;
       return text === undefined

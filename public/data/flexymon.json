@@ -426,5 +426,25 @@
     },
     "attacks": ["suspender", "chapa_historica", "formacion"],
     "arena": true
+  },
+  {
+    "id": "rafa",
+    "name": "Rafa",
+    "sprite": {
+      "front": "assets/sprites/flexymon/rafa_front.png",
+      "back": "assets/sprites/flexymon/rafa_back.png",
+      "icon": "assets/sprites/flexymon/rafa_icon.png",
+      "overworld": "assets/sprites/flexymon/rafa_overworld.png",
+      "portrait": "assets/sprites/flexymon/rafa_portrait.png"
+    },
+    "cry": "assets/audio/sfx/cry_rafa.ogg",
+    "stats": {
+      "hp": 50,
+      "attack": 21,
+      "defense": 17,
+      "speed": 18
+    },
+    "attacks": ["lovable", "vender_humo_ia", "implantacion_express"],
+    "arena": true
   }
 ]

@@ -88,6 +88,12 @@ describe('battle-view: a round', () => {
     ]);
   });
 
+  it('recoil becomes a message before its damage', () => {
+    const s = createBattle([inst('raton', 'p')], [inst('portatil', 'w')], 'wild');
+    const events: BattleEvent[] = [{ type: 'recoil', who: 'player', uid: 'p' }];
+    expect(viewSteps(events, ctx(s))).toEqual([{ type: 'message', text: '¡Ratón se hace daño a sí mismo!' }]);
+  });
+
   it('a miss, a debuff and its end become messages', () => {
     const s = createBattle([inst('portatil', 'p')], [inst('raton', 'w')], 'wild');
     const evs: BattleEvent[] = [

@@ -652,5 +652,48 @@
       "percent": 30,
       "turns": 3
     }
+  },
+  {
+    "id": "lovable",
+    "name": "Lovable",
+    "sound": "assets/audio/sfx/lovable.ogg",
+    "accuracy": 100,
+    "target": "self",
+    "effect": {
+      "type": "buff",
+      "stat": "attack",
+      "percent": 20,
+      "turns": 3
+    },
+    "bonus": {
+      "stat": "defense",
+      "percent": 20,
+      "turns": 3
+    }
+  },
+  {
+    "id": "vender_humo_ia",
+    "name": "Vender humo con IA",
+    "sound": "assets/audio/sfx/vender_humo_ia.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": {
+      "type": "damage",
+      "power": 70
+    }
+  },
+  {
+    "id": "implantacion_express",
+    "name": "Implantación Express",
+    "sound": "assets/audio/sfx/implantacion_express.ogg",
+    "accuracy": 100,
+    "target": "self",
+    "effect": {
+      "type": "buff",
+      "stat": "attack",
+      "percent": 40,
+      "turns": 3
+    },
+    "recoil": 10
   }
 ]

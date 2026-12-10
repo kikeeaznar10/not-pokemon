@@ -70,14 +70,24 @@ describe('schemas: one broken fixture per rule', () => {
     );
   });
 
-  it('attacks: bonus is not for buffs and overuse only for self-target attacks', () => {
+  it('attacks: the bonus of a buff raises another stat, and overuse is only for self-target attacks', () => {
     const bonus = { stat: 'attack' as const, percent: 10, turns: 3 };
     const overuse = { uses: 2, message: 'Texto', selfDamagePercent: 10 };
     expect(errorsAfter((f) => (f['attacks.json'][0].bonus = bonus))).toEqual([]);
     const onBuff = errorsAfter((f) => {
       Object.assign(f['attacks.json'][0], { target: 'self', effect: { type: 'buff', ...bonus }, bonus });
     });
-    expect(onBuff[0]).toMatch(/a buff attack cannot/);
+    expect(onBuff[0]).toMatch(/must raise a different stat/);
+    const otherStat = errorsAfter((f) => {
+      Object.assign(f['attacks.json'][0], {
+        target: 'self',
+        effect: { type: 'buff', ...bonus },
+        bonus: { ...bonus, stat: 'defense' },
+        recoil: 10,
+      });
+    });
+    expect(otherStat).toEqual([]);
+    expect(errorsAfter((f) => (f['attacks.json'][0].recoil = 0))[0]).toMatch(/recoil/);
     expect(errorsAfter((f) => (f['attacks.json'][0].overuse = overuse))[0]).toMatch(/only a self-target/);
   });
 

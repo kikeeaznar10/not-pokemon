@@ -58,6 +58,7 @@ describe('make-art', () => {
       'enrique',
       'toni',
       'dani',
+      'rafa',
     ])
       expect(size(artFor(`assets/sprites/flexymon/${id}_overworld.png`))).toEqual([64, 128]);
     expect(Object.keys(PERSON_ART).sort()).toEqual([
@@ -69,6 +70,7 @@ describe('make-art', () => {
       'fran',
       'manu',
       'orts',
+      'rafa',
       'sandoval',
       'toni',
     ]);

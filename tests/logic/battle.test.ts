@@ -113,6 +113,62 @@ describe('battle: HP swap', () => {
   });
 });
 
+describe('battle: recoil and a buff with a bonus', () => {
+  it('a buff attack with a bonus of another stat raises both, and its recoil hurts the user after', () => {
+    const attacks = new Map(data.attacks);
+    attacks.set('pulsacion', {
+      id: 'pulsacion',
+      name: 'x',
+      sound: 'x.ogg',
+      accuracy: 100,
+      target: 'self',
+      effect: { type: 'buff', stat: 'attack', percent: 30, turns: 3 },
+      bonus: { stat: 'defense', percent: 20, turns: 3 },
+      recoil: 10,
+    });
+    // Ratón (30 max HP) loses floor(30 × 10 %) = 3.
+    const s = createBattle([inst('raton', 'p')], [inst('portatil', 'w')], 'wild');
+    const { events } = chooseAction(
+      s,
+      { type: 'attack', attackId: 'pulsacion' },
+      {
+        data: { ...data, attacks },
+        rng: scriptedRng({ pick: [0], int: [1, 100], float: [1], chance: [true] }),
+      },
+    );
+    const mine = events.filter((e) => 'who' in e && e.who === 'player' && e.type !== 'attack');
+    expect(mine.slice(0, 4)).toEqual([
+      { type: 'modifier', who: 'player', uid: 'p', kind: 'buff', stat: 'attack', percent: 30, turns: 3 },
+      { type: 'modifier', who: 'player', uid: 'p', kind: 'buff', stat: 'defense', percent: 20, turns: 3 },
+      { type: 'recoil', who: 'player', uid: 'p' },
+      { type: 'damage', who: 'player', uid: 'p', amount: 3, hp: 27, maxHp: 30 },
+    ]);
+  });
+
+  it('recoil can make the user faint', () => {
+    const attacks = new Map(data.attacks);
+    attacks.set('pulsacion', {
+      id: 'pulsacion',
+      name: 'x',
+      sound: 'x.ogg',
+      accuracy: 100,
+      target: 'self',
+      effect: { type: 'buff', stat: 'attack', percent: 30, turns: 3 },
+      recoil: 50,
+    });
+    const s = createBattle([inst('raton', 'p', { currentHp: 2 })], [inst('portatil', 'w')], 'wild');
+    const { events } = chooseAction(
+      s,
+      { type: 'attack', attackId: 'pulsacion' },
+      {
+        data: { ...data, attacks },
+        rng: scriptedRng({ pick: [0], int: [1, 100], float: [1], chance: [true] }),
+      },
+    );
+    expect(events).toContainEqual({ type: 'faint', who: 'player', uid: 'p' });
+  });
+});
+
 describe('battle: bonus on attacks against the foe', () => {
   it('a damage or debuff attack also buffs the user, and a mirrored use keeps both modifiers', () => {
     const attacks = new Map(data.attacks);

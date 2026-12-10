@@ -62,7 +62,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       },
       "poligono_alboraya": {
@@ -102,7 +103,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       },
       "playa_patacona": {
@@ -146,7 +148,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       }
     }
@@ -204,7 +207,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       },
       "plaza_ayuntamiento": {
@@ -244,7 +248,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       },
       "plaza_virgen": {
@@ -288,7 +293,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       },
       "explanada_cac": {
@@ -328,7 +334,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       },
       "playa_malvarrosa": {
@@ -372,7 +379,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       }
     }
@@ -426,7 +434,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       }
     }
@@ -476,7 +485,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       },
       "vinas": {
@@ -520,7 +530,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       },
       "desierto": {
@@ -560,7 +571,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       },
       "paseo_murcia": {
@@ -600,7 +612,8 @@
           },
           { "id": "enrique", "weight": 15 },
           { "id": "toni", "weight": 15 },
-          { "id": "dani", "weight": 15 }
+          { "id": "dani", "weight": 15 },
+          { "id": "rafa", "weight": 15 }
         ]
       }
     }

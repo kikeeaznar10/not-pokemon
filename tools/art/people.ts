@@ -1096,6 +1096,91 @@ const DANI = man({
   upBody: [[25, 11, 'TTTTTTTTTT']],
 });
 
+// ── Rafa: short spiky light brown hair, light stubble and a big smile, a blue shirt with rolled sleeves, a brown belt,
+//    dark jeans, brown shoes.
+const RAFA_DOWN = sym([
+  '..........O.O.OO',
+  '.........OHOHOHh',
+  '........OHhHHhHH',
+  '.......OHHHHHHhH',
+  '.......OHHhHHHHH',
+  '.......OHHHSSSSS',
+  '.......OHSSSSSSS',
+  '.......OSSSSSSSS',
+  '.......OSSSSSSSS',
+  '.......OSSSSSSSS',
+  '.......OSSSeeSSS',
+  '......OsSSSeESSS',
+  '......OsSSSSSSSS',
+  '.......OSSSSSSSS',
+  '.......OSdSSdddd',
+  '........OSddMWWW',
+  '.........OOddddd',
+  '..........OOOOOO',
+]);
+const RAFA_LEFT = [
+  '..........O.O.O.................',
+  '.........OHOHOHOO...............',
+  '........OHhHHHhHHO..............',
+  '.......OHHHHHHHHhHO.............',
+  '......OHHHHhHHHHHHHO............',
+  '......OSSSSHHHHHhHHHO...........',
+  '......OSSSSSSSSsHHHHHO..........',
+  '......OSSSSSSSSsHhHHHHO.........',
+  '......OSSSSSSSSssHHHHHO.........',
+  '.....OSSSSSSSSssSHHHHHO.........',
+  '.....OSeeSSSSSsSsHHHHO..........',
+  '.....OSeESSSSSSssHHHO...........',
+  '....OSSSSSSSSSSSsHHO............',
+  '.....OSSSSSSSSSSSHO.............',
+  '.....OdddSSSSSSSSO..............',
+  '.....OMWWdSSSSSSO...............',
+  '......OdddddSSSO................',
+  '.......OOOOOOOOO................',
+];
+const RAFA = man({
+  pal: {
+    O: hex('#2a1c14'),
+    H: hex('#8a5c34'),
+    h: hex('#6a4224'),
+    S: hex('#eaa684'),
+    s: hex('#c8825e'),
+    d: hex('#c89070'),
+    e: hex('#221a1a'),
+    E: hex('#4aa0e0'),
+    W: hex('#ffffff'),
+    M: hex('#8c3c34'),
+    C: hex('#88a4e0'),
+    c: hex('#6280c0'),
+    N: hex('#a8c0ee'),
+    T: hex('#6a3c20'),
+    w: hex('#d8d8e0'),
+    P: hex('#28487c'),
+    p: hex('#1c3460'),
+    K: hex('#7a4424'),
+  },
+  down: RAFA_DOWN,
+  left: RAFA_LEFT,
+  up: backHead(RAFA_DOWN, 16),
+  // Rolled-up sleeves (bare forearms), the shirt's buttons and the brown belt with its buckle.
+  downBody: [
+    [22, 8, 'SS'],
+    [23, 8, 'SS'],
+    [22, 22, 'SS'],
+    [23, 22, 'SS'],
+    [20, 16, 'c'],
+    [22, 16, 'c'],
+    [25, 11, 'TTTTwwTTTT'],
+  ],
+  leftBody: [
+    [21, 12, 'S'],
+    [22, 12, 'S'],
+    [25, 9, 'TTT'],
+    [25, 14, 'TTT'],
+  ],
+  upBody: [[25, 11, 'TTTTTTTTTT']],
+});
+
 /** Hand-drawn sheets by flexymon id. */
 export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   ferri: FERRI,
@@ -1108,6 +1193,7 @@ export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   enrique: ENRIQUE,
   toni: TONI,
   dani: DANI,
+  rafa: RAFA,
 };
 
 /** Paint one 32 × 32 frame. */

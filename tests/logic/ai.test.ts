@@ -78,6 +78,23 @@ describe('opponent AI', () => {
     ).toBe('compilar');
   });
 
+  it('arena weighs out an HP swap at full HP, and offers it when hurt', () => {
+    const swap: Attack = { ...atk('compilar'), id: 'swap', target: 'enemy', effect: { type: 'swap_hp' } };
+    const attacks = [swap, atk('compilar')];
+    expect(
+      chooseOpponentAttack(
+        { kind: 'arena', attacks, currentHp: 40, maxHp: 40 },
+        scriptedRng({ weighted: [0] }),
+      ),
+    ).toBe('compilar');
+    expect(
+      chooseOpponentAttack(
+        { kind: 'arena', attacks, currentHp: 10, maxHp: 40 },
+        scriptedRng({ weighted: [0] }),
+      ),
+    ).toBe('swap');
+  });
+
   it('arena falls back to a random attack when every weight is 0 (only a heal, at full HP)', () => {
     expect(
       chooseOpponentAttack(

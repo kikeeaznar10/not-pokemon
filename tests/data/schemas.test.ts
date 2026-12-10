@@ -81,6 +81,15 @@ describe('schemas: one broken fixture per rule', () => {
     expect(errorsAfter((f) => (f['attacks.json'][0].overuse = overuse))[0]).toMatch(/only a self-target/);
   });
 
+  it('attacks: an HP swap must target the enemy', () => {
+    expect(errorsAfter((f) => (f['attacks.json'][0].effect = { type: 'swap_hp' }))).toEqual([]);
+    expect(
+      errorsAfter((f) =>
+        Object.assign(f['attacks.json'][0], { target: 'self', effect: { type: 'swap_hp' } }),
+      ),
+    ).toEqual(['attacks.json › [0].target › a swap_hp attack must target "enemy"']);
+  });
+
   it('attacks: heal/buff must target self, damage/debuff must target enemy', () => {
     expect(errorsAfter((f) => (f['attacks.json'][0].target = 'self'))).toEqual([
       'attacks.json › [0].target › a damage attack must target "enemy"',

@@ -100,6 +100,17 @@ export type BattleEvent =
   | { type: 'modifier_end'; who: Side; uid: string; kind: 'buff' | 'debuff'; stat: Modifier['stat'] }
   /** The attack was just repeated enough to show its `overuse.message`. */
   | { type: 'overuse'; who: Side; uid: string; attackId: string }
+  /** A `swap_hp` attack landed: the user (`who`) now has `hp`, the foe `foeHp` (each capped at its own max). */
+  | {
+      type: 'swap_hp';
+      who: Side;
+      uid: string;
+      hp: number;
+      maxHp: number;
+      foeUid: string;
+      foeHp: number;
+      foeMaxHp: number;
+    }
   | { type: 'faint'; who: Side; uid: string }
   | { type: 'switch'; who: Side; fromUid: string; toUid: string }
   | { type: 'item'; who: 'player'; itemId: string; targetUid: string }
@@ -294,6 +305,32 @@ function hurt(s: BattleState, who: Side, amount: number, data: BattleData, event
   }
 }
 
+/**
+ * The actives of `who` and its foe swap their current HP, each capped at its own max HP (both are alive, so nobody
+ * faints). Mutates `s`.
+ */
+function swapHp(s: BattleState, who: Side, data: BattleData, events: BattleEvent[]): void {
+  const foe = other(who);
+  const mine = activeOf(s[who]);
+  const theirs = activeOf(s[foe]);
+  const myMax = maxHp(lookup(data.flexymon, mine.speciesId, 'flexymon'), mine);
+  const foeMax = maxHp(lookup(data.flexymon, theirs.speciesId, 'flexymon'), theirs);
+  const hp = Math.min(theirs.currentHp, myMax);
+  const foeHp = Math.min(mine.currentHp, foeMax);
+  s[who].team[s[who].active] = { ...mine, currentHp: hp };
+  s[foe].team[s[foe].active] = { ...theirs, currentHp: foeHp };
+  events.push({
+    type: 'swap_hp',
+    who,
+    uid: mine.uid,
+    hp,
+    maxHp: myMax,
+    foeUid: theirs.uid,
+    foeHp,
+    foeMaxHp: foeMax,
+  });
+}
+
 /** Give the active of `who` a buff or debuff coming from `source`. Mutates `s`. */
 function addModifier(
   s: BattleState,
@@ -365,6 +402,9 @@ function performAttack(
     case 'buff':
     case 'debuff':
       addModifier(s, effect.type === 'buff' ? who : foe, `attack:${attack.id}`, effect.type, effect, events);
+      break;
+    case 'swap_hp':
+      swapHp(s, who, data, events);
       break;
   }
   // Its own source, so a debuff from the same attack (used by the foe) never replaces it.

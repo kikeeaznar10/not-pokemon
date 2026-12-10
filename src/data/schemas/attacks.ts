@@ -1,7 +1,7 @@
 /**
  * Schema for `public/data/attacks.json`. Effect types: damage (power 1–200), heal (percent 1–100),
- * buff/debuff (stat, percent 1–100, turns 1–9). Rule: heal and buff target `self`; damage and debuff
- * target `enemy`. A buff/debuff attack may carry an `effectMessage`: the text shown instead of the generic
+ * buff/debuff (stat, percent 1–100, turns 1–9), swap_hp (the user and the foe swap their current HP). Rule: heal and
+ * buff target `self`; damage, debuff and swap_hp target `enemy`. A buff/debuff attack may carry an `effectMessage`: the text shown instead of the generic
  * "stat sube / baja" message when the effect lands (`{name}`, `{stat}` and `{turns}` are filled in).
  * A heal, damage or debuff attack may add a `bonus` self buff. A self-target attack may add `overuse`: what happens when the
  * same flexymon repeats it in one battle (docs/GAME-RULES.md › Overuse).
@@ -28,6 +28,7 @@ export const attackEffectSchema = z.discriminatedUnion('type', [
     percent: percentSchema,
     turns: turnsSchema,
   }),
+  z.strictObject({ type: z.literal('swap_hp') }),
 ]);
 
 /** The extra self buff of a heal, damage or debuff attack. */
@@ -41,7 +42,13 @@ const overuseSchema = z.strictObject({
 });
 
 /** Which target each effect type must use. */
-const REQUIRED_TARGET = { damage: 'enemy', debuff: 'enemy', heal: 'self', buff: 'self' } as const;
+const REQUIRED_TARGET = {
+  damage: 'enemy',
+  debuff: 'enemy',
+  swap_hp: 'enemy',
+  heal: 'self',
+  buff: 'self',
+} as const;
 
 /** One attack. */
 export const attackSchema = z

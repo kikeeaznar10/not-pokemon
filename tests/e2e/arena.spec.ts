@@ -166,6 +166,7 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
     'manu',
     'orts',
     'sandoval',
+    'toni',
   ]);
   expect(room.clockedIn).toBe(false);
 

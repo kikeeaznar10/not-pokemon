@@ -133,6 +133,10 @@ export function viewSteps(events: readonly BattleEvent[], ctx: ViewContext): Vie
     if (event.type === 'damage' || event.type === 'heal' || event.type === 'revive') {
       hp[event.who].set(event.uid, event.hp);
     }
+    if (event.type === 'swap_hp') {
+      hp[event.who].set(event.uid, event.hp);
+      hp[event.who === 'player' ? 'opponent' : 'player'].set(event.foeUid, event.foeHp);
+    }
   }
   return steps;
 }
@@ -201,6 +205,14 @@ function eventSteps(event: BattleEvent, ctx: ViewContext, hp: HpTrack, previous?
           }),
         ),
       ];
+    case 'swap_hp': {
+      const foe = event.who === 'player' ? 'opponent' : 'player';
+      return [
+        msg(t('battle.swap_hp', { name: displayName(ctx, event.who, event.uid) })),
+        { type: 'hp', who: event.who, hp: event.hp, maxHp: event.maxHp },
+        { type: 'hp', who: foe, hp: event.foeHp, maxHp: event.foeMaxHp },
+      ];
+    }
     case 'overuse': {
       const text = data.attacks.get(event.attackId)?.overuse?.message;
       return text === undefined

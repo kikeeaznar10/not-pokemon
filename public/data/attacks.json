@@ -581,5 +581,39 @@
       "percent": 35,
       "turns": 3
     }
+  },
+  {
+    "id": "amanar_torneo",
+    "name": "Amañar torneo",
+    "sound": "assets/audio/sfx/amanar_torneo.ogg",
+    "accuracy": 40,
+    "target": "enemy",
+    "effect": {
+      "type": "swap_hp"
+    }
+  },
+  {
+    "id": "puesta_en_marcha",
+    "name": "Puesta en marcha",
+    "sound": "assets/audio/sfx/puesta_en_marcha.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": {
+      "type": "damage",
+      "power": 60
+    }
+  },
+  {
+    "id": "formacion_cliente",
+    "name": "Formación al cliente",
+    "sound": "assets/audio/sfx/formacion_cliente.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": {
+      "type": "debuff",
+      "stat": "defense",
+      "percent": 30,
+      "turns": 3
+    }
   }
 ]

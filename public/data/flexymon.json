@@ -386,5 +386,25 @@
     },
     "attacks": ["eso_no_es_prioritario", "cambio_de_alcance", "roadmap"],
     "arena": true
+  },
+  {
+    "id": "toni",
+    "name": "Toni",
+    "sprite": {
+      "front": "assets/sprites/flexymon/toni_front.png",
+      "back": "assets/sprites/flexymon/toni_back.png",
+      "icon": "assets/sprites/flexymon/toni_icon.png",
+      "overworld": "assets/sprites/flexymon/toni_overworld.png",
+      "portrait": "assets/sprites/flexymon/toni_portrait.png"
+    },
+    "cry": "assets/audio/sfx/cry_toni.ogg",
+    "stats": {
+      "hp": 50,
+      "attack": 20,
+      "defense": 18,
+      "speed": 18
+    },
+    "attacks": ["amanar_torneo", "puesta_en_marcha", "formacion_cliente"],
+    "arena": true
   }
 ]

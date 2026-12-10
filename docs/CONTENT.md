@@ -88,7 +88,7 @@ JSON (content text is not duplicated in `es.json`).
    - `attacks`: 1–3 attack ids.
    - `arena` (optional, default `false`): `true` makes the species a pickable character and a rival in the combat
      room (Sala de combate — this build's only screen; see *The combat room*). The custom "person" flexymon (Ferri,
-     Ferrando, Manu, Fran, Sandoval, Orts, Enrique) set it; mark a new one the same way to add it to the room.
+     Ferrando, Manu, Fran, Sandoval, Orts, Enrique, Toni) set it; mark a new one the same way to add it to the room.
    - `taunt` (optional): the two lines this character says before a combat-room fight, as
      `{ "lines": ["…", "…"], "sound": "assets/…ogg" }` — one or two `lines`, and an optional one-shot `sound` clip
      played when it speaks (on top of the typing voice, which is the species `cry`). Without a `taunt`, a rival says
@@ -201,6 +201,7 @@ in order (`assignRoutes`, `src/logic/arena-room.ts`).
 | `heal` | `percent` of max HP, 1–100 | `self` |
 | `buff` | `stat` (`attack` / `defense` / `speed`), `percent` 1–100, `turns` 1–9 | `self` |
 | `debuff` | same as `buff` | `enemy` |
+| `swap_hp` | none: the user and the foe swap their current HP ([GAME-RULES.md](GAME-RULES.md) › HP swap) | `enemy` |
 
 A `buff` or `debuff` attack may add `"effectMessage"`: the text shown when its effect lands, instead of the generic
 "¡Defensa de X baja!". `{name}` (the flexymon affected), `{stat}` (the stat's name) and `{turns}` (how many turns it

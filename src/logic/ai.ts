@@ -5,7 +5,8 @@
  *   Otherwise the damage attack with the highest `power × accuracy` (first one on a tie). No damage
  *   attack → a random one. NPCs never use items or switch.
  * - Arena (Sala de combate): a random attack weighted by effect type (`ARENA_WEIGHT_*`), so every move and its
- *   sound gets used but not senselessly — damage more often than a buff/debuff, a heal only when not at full HP.
+ *   sound gets used but not senselessly — damage more often than a buff/debuff, a heal or an HP swap only when not
+ *   at full HP.
  */
 import type { Rng } from '../core/rng';
 import type { Attack } from '../data/schemas';
@@ -29,6 +30,9 @@ function arenaWeight(attack: Attack, input: AiInput): number {
       return ARENA_WEIGHT_DAMAGE;
     case 'heal':
       return input.currentHp >= input.maxHp ? 0 : ARENA_WEIGHT_HEAL;
+    case 'swap_hp':
+      // Swapping from full HP can only lose HP.
+      return input.currentHp >= input.maxHp ? 0 : ARENA_WEIGHT_SUPPORT;
     default:
       // buff / debuff
       return ARENA_WEIGHT_SUPPORT;

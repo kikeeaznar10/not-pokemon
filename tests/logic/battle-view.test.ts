@@ -76,6 +76,18 @@ describe('battle-view: a round', () => {
     ]);
   });
 
+  it('an HP swap becomes a message and both HP bars', () => {
+    const s = createBattle([inst('raton', 'p', { currentHp: 3 })], [inst('portatil', 'w')], 'wild');
+    const events: BattleEvent[] = [
+      { type: 'swap_hp', who: 'player', uid: 'p', hp: 30, maxHp: 30, foeUid: 'w', foeHp: 3, foeMaxHp: 40 },
+    ];
+    expect(viewSteps(events, ctx(s))).toEqual([
+      { type: 'message', text: '¡Ratón se cambia los PS con su rival!' },
+      { type: 'hp', who: 'player', hp: 30, maxHp: 30 },
+      { type: 'hp', who: 'opponent', hp: 3, maxHp: 40 },
+    ]);
+  });
+
   it('a miss, a debuff and its end become messages', () => {
     const s = createBattle([inst('portatil', 'p')], [inst('raton', 'w')], 'wild');
     const evs: BattleEvent[] = [

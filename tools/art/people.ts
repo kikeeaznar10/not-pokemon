@@ -922,6 +922,92 @@ const ENRIQUE = man({
   ],
 });
 
+// ── Toni (implementation lead): swept dark grey-brown hair with grey temples, light stubble and a smile, a light blue
+//    shirt with rolled sleeves, a brown belt, jeans, brown shoes.
+const TONI_DOWN = sym([
+  '................',
+  '...........OOOOO',
+  '.........OOHHHhH',
+  '........OHHhHHHH',
+  '.......OHHHHhHHH',
+  '.......OHhHHHHHh',
+  '.......OHHHSSSHH',
+  '.......OHSSSSSSS',
+  '.......OgSSSSSSS',
+  '.......OgSSSSSSS',
+  '.......OSSSeeSSS',
+  '......OsSSSEWSSS',
+  '......OsSSSSSSSS',
+  '.......OSSSSSSSS',
+  '.......OSSSSdddd',
+  '........OSddMWWW',
+  '.........OOddddd',
+  '..........OOOOOO',
+]);
+const TONI_LEFT = [
+  '................................',
+  '...........OOOOOO...............',
+  '.........OOHHHhHHOO.............',
+  '........OHHhHHHHhHHO............',
+  '.......OHHHHHHHHHHHHO...........',
+  '......OHHHHHhHHHHHhHHO..........',
+  '......OSSSSHHHHHhHHHHO..........',
+  '......OSSSSSSSSgHHHHHHO.........',
+  '......OSSSSSSSSsgHhHHHHO........',
+  '.....OSSSSSSSSssgHHHHHHO........',
+  '.....OSeeSSSSSsSsHHHHHO.........',
+  '.....OSEWSSSSSSssHHHHO..........',
+  '....OSSSSSSSSSSSsHHHO...........',
+  '.....OSSSSSSSSSSSHHO............',
+  '.....OdddSSSSSSSSO..............',
+  '.....OMWWdSSSSSSO...............',
+  '......OdddddSSSO................',
+  '.......OOOOOOOOO................',
+];
+const TONI = man({
+  pal: {
+    O: hex('#221a1a'),
+    H: hex('#4c4038'),
+    h: hex('#362c26'),
+    g: hex('#9a948e'),
+    S: hex('#e8a888'),
+    s: hex('#c48466'),
+    d: hex('#cc9a86'),
+    e: hex('#221a1a'),
+    E: hex('#4a3628'),
+    W: hex('#ffffff'),
+    M: hex('#8c3c34'),
+    C: hex('#b8cce4'),
+    c: hex('#8ea4c4'),
+    N: hex('#dce6f2'),
+    T: hex('#6a3c20'),
+    w: hex('#d8b048'),
+    P: hex('#34507c'),
+    p: hex('#24385c'),
+    K: hex('#6a3c20'),
+  },
+  down: TONI_DOWN,
+  left: TONI_LEFT,
+  up: backHead(TONI_DOWN, 16),
+  // Rolled-up sleeves (bare forearms), the shirt's buttons and the brown belt with its buckle.
+  downBody: [
+    [22, 8, 'SS'],
+    [23, 8, 'SS'],
+    [22, 22, 'SS'],
+    [23, 22, 'SS'],
+    [20, 16, 'c'],
+    [22, 16, 'c'],
+    [25, 11, 'TTTTwwTTTT'],
+  ],
+  leftBody: [
+    [21, 12, 'S'],
+    [22, 12, 'S'],
+    [25, 9, 'TTT'],
+    [25, 14, 'TTT'],
+  ],
+  upBody: [[25, 11, 'TTTTTTTTTT']],
+});
+
 /** Hand-drawn sheets by flexymon id. */
 export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   ferri: FERRI,
@@ -932,6 +1018,7 @@ export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   sandoval: SANDOVAL,
   orts: ORTS,
   enrique: ENRIQUE,
+  toni: TONI,
 };
 
 /** Paint one 32 × 32 frame. */

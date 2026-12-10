@@ -127,6 +127,13 @@ count). Use number `overuse.uses` works normally and then shows `overuse.message
 except damaging the user by `floor(maxHp × selfDamagePercent / 100)` (minimum 1), which can make it faint. The
 opponent AI does not take this into account. (`src/logic/battle.ts`)
 
+## HP swap
+
+A `swap_hp` attack (Toni's *Amañar torneo*) that hits makes the user and the foe swap their current HP: each takes
+the other's HP, capped at its own max HP (a flexymon never goes over its max; the extra is lost). Both are alive
+when it lands, so nobody faints from it. The battle shows "¡X se cambia los PS con su rival!" and both HP bars move.
+(`src/logic/battle.ts`)
+
 ## Opponent AI
 
 - **Wild:** picks a random attack (equal chance).
@@ -135,7 +142,8 @@ opponent AI does not take this into account. (`src/logic/battle.ts`)
   items or switch voluntarily.
 - **Arena (Sala de combate):** picks a random attack each round weighted by its effect, so every move gets used
   but not senselessly: a damage attack weighs `ARENA_WEIGHT_DAMAGE` (40), a heal `ARENA_WEIGHT_HEAL` (35) and a
-  buff or debuff `ARENA_WEIGHT_SUPPORT` (25); a heal weighs 0 when the rival is already at full HP. A move's chance
+  buff, debuff or HP swap `ARENA_WEIGHT_SUPPORT` (25); a heal or an HP swap weighs 0 when the rival is already at
+  full HP (swapping from full HP can only lose HP). A move's chance
   is its weight over the sum of the usable weights (with one attack per effect: 40 % / 35 % / 25 %; a rival with no
   heal and two support moves splits the rest). If every attack weighs 0, a plain random one.
 

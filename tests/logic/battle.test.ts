@@ -79,6 +79,40 @@ describe('battle: bonus and overuse', () => {
   });
 });
 
+describe('battle: HP swap', () => {
+  it('the user and the foe swap their current HP, each capped at its own max', () => {
+    const attacks = new Map(data.attacks);
+    attacks.set('pulsacion', {
+      id: 'pulsacion',
+      name: 'x',
+      sound: 'x.ogg',
+      accuracy: 100,
+      target: 'enemy',
+      effect: { type: 'swap_hp' },
+    });
+    // Ratón (3 / 30 HP, faster) swaps with a full Portátil (40 / 40): it gets 30 (its max), Portátil gets 3.
+    const s = createBattle([inst('raton', 'p', { currentHp: 3 })], [inst('portatil', 'w')], 'wild');
+    const { events } = chooseAction(
+      s,
+      { type: 'attack', attackId: 'pulsacion' },
+      {
+        data: { ...data, attacks },
+        rng: scriptedRng({ pick: [0], int: [1, 100], float: [1], chance: [true] }),
+      },
+    );
+    expect(events.find((e) => e.type === 'swap_hp')).toEqual({
+      type: 'swap_hp',
+      who: 'player',
+      uid: 'p',
+      hp: 30,
+      maxHp: 30,
+      foeUid: 'w',
+      foeHp: 3,
+      foeMaxHp: 40,
+    });
+  });
+});
+
 describe('battle: bonus on attacks against the foe', () => {
   it('a damage or debuff attack also buffs the user, and a mirrored use keeps both modifiers', () => {
     const attacks = new Map(data.attacks);

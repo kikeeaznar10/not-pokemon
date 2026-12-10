@@ -58,17 +58,19 @@ The front shows a face (eyes, mouth, blush); the back shows the object's rear (c
 | `fran` | Fran | A person (hand-made art, not code-drawn) |
 | `sandoval` | Sandoval | A person (hand-made art, not code-drawn) |
 | `orts` | Orts | A person (hand-made art, not code-drawn) |
+| `enrique` | Enrique | A person (hand-made art, not code-drawn) |
 
 Folder: `public/assets/sprites/flexymon/`, e.g. `raton_front.png`, `raton_back.png`, `raton_icon.png`.
 
-**Combat-room characters (the people).** A flexymon that walks the combat room (Ferri, Ferrando, Manu, Fran, Sandoval, Orts)
+**Combat-room characters (the people).** A flexymon that walks the combat room (Ferri, Ferrando, Manu, Fran, Sandoval, Orts, Enrique)
 also has a 64 × 128 **walk sheet** — the same layout as the player and NPCs (see *Player and NPCs*), referenced as
 `sprite.overworld` in `flexymon.json` (`<id>_overworld.png` in the flexymon folder). `npm run art` draws them from hand-drawn
 32 × 32 frames in `tools/art/people.ts`, each with the person's signature traits (Ferri: curly hair, glasses, grey
 stubble, polo with lanyard; Ferrando: long auburn hair with caramel ends, black turtleneck; Manu: combed-back hair,
 full black beard, grey suit; Fran: messy quiff, stubble, navy puffer with a teal hood; Sandoval: long dark curls to the shoulders, moustache and
 goatee, charcoal three-piece suit with a black tie; Orts: dark hair in a small high ponytail, brown beard, big grin, beige shirt
-with rolled sleeves and a green lanyard, jeans; David, the final boss: bald with grey sides, big grin,
+with rolled sleeves and a green lanyard, jeans; Enrique: short dark grey hair, a serious frown, grey stubble, charcoal
+T-shirt with a small logo, dark trousers; David, the final boss: bald with grey sides, big grin,
 black T-shirt with a logo and a blue badge). David's battle sprites (`david_front/_back/_icon.png`) are supplied PNGs,
 like the people's (`SUPPLIED_SPECIES` in `tools/art/flexymon.ts`). The people also have a big
 **portrait** (`<id>_portrait.png`, `sprite.portrait`): a full-body picture about 320 px tall on a transparent

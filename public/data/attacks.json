@@ -544,5 +544,42 @@
       "percent": 25,
       "turns": 3
     }
+  },
+  {
+    "id": "eso_no_es_prioritario",
+    "name": "Eso no es prioritario",
+    "sound": "assets/audio/sfx/eso_no_es_prioritario.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": {
+      "type": "debuff",
+      "stat": "attack",
+      "percent": 30,
+      "turns": 3
+    }
+  },
+  {
+    "id": "cambio_de_alcance",
+    "name": "Cambio de alcance",
+    "sound": "assets/audio/sfx/cambio_de_alcance.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": {
+      "type": "damage",
+      "power": 60
+    }
+  },
+  {
+    "id": "roadmap",
+    "name": "Roadmap",
+    "sound": "assets/audio/sfx/roadmap.ogg",
+    "accuracy": 100,
+    "target": "self",
+    "effect": {
+      "type": "buff",
+      "stat": "attack",
+      "percent": 35,
+      "turns": 3
+    }
   }
 ]

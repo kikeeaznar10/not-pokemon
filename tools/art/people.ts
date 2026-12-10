@@ -839,6 +839,89 @@ const ORTS = man({
   upBody: [[18, 12, 'LLLLLLLL']],
 });
 
+// ── Enrique (product manager): short dark grey hair, a serious frown, a grey stubble beard, a charcoal T-shirt with
+//    a small logo, dark trousers, brown shoes.
+const ENRIQUE_DOWN = sym([
+  '................',
+  '................',
+  '..........OOOOOO',
+  '.........OHHHHHH',
+  '........OHHhHHhH',
+  '.......OHHHHHHHH',
+  '.......OHHHSSSSS',
+  '.......OHSSSSSSS',
+  '.......OHSSSSSSS',
+  '.......OSSXXXSSS',
+  '.......OSSSeeSSS',
+  '......OsSSSEWSSS',
+  '......OsSSSSSSSS',
+  '.......OgSSSSSSS',
+  '.......OggSSgggg',
+  '........OgggggMM',
+  '.........OOggggg',
+  '..........OOOOOO',
+]);
+const ENRIQUE_LEFT = [
+  '................................',
+  '................................',
+  '...........OOOOOOO..............',
+  '.........OOHHHHHHHOO............',
+  '........OHHHhHHHHhHHO...........',
+  '.......OHHHHHHHHHHHHHO..........',
+  '.......OSSSSSHHHHhHHHO..........',
+  '......OSSSSSSSSHHHHHHHO.........',
+  '......OSSSSSSSSsHHhHHHHO........',
+  '.....OSXXSSSSSssSHHHHHHO........',
+  '.....OSeeSSSSSsSsHHHHHO.........',
+  '.....OSEWSSSSSSssHHHHO..........',
+  '....OSSSSSSSSSSSsHHHO...........',
+  '.....OgSSSSSSSSSSHHO............',
+  '.....OggggSSSSSSSSO.............',
+  '.....OMMgggSSSSSSO..............',
+  '......OgggggggggO...............',
+  '.......OOOOOOOOOO...............',
+];
+const ENRIQUE = man({
+  pal: {
+    O: hex('#221a1a'),
+    H: hex('#4a4a50'),
+    h: hex('#34343a'),
+    S: hex('#e0a07c'),
+    s: hex('#bc7c5c'),
+    X: hex('#3a3236'),
+    g: hex('#a89890'),
+    e: hex('#221a1a'),
+    E: hex('#5a3c28'),
+    W: hex('#ffffff'),
+    M: hex('#7c4038'),
+    C: hex('#44464e'),
+    c: hex('#33353c'),
+    N: hex('#44464e'),
+    l: hex('#d0d4dc'),
+    U: hex('#4a8cd0'),
+    P: hex('#2e3038'),
+    p: hex('#22242a'),
+    K: hex('#6a3c20'),
+  },
+  down: ENRIQUE_DOWN,
+  left: ENRIQUE_LEFT,
+  up: backHead(ENRIQUE_DOWN, 16),
+  // Short sleeves (bare arms) and the small logo on the chest.
+  downBody: [
+    [21, 8, 'SS'],
+    [22, 8, 'SS'],
+    [23, 8, 'SS'],
+    [21, 22, 'SS'],
+    [22, 22, 'SS'],
+    [23, 22, 'SS'],
+    [20, 18, 'lU'],
+  ],
+  leftBody: [
+    [21, 12, 'S'],
+    [22, 12, 'S'],
+  ],
+});
+
 /** Hand-drawn sheets by flexymon id. */
 export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   ferri: FERRI,
@@ -848,6 +931,7 @@ export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   david: DAVID,
   sandoval: SANDOVAL,
   orts: ORTS,
+  enrique: ENRIQUE,
 };
 
 /** Paint one 32 × 32 frame. */

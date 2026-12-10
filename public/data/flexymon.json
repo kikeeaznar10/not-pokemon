@@ -366,5 +366,25 @@
     },
     "attacks": ["postureo", "tercera_pierna", "racimo_de_uvas"],
     "arena": true
+  },
+  {
+    "id": "enrique",
+    "name": "Enrique",
+    "sprite": {
+      "front": "assets/sprites/flexymon/enrique_front.png",
+      "back": "assets/sprites/flexymon/enrique_back.png",
+      "icon": "assets/sprites/flexymon/enrique_icon.png",
+      "overworld": "assets/sprites/flexymon/enrique_overworld.png",
+      "portrait": "assets/sprites/flexymon/enrique_portrait.png"
+    },
+    "cry": "assets/audio/sfx/cry_enrique.ogg",
+    "stats": {
+      "hp": 52,
+      "attack": 19,
+      "defense": 18,
+      "speed": 17
+    },
+    "attacks": ["eso_no_es_prioritario", "cambio_de_alcance", "roadmap"],
+    "arena": true
   }
 ]

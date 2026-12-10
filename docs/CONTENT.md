@@ -88,7 +88,7 @@ JSON (content text is not duplicated in `es.json`).
    - `attacks`: 1–3 attack ids.
    - `arena` (optional, default `false`): `true` makes the species a pickable character and a rival in the combat
      room (Sala de combate — this build's only screen; see *The combat room*). The custom "person" flexymon (Ferri,
-     Ferrando, Manu, Fran) set it; mark a new one the same way to add it to the room.
+     Ferrando, Manu, Fran, Sandoval, Orts, Enrique) set it; mark a new one the same way to add it to the room.
    - `taunt` (optional): the two lines this character says before a combat-room fight, as
      `{ "lines": ["…", "…"], "sound": "assets/…ogg" }` — one or two `lines`, and an optional one-shot `sound` clip
      played when it speaks (on top of the typing voice, which is the species `cry`). Without a `taunt`, a rival says

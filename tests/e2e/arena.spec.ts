@@ -159,7 +159,7 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
   await expect.poll(async () => (await arena(page))?.ui).toBe('room');
   const room = (await arena(page))!;
   expect(room.fighter).toBe('ferri');
-  expect(room.rivals.map((r) => r.id).sort()).toEqual(['ferrando', 'fran', 'manu', 'orts', 'sandoval']);
+  expect(room.rivals.map((r) => r.id).sort()).toEqual(['enrique', 'ferrando', 'fran', 'manu', 'orts', 'sandoval']);
   expect(room.clockedIn).toBe(false);
 
   // Clock in first, then catch a rival walking its route near the spawn.

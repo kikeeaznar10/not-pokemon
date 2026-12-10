@@ -61,7 +61,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       },
       "poligono_alboraya": {
@@ -100,7 +101,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       },
       "playa_patacona": {
@@ -143,7 +145,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       }
     }
@@ -200,7 +203,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       },
       "plaza_ayuntamiento": {
@@ -239,7 +243,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       },
       "plaza_virgen": {
@@ -282,7 +287,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       },
       "explanada_cac": {
@@ -321,7 +327,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       },
       "playa_malvarrosa": {
@@ -364,7 +371,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       }
     }
@@ -417,7 +425,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       }
     }
@@ -466,7 +475,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       },
       "vinas": {
@@ -509,7 +519,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       },
       "desierto": {
@@ -548,7 +559,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       },
       "paseo_murcia": {
@@ -587,7 +599,8 @@
             "weight": 15
           },
           { "id": "enrique", "weight": 15 },
-          { "id": "toni", "weight": 15 }
+          { "id": "toni", "weight": 15 },
+          { "id": "dani", "weight": 15 }
         ]
       }
     }

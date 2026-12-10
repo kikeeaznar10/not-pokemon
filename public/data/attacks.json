@@ -615,5 +615,42 @@
       "percent": 30,
       "turns": 3
     }
+  },
+  {
+    "id": "suspender",
+    "name": "Suspender",
+    "sound": "assets/audio/sfx/suspender.ogg",
+    "accuracy": 85,
+    "target": "enemy",
+    "effect": {
+      "type": "damage",
+      "power": 70
+    }
+  },
+  {
+    "id": "chapa_historica",
+    "name": "Chapa histórica",
+    "sound": "assets/audio/sfx/chapa_historica.ogg",
+    "accuracy": 90,
+    "target": "enemy",
+    "effect": {
+      "type": "debuff",
+      "stat": "speed",
+      "percent": 35,
+      "turns": 3
+    }
+  },
+  {
+    "id": "formacion",
+    "name": "Formación",
+    "sound": "assets/audio/sfx/formacion.ogg",
+    "accuracy": 100,
+    "target": "self",
+    "effect": {
+      "type": "buff",
+      "stat": "defense",
+      "percent": 30,
+      "turns": 3
+    }
   }
 ]

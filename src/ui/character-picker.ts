@@ -1,6 +1,6 @@
 /**
- * Character picker: a row of cards, one per character, each showing a big picture of the character and its name, so
- * the choice reads at a glance on a phone. The picture is the species' `portrait` (a large full-body image, drawn
+ * Character picker: a row of cards, one per character, each showing a big picture of the character and its name
+ * (shrunk when wider than the card), so the choice reads at a glance on a phone. The picture is the species' `portrait` (a large full-body image, drawn
  * smoothly scaled to fit the card: the selected one fills it, the others are a little smaller and dimmed) or, without
  * one, its 64 × 64 `front` sprite (pixel-scaled ×1.5, the selected one ×2; one step smaller each when there are too
  * many characters for 128 px cards). The selected card is lit. Left/right (or up/down) move with wrap-around, A
@@ -40,9 +40,12 @@ const PORTRAIT_H_OFF = 116;
 const DIM = 0xa8a8b8;
 const CARD_FILL = 0x2a2340;
 const CARD_FILL_ON = 0x4a4068;
+/** Font size of the names (px), and the smallest a long name is set in to fit its card. */
+const NAME_SIZE = 13;
+const NAME_SIZE_MIN = 9;
 const NAME_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: 'monospace',
-  fontSize: '13px',
+  fontSize: `${NAME_SIZE}px`,
   fontStyle: 'bold',
   color: '#f8f8f0',
   stroke: '#202028',
@@ -89,6 +92,9 @@ export class CharacterPicker {
         this.scene.textures.get(e.image).setFilter(Phaser.Textures.FilterMode.LINEAR);
       const sprite = this.scene.add.image(cx, SPRITE_BASE, e.image).setOrigin(0.5, 1);
       const name = this.scene.add.text(cx, CARD_TOP + CARD_H - 13, e.label, NAME_STYLE).setOrigin(0.5);
+      // A name wider than its card is set in a smaller font (crisp, unlike scaling) until it fits.
+      for (let size = NAME_SIZE - 1; name.width > cardW - 4 && size >= NAME_SIZE_MIN; size--)
+        name.setFontSize(size);
       items.push(box, sprite, name);
       return { box, sprite };
     });

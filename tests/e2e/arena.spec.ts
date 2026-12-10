@@ -160,6 +160,7 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
   const room = (await arena(page))!;
   expect(room.fighter).toBe('ferri');
   expect(room.rivals.map((r) => r.id).sort()).toEqual([
+    'dani',
     'enrique',
     'ferrando',
     'fran',

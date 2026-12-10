@@ -1008,6 +1008,94 @@ const TONI = man({
   upBody: [[25, 11, 'TTTTTTTTTT']],
 });
 
+// ── Dani Lluc: messy dark hair, a short grey beard and a smile, a black T-shirt with a small grey label, a black belt,
+//    light jeans, black shoes.
+const DANI_DOWN = sym([
+  '................',
+  '..........OOOOOO',
+  '........OOHHhHHH',
+  '.......OHHHHHhHH',
+  '.......OHhHHHHHH',
+  '.......OHHHHhHHH',
+  '.......OHHHSSSSS',
+  '.......OHSSSSSSS',
+  '.......OHSSSSSSS',
+  '.......OSSSSSSSS',
+  '.......OSSSeeSSS',
+  '......OsSSSEWSSS',
+  '......OsSSSSSSSS',
+  '.......OgSSSSSSS',
+  '.......OggSSgggg',
+  '........OgggMWWW',
+  '.........OOggggg',
+  '..........OOOOOO',
+]);
+const DANI_LEFT = [
+  '................................',
+  '...........OOOOOOO..............',
+  '.........OOHHhHHHHOO............',
+  '........OHHHHhHHHHhHO...........',
+  '.......OHHhHHHHHHHHHHO..........',
+  '.......OSSSSSHHHHhHHHO..........',
+  '......OSSSSSSSSHHHHHHHO.........',
+  '......OSSSSSSSSsHHhHHHHO........',
+  '......OSSSSSSSSsHHHHHHHO........',
+  '.....OSSSSSSSSssSHHHHHHO........',
+  '.....OSeeSSSSSsSsHHHHHO.........',
+  '.....OSEWSSSSSSssHHHHO..........',
+  '....OSSSSSSSSSSSsHHHO...........',
+  '.....OgSSSSSSSSSSHHO............',
+  '.....OggggSSSSSSSSO.............',
+  '.....OMWWggSSSSSSO..............',
+  '......OgggggggggO...............',
+  '.......OOOOOOOOOO...............',
+];
+const DANI = man({
+  pal: {
+    O: hex('#1e1614'),
+    H: hex('#3a2c26'),
+    h: hex('#261c18'),
+    S: hex('#e4a682'),
+    s: hex('#c08262'),
+    g: hex('#b4aca6'),
+    e: hex('#1e1614'),
+    E: hex('#4a3628'),
+    W: hex('#ffffff'),
+    M: hex('#8c3c34'),
+    C: hex('#2c2828'),
+    c: hex('#1c1a1a'),
+    N: hex('#2c2828'),
+    l: hex('#c8c8cc'),
+    t: hex('#6a7080'),
+    T: hex('#1c1a1a'),
+    w: hex('#c0c0c8'),
+    P: hex('#7894bc'),
+    p: hex('#56729c'),
+    K: hex('#1a1a1e'),
+  },
+  down: DANI_DOWN,
+  left: DANI_LEFT,
+  up: backHead(DANI_DOWN, 16),
+  // Short sleeves (bare arms, a tattoo on the right forearm), the small label on the chest and the black belt.
+  downBody: [
+    [21, 8, 'SS'],
+    [22, 8, 'tS'],
+    [23, 8, 'SS'],
+    [21, 22, 'SS'],
+    [22, 22, 'SS'],
+    [23, 22, 'SS'],
+    [20, 18, 'll'],
+    [25, 11, 'TTTTwwTTTT'],
+  ],
+  leftBody: [
+    [21, 12, 'S'],
+    [22, 12, 'S'],
+    [25, 9, 'TTT'],
+    [25, 14, 'TTT'],
+  ],
+  upBody: [[25, 11, 'TTTTTTTTTT']],
+});
+
 /** Hand-drawn sheets by flexymon id. */
 export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   ferri: FERRI,
@@ -1019,6 +1107,7 @@ export const PERSON_ART: Readonly<Record<string, PersonArt>> = {
   orts: ORTS,
   enrique: ENRIQUE,
   toni: TONI,
+  dani: DANI,
 };
 
 /** Paint one 32 × 32 frame. */

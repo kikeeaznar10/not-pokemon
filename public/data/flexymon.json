@@ -406,5 +406,25 @@
     },
     "attacks": ["amanar_torneo", "puesta_en_marcha", "formacion_cliente"],
     "arena": true
+  },
+  {
+    "id": "dani",
+    "name": "Dani Lluc",
+    "sprite": {
+      "front": "assets/sprites/flexymon/dani_front.png",
+      "back": "assets/sprites/flexymon/dani_back.png",
+      "icon": "assets/sprites/flexymon/dani_icon.png",
+      "overworld": "assets/sprites/flexymon/dani_overworld.png",
+      "portrait": "assets/sprites/flexymon/dani_portrait.png"
+    },
+    "cry": "assets/audio/sfx/cry_dani.ogg",
+    "stats": {
+      "hp": 52,
+      "attack": 21,
+      "defense": 17,
+      "speed": 16
+    },
+    "attacks": ["suspender", "chapa_historica", "formacion"],
+    "arena": true
   }
 ]

@@ -33,7 +33,7 @@ const CARD_H = 172;
 /** Where the sprites stand (their feet) inside the card. */
 const SPRITE_BASE = CARD_TOP + 146;
 const SPRITE_SIZE = 64;
-/** Tallest a portrait is drawn: the selected one, and the others. */
+/** Tallest a portrait is drawn when selected; the others are drawn at OFF / ON of the selected size. */
 const PORTRAIT_H_ON = 140;
 const PORTRAIT_H_OFF = 116;
 /** Tint of the cards not selected (portraits only). */
@@ -137,8 +137,10 @@ export class CharacterPicker {
         .setFillStyle(on ? CARD_FILL_ON : CARD_FILL)
         .setStrokeStyle(on ? 3 : 2, on ? FRAME.accent : FRAME.border);
       if (this.entries[i]?.smooth) {
-        const h = on ? PORTRAIT_H_ON : PORTRAIT_H_OFF;
-        sprite.setScale(Math.min(h / sprite.height, (box.width - 6) / sprite.width));
+        // The selected size fits the card (height or width, whichever is tighter); the others are a fixed fraction
+        // of it, so a wide portrait capped by the card's width still grows when selected.
+        const full = Math.min(PORTRAIT_H_ON / sprite.height, (box.width - 6) / sprite.width);
+        sprite.setScale(on ? full : (full * PORTRAIT_H_OFF) / PORTRAIT_H_ON);
         if (on) sprite.clearTint();
         else sprite.setTint(DIM);
         return;

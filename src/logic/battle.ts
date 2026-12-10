@@ -99,7 +99,7 @@ export type BattleEvent =
     }
   | { type: 'modifier_end'; who: Side; uid: string; kind: 'buff' | 'debuff'; stat: Modifier['stat'] }
   /** The attack's `recoil` hurts its user (a `damage` event on the user follows). */
-  | { type: 'recoil'; who: Side; uid: string }
+  | { type: 'recoil'; who: Side; uid: string; attackId: string }
   /** The attack was just repeated enough to show its `overuse.message`. */
   | { type: 'overuse'; who: Side; uid: string; attackId: string }
   /** A `swap_hp` attack landed: the user (`who`) now has `hp`, the foe `foeHp` (each capped at its own max). */
@@ -414,7 +414,7 @@ function performAttack(
   if (attack.recoil) {
     const user = activeOf(s[who]);
     const species = lookup(data.flexymon, user.speciesId, 'flexymon');
-    events.push({ type: 'recoil', who, uid: user.uid });
+    events.push({ type: 'recoil', who, uid: user.uid, attackId });
     hurt(s, who, Math.max(1, Math.floor((maxHp(species, user) * attack.recoil) / 100)), data, events);
   }
   if (overuse && used === overuse.uses) events.push({ type: 'overuse', who, uid: attacker.uid, attackId });

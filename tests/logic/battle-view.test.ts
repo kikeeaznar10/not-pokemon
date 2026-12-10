@@ -90,8 +90,20 @@ describe('battle-view: a round', () => {
 
   it('recoil becomes a message before its damage', () => {
     const s = createBattle([inst('raton', 'p')], [inst('portatil', 'w')], 'wild');
-    const events: BattleEvent[] = [{ type: 'recoil', who: 'player', uid: 'p' }];
+    const events: BattleEvent[] = [{ type: 'recoil', who: 'player', uid: 'p', attackId: 'pantallazo_azul' }];
     expect(viewSteps(events, ctx(s))).toEqual([{ type: 'message', text: '¡Ratón se hace daño a sí mismo!' }]);
+  });
+
+  it('an attack can word its own recoil message', () => {
+    const s = createBattle([inst('raton', 'p')], [inst('portatil', 'w')], 'wild');
+    const base = data.attacks.get('pantallazo_azul')!;
+    const own = { ...base, recoil: 10, recoilMessage: '¡{name} se lo carga todo!' };
+    const custom: ViewContext = {
+      ...ctx(s),
+      data: { ...data, attacks: new Map(data.attacks).set(base.id, own) },
+    };
+    const events: BattleEvent[] = [{ type: 'recoil', who: 'player', uid: 'p', attackId: base.id }];
+    expect(texts(viewSteps(events, custom))).toEqual(['¡Ratón se lo carga todo!']);
   });
 
   it('a miss, a debuff and its end become messages', () => {

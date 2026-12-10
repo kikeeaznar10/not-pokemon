@@ -124,7 +124,7 @@ separate modifier from the attack's own effect; on a buff attack it raises a dif
 Ataque and Defensa).
 
 An attack with `recoil` hurts its user when it hits, after its effect and bonus: the battle shows "¡X se hace daño a
-sí mismo!" and the user loses `floor(maxHp × recoil / 100)` HP (minimum 1), which can make it faint. A miss costs
+sí mismo!" (or the attack's own `recoilMessage`) and the user loses `floor(maxHp × recoil / 100)` HP (minimum 1), which can make it faint. A miss costs
 nothing. The opponent AI does not take it into account.
 
 A self-target attack with `overuse` is counted per flexymon for the whole battle (switching out does not reset the

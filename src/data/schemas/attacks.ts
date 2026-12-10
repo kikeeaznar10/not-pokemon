@@ -4,7 +4,8 @@
  * buff target `self`; damage, debuff and swap_hp target `enemy`. A buff/debuff attack may carry an `effectMessage`: the text shown instead of the generic
  * "stat sube / baja" message when the effect lands (`{name}`, `{stat}` and `{turns}` are filled in).
  * Any attack may add a `bonus` self buff (on a buff attack, of a different stat than the buff's own). Any attack may
- * add `recoil`: the percent of the user's max HP it loses when the attack hits. A self-target attack may add
+ * add `recoil`: the percent of the user's max HP it loses when the attack hits, and with it a `recoilMessage` shown
+ * instead of the generic one (`{name}` is filled in). A self-target attack may add
  * `overuse`: what happens when the same flexymon repeats it in one battle (docs/GAME-RULES.md › Overuse).
  */
 import { z } from 'zod';
@@ -63,6 +64,7 @@ export const attackSchema = z
     effectMessage: textSchema.optional(),
     bonus: bonusSchema.optional(),
     recoil: percentSchema.optional(),
+    recoilMessage: textSchema.optional(),
     overuse: overuseSchema.optional(),
   })
   .superRefine((attack, ctx) => {
@@ -86,6 +88,13 @@ export const attackSchema = z
         code: 'custom',
         path: ['bonus'],
         message: "a buff attack's bonus must raise a different stat",
+      });
+    }
+    if (attack.recoilMessage !== undefined && attack.recoil === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['recoilMessage'],
+        message: 'only an attack with recoil can have a recoilMessage',
       });
     }
     if (attack.overuse !== undefined && attack.target !== 'self') {

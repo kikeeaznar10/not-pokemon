@@ -140,7 +140,7 @@ describe('battle: recoil and a buff with a bonus', () => {
     expect(mine.slice(0, 4)).toEqual([
       { type: 'modifier', who: 'player', uid: 'p', kind: 'buff', stat: 'attack', percent: 30, turns: 3 },
       { type: 'modifier', who: 'player', uid: 'p', kind: 'buff', stat: 'defense', percent: 20, turns: 3 },
-      { type: 'recoil', who: 'player', uid: 'p' },
+      { type: 'recoil', who: 'player', uid: 'p', attackId: 'pulsacion' },
       { type: 'damage', who: 'player', uid: 'p', amount: 3, hp: 27, maxHp: 30 },
     ]);
   });

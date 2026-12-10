@@ -144,7 +144,8 @@ tileset, keep the tile order. `npm run build` repacks the atlas automatically.
 - Music: one loop per region (`valencia`, `murcia`) plus `interior` for every indoor zone, chosen per zone in
   `zones.json › music` (the story board plays `story.json › music`, the Valencia loop), and `battle` for every battle (`sounds.json › battleMusic`).
 - The music, the interface sounds, the two dialogue voices, the starter jingle and the car engine are hand-made
-  recordings; the cries and attack sounds are still placeholder beeps.
+  recordings, and so are Rafa's attack sounds (`lovable`, `vender_humo_ia`, `implantacion_express`); the other cries and
+  attack sounds are still placeholder beeps.
 - Dialogue voices play every few typed characters (`VOICE_EVERY_CHARS`), so a voice file must be a blip of under
   0.1 s; longer clips stack up into noise.
 - Audio starts after the first key, click or touch (browser autoplay rules) and pauses when the tab is hidden. The

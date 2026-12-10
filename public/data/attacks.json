@@ -694,6 +694,7 @@
       "percent": 40,
       "turns": 3
     },
-    "recoil": 10
+    "recoil": 10,
+    "recoilMessage": "¡{name} se hace daño a sí mismo y a toda implantación!"
   }
 ]

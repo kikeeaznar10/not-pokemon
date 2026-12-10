@@ -88,6 +88,9 @@ describe('schemas: one broken fixture per rule', () => {
     });
     expect(otherStat).toEqual([]);
     expect(errorsAfter((f) => (f['attacks.json'][0].recoil = 0))[0]).toMatch(/recoil/);
+    expect(errorsAfter((f) => (f['attacks.json'][0].recoilMessage = 'Texto'))[0]).toMatch(
+      /only an attack with recoil/,
+    );
     expect(errorsAfter((f) => (f['attacks.json'][0].overuse = overuse))[0]).toMatch(/only a self-target/);
   });
 

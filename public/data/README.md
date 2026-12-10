@@ -40,7 +40,7 @@ Validated at boot by the zod schemas in `src/data/schemas/` (one per file), then
 - `attacks.json`: accuracy 1–100; damage power 1–200; heal percent 1–100; buff/debuff stat
   attack|defense|speed, percent 1–100, turns 1–9; heal/buff target `self`, damage/debuff/swap_hp target `enemy`;
   `effectMessage` (optional, non-empty text) only on buff/debuff attacks; `bonus` (stat, percent, turns) on any
-  attack, on a buff of a different stat than the buff's; `recoil` (optional) 1–100; `overuse` (uses 2–9, message, selfDamagePercent 1–100) only on self-target attacks.
+  attack, on a buff of a different stat than the buff's; `recoil` (optional) 1–100; `recoilMessage` (optional, non-empty text) only with `recoil`; `overuse` (uses 2–9, message, selfDamagePercent 1–100) only on self-target attacks.
 - `items.json`: `price` whole 0–999 999 or `null`; `usableIn` ⊂ {battle, field}, no duplicates; effects heal
   (`amount` 1–999), heal_full, revive (`percent` 1–100), buff, team_slot, key, catch. Shops may only list items with
   a price.

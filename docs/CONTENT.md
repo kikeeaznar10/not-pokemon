@@ -209,7 +209,8 @@ lasts) are filled in. Only buff and debuff attacks may have it.
 
 Any attack may add `"bonus": { "stat", "percent", "turns" }`, a buff the user also gets when the attack hits (on a
 `buff` attack, of a different stat than its own). Any attack may add `"recoil": 10`, the percent (1–100) of its max HP
-the user loses when the attack hits ([GAME-RULES.md](GAME-RULES.md) › Bonus, recoil and overuse). A
+the user loses when the attack hits, and with it `"recoilMessage"`, the text shown then instead of "¡X se hace daño a
+sí mismo!" (`{name}` is filled in) ([GAME-RULES.md](GAME-RULES.md) › Bonus, recoil and overuse). A
 self-target attack may add `"overuse": { "uses": 2, "message": "…", "selfDamagePercent": 15 }`: use number `uses`
 (2–9) in one battle shows `message` (`{name}` is filled in) and later uses only damage the user
 ([GAME-RULES.md](GAME-RULES.md) › Bonus, recoil and overuse).

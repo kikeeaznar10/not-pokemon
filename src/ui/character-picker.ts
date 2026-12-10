@@ -1,6 +1,8 @@
 /**
  * Character picker: a row of cards, one per character, each showing a big picture of the character and its name
- * (shrunk when wider than the card), so the choice reads at a glance on a phone. The picture is the species' `portrait` (a large full-body image, drawn
+ * (shrunk when wider than the card), so the choice reads at a glance on a phone. At most `VISIBLE` cards show at once:
+ * with more characters the row scrolls as the cursor moves past an edge (arrows mark the hidden ones), so the cards
+ * keep their size however many characters there are. The picture is the species' `portrait` (a large full-body image, drawn
  * smoothly scaled to fit the card: the selected one fills it, the others are a little smaller and dimmed) or, without
  * one, its 64 × 64 `front` sprite (pixel-scaled ×1.5, the selected one ×2; one step smaller each when there are too
  * many characters for 128 px cards). The selected card is lit. Left/right (or up/down) move with wrap-around, A
@@ -27,6 +29,10 @@ export interface PickerEntry {
 
 /** Widest a card gets (base pixels). */
 const CARD_MAX_W = 128;
+/** Most cards on screen at once; more characters scroll. */
+const VISIBLE = 5;
+/** Room kept at each side for the scroll arrows when the row scrolls (base pixels). */
+const ARROW_W = 14;
 /** Card top and height (base pixels). */
 const CARD_TOP = 64;
 const CARD_H = 172;
@@ -57,9 +63,19 @@ const DEPTH = 30;
 export class CharacterPicker {
   private readonly scene: Phaser.Scene;
   private root: Phaser.GameObjects.Container | null = null;
-  private cards: { box: Phaser.GameObjects.Rectangle; sprite: Phaser.GameObjects.Image }[] = [];
+  private cards: {
+    card: Phaser.GameObjects.Container;
+    box: Phaser.GameObjects.Rectangle;
+    sprite: Phaser.GameObjects.Image;
+  }[] = [];
+  private arrows: { left: Phaser.GameObjects.Triangle; right: Phaser.GameObjects.Triangle } | null = null;
   private entries: PickerEntry[] = [];
   private cursor = 0;
+  /** Index of the first card on screen. */
+  private first = 0;
+  /** Card width and the left edge of the first card on screen (base pixels). */
+  private cardW = CARD_MAX_W;
+  private left = 0;
   private onChoose: ((i: number) => void) | null = null;
 
   constructor(scene: Phaser.Scene) {
@@ -76,28 +92,40 @@ export class CharacterPicker {
     this.close();
     this.entries = [...entries];
     this.cursor = 0;
+    this.first = 0;
     this.onChoose = onChoose;
     const n = Math.max(1, entries.length);
-    const cardW = Math.min(CARD_MAX_W, Math.floor(GAME_WIDTH / n));
-    const left = Math.round((GAME_WIDTH - cardW * n) / 2);
+    const scrolls = n > VISIBLE;
+    const shown = Math.min(n, VISIBLE);
+    const cardW = Math.min(CARD_MAX_W, Math.floor((GAME_WIDTH - (scrolls ? 2 * ARROW_W : 0)) / shown));
+    this.cardW = cardW;
+    this.left = Math.round((GAME_WIDTH - cardW * shown) / 2);
     const items: Phaser.GameObjects.GameObject[] = [
       this.scene.add.text(GAME_WIDTH / 2, CARD_TOP - 14, title, NAME_STYLE).setOrigin(0.5),
     ];
-    this.cards = entries.map((e, i) => {
-      const cx = left + cardW * i + cardW / 2;
+    this.cards = entries.map((e) => {
       const box = this.scene.add
-        .rectangle(cx, CARD_TOP + CARD_H / 2, cardW - 6, CARD_H, CARD_FILL)
+        .rectangle(0, CARD_TOP + CARD_H / 2, cardW - 6, CARD_H, CARD_FILL)
         .setStrokeStyle(2, FRAME.border);
       if (e.smooth && this.scene.textures.exists(e.image))
         this.scene.textures.get(e.image).setFilter(Phaser.Textures.FilterMode.LINEAR);
-      const sprite = this.scene.add.image(cx, SPRITE_BASE, e.image).setOrigin(0.5, 1);
-      const name = this.scene.add.text(cx, CARD_TOP + CARD_H - 13, e.label, NAME_STYLE).setOrigin(0.5);
+      const sprite = this.scene.add.image(0, SPRITE_BASE, e.image).setOrigin(0.5, 1);
+      const name = this.scene.add.text(0, CARD_TOP + CARD_H - 13, e.label, NAME_STYLE).setOrigin(0.5);
       // A name wider than its card is set in a smaller font (crisp, unlike scaling) until it fits.
       for (let size = NAME_SIZE - 1; name.width > cardW - 4 && size >= NAME_SIZE_MIN; size--)
         name.setFontSize(size);
-      items.push(box, sprite, name);
-      return { box, sprite };
+      const card = this.scene.add.container(0, 0, [box, sprite, name]);
+      items.push(card);
+      return { card, box, sprite };
     });
+    this.arrows = null;
+    if (scrolls) {
+      const y = CARD_TOP + CARD_H / 2;
+      const left = this.scene.add.triangle(ARROW_W / 2, y, 8, 0, 8, 14, 0, 7, FRAME.accent);
+      const right = this.scene.add.triangle(GAME_WIDTH - ARROW_W / 2, y, 0, 0, 0, 14, 8, 7, FRAME.accent);
+      items.push(left, right);
+      this.arrows = { left, right };
+    }
     this.root = this.scene.add.container(0, 0, items).setScrollFactor(0).setDepth(DEPTH);
     this.paint();
   }
@@ -107,6 +135,7 @@ export class CharacterPicker {
     this.root?.destroy();
     this.root = null;
     this.cards = [];
+    this.arrows = null;
     this.onChoose = null;
   }
 
@@ -135,9 +164,17 @@ export class CharacterPicker {
     return { options: this.entries.map((e) => ({ label: e.label, enabled: true })), cursor: this.cursor };
   }
 
-  /** Light the selected card and size every picture (see the module comment). */
+  /** Scroll the row so the cursor's card is on screen, light it and size every picture (see the module comment). */
   private paint(): void {
-    this.cards.forEach(({ box, sprite }, i) => {
+    const n = this.cards.length;
+    const shown = Math.min(n, VISIBLE);
+    if (this.cursor < this.first) this.first = this.cursor;
+    else if (this.cursor >= this.first + shown) this.first = this.cursor - shown + 1;
+    this.arrows?.left.setVisible(this.first > 0);
+    this.arrows?.right.setVisible(this.first + shown < n);
+    this.cards.forEach(({ card, box, sprite }, i) => {
+      const slot = i - this.first;
+      card.setVisible(slot >= 0 && slot < shown).setX(this.left + this.cardW * slot + this.cardW / 2);
       const on = i === this.cursor;
       box
         .setFillStyle(on ? CARD_FILL_ON : CARD_FILL)

@@ -10,7 +10,7 @@ If you change a rule, change this file, the code and the test in the same commit
 
 The shipped game is the **Sala de combate** (`src/scenes/arena-scene.ts`), reached straight from boot. Only the
 custom flexymon (species flagged `arena: true` in `flexymon.json`) take part. The player **picks a character** on a
-row of big cards (each character's big `portrait` picture and name; left/right to move, A to choose), then **walks a small town** (the zone `arena.json › map`, grid movement and collisions like the
+row of big cards (each character's big `portrait` picture and name; at most five on screen, the row scrolling to show the rest; left/right to move, A to choose), then **walks a small town** (the zone `arena.json › map`, grid movement and collisions like the
 overworld, the camera following) where the OTHER custom flexymon (option A: never a copy of yourself) walk fixed
 routes (`arena.json › routes`, rules in `src/logic/patrol.ts`): one tile at a time, a random pause at every route
 point, holding still while the player is within `ARENA_HOLD_DISTANCE` (2) tiles, never walking through anyone.

@@ -501,9 +501,9 @@
     }
   },
   {
-    "id": "tengo_un_tesla",
-    "name": "Tengo un tesla",
-    "sound": "assets/audio/sfx/tengo_un_tesla.ogg",
+    "id": "postureo",
+    "name": "Postureo",
+    "sound": "assets/audio/sfx/postureo.ogg",
     "accuracy": 95,
     "target": "enemy",
     "effect": {
@@ -528,9 +528,9 @@
     }
   },
   {
-    "id": "postureo",
-    "name": "Postureo",
-    "sound": "assets/audio/sfx/postureo.ogg",
+    "id": "racimo_de_uvas",
+    "name": "Racimo de uvas",
+    "sound": "assets/audio/sfx/racimo_de_uvas.ogg",
     "accuracy": 90,
     "target": "enemy",
     "effect": {

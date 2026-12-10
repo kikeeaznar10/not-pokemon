@@ -364,7 +364,7 @@
       "defense": 19,
       "speed": 13
     },
-    "attacks": ["tengo_un_tesla", "tercera_pierna", "postureo"],
+    "attacks": ["postureo", "tercera_pierna", "racimo_de_uvas"],
     "arena": true
   }
 ]

@@ -78,6 +78,16 @@ describe('opponent AI', () => {
     ).toBe('compilar');
   });
 
+  it('arena still offers a heal with a transform at full HP (it leads to the attack it turns into)', () => {
+    const drink: Attack = { ...atk('actualizacion'), transform: { uses: 2, into: 'compilar', message: 'x' } };
+    expect(
+      chooseOpponentAttack(
+        { kind: 'arena', attacks: [drink, atk('compilar')], currentHp: 40, maxHp: 40 },
+        scriptedRng({ weighted: [0] }),
+      ),
+    ).toBe('actualizacion');
+  });
+
   it('arena weighs out an HP swap at full HP, and offers it when hurt', () => {
     const swap: Attack = { ...atk('compilar'), id: 'swap', target: 'enemy', effect: { type: 'swap_hp' } };
     const attacks = [swap, atk('compilar')];

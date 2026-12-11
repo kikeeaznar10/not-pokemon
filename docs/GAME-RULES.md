@@ -138,7 +138,8 @@ An attack with `transform` is counted per flexymon for the whole battle each tim
 (switching out does not reset the count). The first `transform.uses` uses are the attack itself. On the next one the
 battle shows `transform.message` and the slot becomes the attack `transform.into` for the rest of that battle: that
 use and every later one resolve as `into` (its name, sound, accuracy and effect), and the attack menu shows `into`'s
-name and accuracy in that slot. The opponent AI weighs a transformed slot as its `into` attack. Toni's *Ron con
+name and accuracy in that slot. The opponent AI weighs a transformed slot as its `into` attack (and a heal that
+will transform even at full HP, see Opponent AI). Toni's *Ron con
 brugal* heals 20 % twice; the third time "Toni ya está muy bebido, llegó la hora..." and it becomes *Colleja de
 brugal*, a strong hit. (`src/logic/battle.ts`)
 
@@ -158,7 +159,8 @@ when it lands, so nobody faints from it. The battle shows "¡X se cambia los PS 
 - **Arena (Sala de combate):** picks a random attack each round weighted by its effect, so every move gets used
   but not senselessly: a damage attack weighs `ARENA_WEIGHT_DAMAGE` (40), a heal `ARENA_WEIGHT_HEAL` (35) and a
   buff, debuff or HP swap `ARENA_WEIGHT_SUPPORT` (25); a heal or an HP swap weighs 0 when the rival is already at
-  full HP (swapping from full HP can only lose HP). A move's chance
+  full HP (swapping from full HP can only lose HP), except a heal with a `transform`, which keeps its weight so the
+  rival reaches the attack it turns into (Toni drinks his Ron con brugal even unhurt). A move's chance
   is its weight over the sum of the usable weights (with one attack per effect: 40 % / 35 % / 25 %; a rival with no
   heal and two support moves splits the rest). If every attack weighs 0, a plain random one.
 

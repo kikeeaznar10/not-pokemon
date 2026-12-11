@@ -315,7 +315,7 @@
     "target": "enemy",
     "effect": {
       "type": "damage",
-      "power": 54
+      "power": 62
     }
   },
   {

@@ -6,7 +6,7 @@
  *   attack → a random one. NPCs never use items or switch.
  * - Arena (Sala de combate): a random attack weighted by effect type (`ARENA_WEIGHT_*`), so every move and its
  *   sound gets used but not senselessly — damage more often than a buff/debuff, a heal or an HP swap only when not
- *   at full HP.
+ *   at full HP (except a heal with a `transform`, which is used anyway to reach the attack it turns into).
  */
 import type { Rng } from '../core/rng';
 import type { Attack } from '../data/schemas';
@@ -23,13 +23,16 @@ export interface AiInput {
   maxHp: number;
 }
 
-/** The weight an arena rival gives an attack: a heal counts for nothing when it is already at full HP. */
+/**
+ * The weight an arena rival gives an attack: a heal counts for nothing when it is already at full HP, unless it has
+ * a `transform` (using it is how the rival reaches the attack it turns into).
+ */
 function arenaWeight(attack: Attack, input: AiInput): number {
   switch (attack.effect.type) {
     case 'damage':
       return ARENA_WEIGHT_DAMAGE;
     case 'heal':
-      return input.currentHp >= input.maxHp ? 0 : ARENA_WEIGHT_HEAL;
+      return input.currentHp >= input.maxHp && !attack.transform ? 0 : ARENA_WEIGHT_HEAL;
     case 'swap_hp':
       // Swapping from full HP can only lose HP.
       return input.currentHp >= input.maxHp ? 0 : ARENA_WEIGHT_SUPPORT;

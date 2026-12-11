@@ -359,9 +359,9 @@
     },
     "cry": "assets/audio/sfx/cry_orts.ogg",
     "stats": {
-      "hp": 54,
+      "hp": 50,
       "attack": 20,
-      "defense": 19,
+      "defense": 17,
       "speed": 13
     },
     "attacks": ["postureo", "tercera_pierna", "racimo_de_uvas"],

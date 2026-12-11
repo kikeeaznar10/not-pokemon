@@ -21,6 +21,7 @@ import { HP_RED_BELOW, HP_YELLOW_BELOW } from './constants';
 import {
   actionError,
   battleItems,
+  currentAttackId,
   type BattleEvent,
   type BattleKind,
   type BattleState,
@@ -225,6 +226,12 @@ function eventSteps(event: BattleEvent, ctx: ViewContext, hp: HpTrack, previous?
         ? []
         : [msg(fillText(text, { name: displayName(ctx, event.who, event.uid) }))];
     }
+    case 'transform': {
+      const text = data.attacks.get(event.attackId)?.transform?.message;
+      return text === undefined
+        ? []
+        : [msg(fillText(text, { name: displayName(ctx, event.who, event.uid) }))];
+    }
     case 'faint':
       return [
         { type: 'faint', who: event.who },
@@ -298,13 +305,16 @@ export interface AttackOption extends MenuOption {
   accuracy: string;
 }
 
-/** The active flexymon's attacks, in species order, with "Precisión N %" sub-text. */
+/**
+ * The active flexymon's attacks, in species order, with "Precisión N %" sub-text. A transformed slot shows the
+ * attack it has become (its id stays the slot's, which is what the player chooses).
+ */
 export function attackMenu(state: BattleState, data: ViewData, t: Translate): AttackOption[] {
   const active = state.player.team[state.player.active];
   if (!active) return [];
   const species = lookup(data.flexymon, active.speciesId, 'flexymon');
   return species.attacks.map((id) => {
-    const attack = lookup(data.attacks, id, 'attack');
+    const attack = lookup(data.attacks, currentAttackId(state, 'player', active.uid, id, data), 'attack');
     return {
       id,
       label: attack.name,

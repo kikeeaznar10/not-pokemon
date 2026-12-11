@@ -6,7 +6,9 @@
  * Any attack may add a `bonus` self buff (on a buff attack, of a different stat than the buff's own). Any attack may
  * add `recoil`: the percent of the user's max HP it loses when the attack hits, and with it a `recoilMessage` shown
  * instead of the generic one (`{name}` is filled in). A self-target attack may add
- * `overuse`: what happens when the same flexymon repeats it in one battle (docs/GAME-RULES.md › Overuse).
+ * `overuse`: what happens when the same flexymon repeats it in one battle (docs/GAME-RULES.md › Overuse). Any attack
+ * may add `transform`: after `uses` uses in one battle it turns into the attack `into` (docs/GAME-RULES.md ›
+ * Transforming attacks).
  */
 import { z } from 'zod';
 import { idSchema, modStatSchema, soundPathSchema, textSchema } from './common';
@@ -43,6 +45,13 @@ const overuseSchema = z.strictObject({
   selfDamagePercent: percentSchema,
 });
 
+/** Turning into another attack: after `uses` uses, the next one shows `message` and is the attack `into`. */
+const transformSchema = z.strictObject({
+  uses: z.int().min(1).max(9),
+  into: idSchema,
+  message: textSchema,
+});
+
 /** Which target each effect type must use. */
 const REQUIRED_TARGET = {
   damage: 'enemy',
@@ -66,6 +75,7 @@ export const attackSchema = z
     recoil: percentSchema.optional(),
     recoilMessage: textSchema.optional(),
     overuse: overuseSchema.optional(),
+    transform: transformSchema.optional(),
   })
   .superRefine((attack, ctx) => {
     if (
@@ -102,6 +112,20 @@ export const attackSchema = z
         code: 'custom',
         path: ['overuse'],
         message: 'only a self-target attack can have overuse',
+      });
+    }
+    if (attack.transform !== undefined && attack.overuse !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['transform'],
+        message: 'an attack cannot have both transform and overuse',
+      });
+    }
+    if (attack.transform?.into === attack.id) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['transform', 'into'],
+        message: 'an attack cannot turn into itself',
       });
     }
     const required = REQUIRED_TARGET[attack.effect.type];

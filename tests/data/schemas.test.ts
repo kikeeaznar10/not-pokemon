@@ -94,6 +94,24 @@ describe('schemas: one broken fixture per rule', () => {
     expect(errorsAfter((f) => (f['attacks.json'][0].overuse = overuse))[0]).toMatch(/only a self-target/);
   });
 
+  it('attacks: a transform cannot go with overuse nor turn into itself', () => {
+    const transform = { uses: 2, into: 'pulsacion', message: 'Texto' };
+    expect(errorsAfter((f) => (f['attacks.json'][0].transform = transform))).toEqual([]);
+    expect(errorsAfter((f) => (f['attacks.json'][0].transform = { ...transform, uses: 0 }))[0]).toMatch(
+      /transform\.uses/,
+    );
+    expect(
+      errorsAfter((f) => (f['attacks.json'][0].transform = { ...transform, into: f['attacks.json'][0].id })),
+    ).toEqual([expect.stringMatching(/cannot turn into itself/)]);
+    const both = errorsAfter((f) =>
+      Object.assign(f['attacks.json'][2], {
+        transform,
+        overuse: { uses: 2, message: 'Texto', selfDamagePercent: 10 },
+      }),
+    );
+    expect(both).toContainEqual(expect.stringMatching(/both transform and overuse/));
+  });
+
   it('attacks: an HP swap must target the enemy', () => {
     expect(errorsAfter((f) => (f['attacks.json'][0].effect = { type: 'swap_hp' }))).toEqual([]);
     expect(

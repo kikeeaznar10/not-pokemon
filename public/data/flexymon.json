@@ -404,7 +404,7 @@
       "defense": 18,
       "speed": 18
     },
-    "attacks": ["amanar_torneo", "puesta_en_marcha", "formacion_cliente"],
+    "attacks": ["amanar_torneo", "ron_con_brugal", "formacion_cliente"],
     "arena": true
   },
   {

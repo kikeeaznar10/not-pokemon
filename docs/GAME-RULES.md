@@ -132,6 +132,16 @@ count). Use number `overuse.uses` works normally and then shows `overuse.message
 except damaging the user by `floor(maxHp × selfDamagePercent / 100)` (minimum 1), which can make it faint. The
 opponent AI does not take this into account. (`src/logic/battle.ts`)
 
+## Transforming attacks
+
+An attack with `transform` is counted per flexymon for the whole battle each time it is chosen, hit or miss
+(switching out does not reset the count). The first `transform.uses` uses are the attack itself. On the next one the
+battle shows `transform.message` and the slot becomes the attack `transform.into` for the rest of that battle: that
+use and every later one resolve as `into` (its name, sound, accuracy and effect), and the attack menu shows `into`'s
+name and accuracy in that slot. The opponent AI weighs a transformed slot as its `into` attack. Toni's *Ron con
+brugal* heals 20 % twice; the third time "Toni ya está muy bebido, llegó la hora..." and it becomes *Colleja de
+brugal*, a strong hit. (`src/logic/battle.ts`)
+
 ## HP swap
 
 A `swap_hp` attack (Toni's *Amañar torneo*) that hits makes the user and the foe swap their current HP: each takes

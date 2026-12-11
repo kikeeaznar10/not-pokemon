@@ -286,7 +286,7 @@ test.describe('the real world', () => {
     expect(await hook<string[]>(page, 'dataErrors')).toEqual([]);
     expect(await hook(page, 'dataSummary')).toMatchObject({
       flexymon: 23,
-      attacks: 57,
+      attacks: 58,
       items: 8,
       npcs: 73,
       zones: 20,

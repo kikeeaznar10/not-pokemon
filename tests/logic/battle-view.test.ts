@@ -106,6 +106,20 @@ describe('battle-view: a round', () => {
     expect(texts(viewSteps(events, custom))).toEqual(['¡Ratón se lo carga todo!']);
   });
 
+  it("a transform shows the attack's own message", () => {
+    const s = createBattle([inst('raton', 'p')], [inst('portatil', 'w')], 'wild');
+    const base = data.attacks.get('pulsacion')!;
+    const own = { ...base, transform: { uses: 2, into: 'compilar', message: '¡{name} ya no puede más!' } };
+    const custom: ViewContext = {
+      ...ctx(s),
+      data: { ...data, attacks: new Map(data.attacks).set(base.id, own) },
+    };
+    const events: BattleEvent[] = [
+      { type: 'transform', who: 'player', uid: 'p', attackId: base.id, into: 'compilar' },
+    ];
+    expect(texts(viewSteps(events, custom))).toEqual(['¡Ratón ya no puede más!']);
+  });
+
   it('a miss, a debuff and its end become messages', () => {
     const s = createBattle([inst('portatil', 'p')], [inst('raton', 'w')], 'wild');
     const evs: BattleEvent[] = [
@@ -268,6 +282,21 @@ describe('battle-view: menus', () => {
       { id: 'pantallazo_azul', label: 'Pantallazo azul', enabled: true, accuracy: 'Precisión 80 %' },
       { id: 'actualizacion', label: 'Actualización', enabled: true, accuracy: 'Precisión 100 %' },
     ]);
+  });
+
+  it('attack menu shows a transformed slot as the attack it has become', () => {
+    const base = data.attacks.get('actualizacion')!;
+    const own = { ...base, transform: { uses: 2, into: 'compilar', message: 'x' } };
+    const custom = { ...data, attacks: new Map(data.attacks).set(base.id, own) };
+    const s = createBattle([inst('portatil', 'p')], [inst('raton')], 'wild');
+    expect(attackMenu(s, custom, t)[2]).toMatchObject({ id: 'actualizacion', label: 'Actualización' });
+    const used = { ...s, uses: { 'player:p:actualizacion': 2 } };
+    expect(attackMenu(used, custom, t)[2]).toEqual({
+      id: 'actualizacion',
+      label: 'Compilar',
+      enabled: true,
+      accuracy: 'Precisión 95 %',
+    });
   });
 
   it('team menu greys out the active and fainted members', () => {

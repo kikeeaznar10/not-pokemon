@@ -593,14 +593,30 @@
     }
   },
   {
-    "id": "puesta_en_marcha",
-    "name": "Puesta en marcha",
-    "sound": "assets/audio/sfx/puesta_en_marcha.ogg",
+    "id": "ron_con_brugal",
+    "name": "Ron con brugal",
+    "sound": "assets/audio/sfx/ron_con_brugal.ogg",
+    "accuracy": 100,
+    "target": "self",
+    "effect": {
+      "type": "heal",
+      "percent": 20
+    },
+    "transform": {
+      "uses": 2,
+      "into": "colleja_brugal",
+      "message": "¡{name} ya está muy bebido, llegó la hora... Ron con brugal se ha transformado en Colleja de brugal!"
+    }
+  },
+  {
+    "id": "colleja_brugal",
+    "name": "Colleja de brugal",
+    "sound": "assets/audio/sfx/colleja_brugal.ogg",
     "accuracy": 90,
     "target": "enemy",
     "effect": {
       "type": "damage",
-      "power": 60
+      "power": 100
     }
   },
   {

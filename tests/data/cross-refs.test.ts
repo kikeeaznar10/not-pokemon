@@ -8,6 +8,18 @@ describe('cross-references (one test per rule)', () => {
     ]);
   });
 
+  it('a transform turns into an existing attack that does not transform again', () => {
+    expect(
+      errorsAfter((f) => (f['attacks.json'][0].transform = { uses: 2, into: 'compilarr', message: 'x' })),
+    ).toEqual(['attacks.json › [0].transform.into › unknown attack "compilarr"']);
+    expect(
+      errorsAfter((f) => {
+        f['attacks.json'][0].transform = { uses: 2, into: f['attacks.json'][1].id, message: 'x' };
+        f['attacks.json'][1].transform = { uses: 2, into: f['attacks.json'][0].id, message: 'x' };
+      }),
+    ).toHaveLength(2);
+  });
+
   it('flexymon ids in NPC teams', () => {
     expect(errorsAfter((f) => (f['npcs.json'][1].team[1] = 'monitor'))).toEqual([
       'npcs.json › [1].team[1] › unknown flexymon "monitor"',

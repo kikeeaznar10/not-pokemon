@@ -7,6 +7,7 @@ import {
   battleItems,
   chooseAction,
   createBattle,
+  currentAttackId,
   introEvents,
   type BattleAction,
   type BattleState,
@@ -76,6 +77,63 @@ describe('battle: bonus and overuse', () => {
     expect(mine[1]).toEqual(['attack', 'heal', 'modifier', 'overuse']);
     expect(mine[2]).toEqual(['attack', 'damage']);
     expect(activeFlexymon(state, 'player').currentHp).toBe(34);
+  });
+});
+
+describe('battle: transforming attacks', () => {
+  // Portátil's Actualización (heal 30 %) turns into Compilar (damage) after 2 uses.
+  const attacks = new Map(data.attacks);
+  attacks.set('actualizacion', {
+    ...data.attacks.get('actualizacion')!,
+    transform: { uses: 2, into: 'compilar', message: 'x' },
+  });
+  const transforming = { ...data, attacks };
+
+  it('works normally `uses` times, then announces the change once and is the new attack from then on', () => {
+    let state = createBattle([inst('portatil', 'p', { currentHp: 10 })], [inst('raton', 'w')], 'wild');
+    const mine: string[][] = [];
+    const ids: string[] = [];
+    for (let round = 0; round < 4; round += 1) {
+      expect(currentAttackId(state, 'player', 'p', 'actualizacion', transforming)).toBe(
+        round < 2 ? 'actualizacion' : 'compilar',
+      );
+      // The wild Ratón (faster) uses its speed debuff and misses; then the player's attack hits.
+      const step = chooseAction(
+        state,
+        { type: 'attack', attackId: 'actualizacion' },
+        { data: transforming, rng: scriptedRng({ pick: [1], int: [100, 1], float: [1] }) },
+      );
+      state = step.state;
+      const own = step.events.filter((e) => 'who' in e && e.who === 'player');
+      mine.push(own.map((e) => e.type));
+      ids.push(...own.flatMap((e) => (e.type === 'attack' ? [e.attackId] : [])));
+    }
+    expect(mine).toEqual([['attack', 'heal'], ['attack', 'heal'], ['transform', 'attack'], ['attack']]);
+    expect(ids).toEqual(['actualizacion', 'actualizacion', 'compilar', 'compilar']);
+    expect(state.opponent.team[0]!.currentHp).toBeLessThan(30);
+  });
+
+  it('the opponent AI weighs a transformed slot as its new attack and still counts the slot', () => {
+    let state = createBattle([inst('raton', 'p')], [inst('portatil', 'w', { currentHp: 10 })], 'wild');
+    const theirs: string[] = [];
+    for (let round = 0; round < 3; round += 1) {
+      // Wild AI picks slot 2 (Actualización); the player's Rueda de scroll (faster) misses.
+      const step = chooseAction(
+        state,
+        { type: 'attack', attackId: 'rueda_scroll' },
+        { data: transforming, rng: scriptedRng({ pick: [2], int: [100, 1], float: [1] }) },
+      );
+      state = step.state;
+      theirs.push(
+        ...step.events.flatMap((e) =>
+          'who' in e && e.who === 'opponent' && (e.type === 'attack' || e.type === 'transform')
+            ? [e.type]
+            : [],
+        ),
+      );
+    }
+    expect(theirs).toEqual(['attack', 'attack', 'transform', 'attack']);
+    expect(state.uses['opponent:w:actualizacion']).toBe(3);
   });
 });
 

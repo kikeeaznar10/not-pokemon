@@ -213,10 +213,15 @@ the user loses when the attack hits, and with it `"recoilMessage"`, the text sho
 sí mismo!" (`{name}` is filled in) ([GAME-RULES.md](GAME-RULES.md) › Bonus, recoil and overuse). A
 self-target attack may add `"overuse": { "uses": 2, "message": "…", "selfDamagePercent": 15 }`: use number `uses`
 (2–9) in one battle shows `message` (`{name}` is filled in) and later uses only damage the user
-([GAME-RULES.md](GAME-RULES.md) › Bonus, recoil and overuse).
+([GAME-RULES.md](GAME-RULES.md) › Bonus, recoil and overuse). Any attack (not one with `overuse`) may add
+`"transform": { "uses": 2, "into": "<attack id>", "message": "…" }`: after `uses` (1–9) uses in one battle it turns
+into the attack `into` for the rest of that battle, announcing it with `message` (`{name}` is filled in); `into` must
+be another attack in `attacks.json` that does not transform itself, and need not be known by any species (Toni's
+*Ron con brugal* turns into *Colleja de brugal*; [GAME-RULES.md](GAME-RULES.md) › Transforming attacks).
 
 `accuracy` is 1–100 (percent chance to hit). How these numbers turn into damage: [GAME-RULES.md](GAME-RULES.md) ›
-Hit and damage. Every attack must be known by at least one species (world test). Run `npm run placeholders` for
+Hit and damage. Every attack must be known by at least one species, or be what such an attack transforms into
+(world test). Run `npm run placeholders` for
 its sound.
 
 ## Add an item

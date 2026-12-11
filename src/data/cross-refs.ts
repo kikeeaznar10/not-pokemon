@@ -49,6 +49,20 @@ export function checkCrossRefs(raw: RawGameData): DataError[] {
     }),
   );
 
+  // attacks.json: a transform turns into an existing attack that does not transform again.
+  const attackById = new Map(raw.attacks.map((a) => [a.id, a]));
+  raw.attacks.forEach((a, i) => {
+    if (!a.transform) return;
+    const into = attackById.get(a.transform.into);
+    if (!into) add('attacks.json', [i, 'transform', 'into'], `unknown attack "${a.transform.into}"`);
+    else if (into.transform)
+      add(
+        'attacks.json',
+        [i, 'transform', 'into'],
+        `attack "${into.id}" transforms too and cannot be a target`,
+      );
+  });
+
   // npcs.json: maps, enemy teams, shops.
   raw.npcs.forEach((npc, i) => {
     needMap('npcs.json', [i, 'map'], npc.map);

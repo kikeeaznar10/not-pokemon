@@ -12,7 +12,8 @@
  * of a round every modifier loses a turn. RNG call order per round (fixed, so seeds replay exactly):
  * AI choice → speed tie (only on a tie) → for each attack: hit roll, then damage roll (damage only).
  *
- * An attack with `overuse` is counted per flexymon for the whole battle (switching does not reset it).
+ * An attack with `overuse` or `transform` is counted per flexymon for the whole battle (switching does not reset
+ * it). A transformed attack resolves as its `into` attack; {@link currentAttackId} says which one a slot is now.
  *
  * Event `who` field: for `attack` and `miss` it is the attacker; for every other event it is the side
  * whose flexymon is affected.
@@ -68,7 +69,7 @@ export interface BattleState {
   opponent: BattleSide;
   /** The player's bag during the battle (item id → count). Items used here are subtracted. */
   items: Record<string, number>;
-  /** Times each attack with `overuse` has been used, keyed `side:uid:attackId`. */
+  /** Times each attack with `overuse` or `transform` has been used, keyed `side:uid:attackId`. */
   uses: Record<string, number>;
 }
 
@@ -102,6 +103,8 @@ export type BattleEvent =
   | { type: 'recoil'; who: Side; uid: string; attackId: string }
   /** The attack was just repeated enough to show its `overuse.message`. */
   | { type: 'overuse'; who: Side; uid: string; attackId: string }
+  /** The attack `attackId` turns into `into` for good (its `transform.message`); the `into` attack follows. */
+  | { type: 'transform'; who: Side; uid: string; attackId: string; into: string }
   /** A `swap_hp` attack landed: the user (`who`) now has `hp`, the foe `foeHp` (each capped at its own max). */
   | {
       type: 'swap_hp';
@@ -348,6 +351,22 @@ function addModifier(
   events.push({ type: 'modifier', who, uid: activeOf(side).uid, kind, stat, percent, turns });
 }
 
+/**
+ * The attack the slot `attackId` of flexymon `uid` (on side `who`) is now: its `transform.into` once it has been
+ * used `transform.uses` times in this battle, otherwise `attackId` itself.
+ */
+export function currentAttackId(
+  state: BattleState,
+  who: Side,
+  uid: string,
+  attackId: string,
+  data: BattleData,
+): string {
+  const transform = data.attacks.get(attackId)?.transform;
+  if (!transform) return attackId;
+  return (state.uses[`${who}:${uid}:${attackId}`] ?? 0) >= transform.uses ? transform.into : attackId;
+}
+
 /** Resolve one attack by the active of `who`. Mutates `s`. */
 function performAttack(
   s: BattleState,
@@ -359,6 +378,19 @@ function performAttack(
   const { data, rng } = ctx;
   const attack = lookup(data.attacks, attackId, 'attack');
   const attacker = activeOf(s[who]);
+  if (attack.transform) {
+    // Counted when chosen (hit or miss); past `uses`, the slot is the `into` attack (announced the first time).
+    const key = `${who}:${attacker.uid}:${attackId}`;
+    const used = (s.uses[key] ?? 0) + 1;
+    s.uses[key] = used;
+    if (used > attack.transform.uses) {
+      const into = attack.transform.into;
+      if (used === attack.transform.uses + 1)
+        events.push({ type: 'transform', who, uid: attacker.uid, attackId, into });
+      performAttack(s, who, into, ctx, events);
+      return;
+    }
+  }
   events.push({ type: 'attack', who, uid: attacker.uid, attackId });
   if (!rollHit(attack.accuracy, rng)) {
     events.push({ type: 'miss', who, uid: attacker.uid });
@@ -542,15 +574,25 @@ export function chooseAction(state: BattleState, action: BattleAction, ctx: Batt
 
   const opp = activeOf(s.opponent);
   const oppSpecies = lookup(ctx.data.flexymon, opp.speciesId, 'flexymon');
-  const oppAttack = chooseOpponentAttack(
+  // The AI weighs what each slot is now (a transformed one as its `into` attack) but always uses the slot's id,
+  // so the transform is counted and announced. When two slots are the same attack now, the transformed one wins.
+  const oppSlots = oppSpecies.attacks.map((id) => ({
+    id,
+    now: currentAttackId(s, 'opponent', opp.uid, id, ctx.data),
+  }));
+  const oppChoice = chooseOpponentAttack(
     {
       kind: s.kind,
-      attacks: oppSpecies.attacks.map((id) => lookup(ctx.data.attacks, id, 'attack')),
+      attacks: oppSlots.map((slot) => lookup(ctx.data.attacks, slot.now, 'attack')),
       currentHp: opp.currentHp,
       maxHp: maxHp(oppSpecies, opp),
     },
     ctx.rng,
   );
+  const oppSlot =
+    oppSlots.find((slot) => slot.now === oppChoice && slot.id !== slot.now) ??
+    oppSlots.find((slot) => slot.now === oppChoice);
+  const oppAttack = oppSlot?.id ?? oppChoice;
 
   const order: { who: Side; attackId: string }[] = [];
   switch (action.type) {

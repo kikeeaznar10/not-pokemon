@@ -119,8 +119,9 @@ describe('the real world', () => {
       const walkers = [...data.npcs.values()].filter((n) => n.map === id && n.type === 'talker' && n.wander);
       expect(walkers.length, id).toBeGreaterThanOrEqual(3);
     }
-    // Every attack is known by some species.
-    const used = new Set([...data.flexymon.values()].flatMap((s) => s.attacks));
+    // Every attack is known by some species, or is what a known attack transforms into.
+    const known = [...data.flexymon.values()].flatMap((s) => s.attacks);
+    const used = new Set([...known, ...known.flatMap((id) => data.attacks.get(id)?.transform?.into ?? [])]);
     expect([...data.attacks.keys()].filter((id) => !used.has(id))).toEqual([]);
     // Every species but the starter (handed over in the intro) and the combat room's boss is met in the wild.
     const met = new Set<string>();

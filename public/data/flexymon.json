@@ -244,7 +244,7 @@
       "defense": 19,
       "speed": 18
     },
-    "attacks": ["puerta", "ceo", "cesiiall"],
+    "attacks": ["puerta", "fichaje", "cesiiall"],
     "arena": true,
     "taunt": {
       "lines": ["Soy el CEO de este combate.", "Cierra la puerta al salir, que vas a perder."],

@@ -332,9 +332,9 @@
     }
   },
   {
-    "id": "ceo",
-    "name": "CEO",
-    "sound": "assets/audio/sfx/ceo.ogg",
+    "id": "fichaje",
+    "name": "Fichaje",
+    "sound": "assets/audio/sfx/fichaje.ogg",
     "accuracy": 90,
     "target": "enemy",
     "effect": {

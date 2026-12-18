@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Species } from '../../src/data/schemas';
-import { arenaFighters, arenaRivals } from '../../src/logic/arena';
+import { arenaFighters, arenaLocked, arenaRivals } from '../../src/logic/arena';
 
 /** A minimal valid species; only `id` and `arena` matter for these rules. */
-function sp(id: string, arena?: boolean): Species {
+function sp(id: string, arena?: boolean, locked?: boolean): Species {
   return {
     id,
     name: id,
@@ -12,6 +12,7 @@ function sp(id: string, arena?: boolean): Species {
     stats: { hp: 40, attack: 10, defense: 10, speed: 10 },
     attacks: ['a'],
     ...(arena === undefined ? {} : { arena }),
+    ...(locked === undefined ? {} : { arenaLocked: locked }),
   };
 }
 
@@ -40,5 +41,14 @@ describe('arenaFighters', () => {
   it('matches the rival list (same roster on both sides)', () => {
     const data = map(sp('portatil'), sp('ferri', true), sp('raton', false), sp('manu', true));
     expect(arenaFighters(data).map((s) => s.id)).toEqual(arenaRivals(data).map((s) => s.id));
+  });
+});
+
+describe('arenaLocked', () => {
+  it('a locked character is neither a fighter nor a rival, and is listed apart', () => {
+    const data = map(sp('fran', true), sp('enrique', true, true), sp('manu', true), sp('raton', false, true));
+    expect(arenaFighters(data).map((s) => s.id)).toEqual(['fran', 'manu']);
+    expect(arenaRivals(data).map((s) => s.id)).toEqual(['fran', 'manu']);
+    expect(arenaLocked(data).map((s) => s.id)).toEqual(['enrique']);
   });
 });

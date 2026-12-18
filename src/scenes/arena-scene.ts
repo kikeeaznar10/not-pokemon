@@ -5,7 +5,8 @@
  *
  * Flow (`ui`):
  * - `select`: "Elige tu personaje" — a full-screen menu of the custom flexymon (`arenaFighters`; only
- *   species flagged `arena: true`), icon + name. A chooses and enters the town; B does nothing.
+ *   species flagged `arena: true`), icon + name, then the locked ones (`arenaLocked`), greyed out with a padlock and
+ *   not choosable. A chooses and enters the town; B does nothing. A locked character never walks the town either.
  * - `room`: the town map `arena.json › map` (a zone, drawn once with `drawZoneMap`; its solid tiles block), the
  *   camera following the chosen character from `arena.json › spawn` (arrows/WASD, `src/world/room-character.ts`).
  *   The OTHER arena species (option A: never a copy of yourself) each walk one `arena.json › routes` loop
@@ -50,7 +51,7 @@ import { getGameData } from '../data/game-data';
 import type { Facing, Species } from '../data/schemas';
 import { isBlocked, type MapInfo } from '../data/tiled';
 import { t } from '../i18n';
-import { arenaFighters } from '../logic/arena';
+import { arenaFighters, arenaLocked } from '../logic/arena';
 import { assignRoutes, rivalLines, roomRivals } from '../logic/arena-room';
 import {
   afterDuel,
@@ -291,16 +292,19 @@ export class ArenaScene extends Phaser.Scene {
     this.fighter = null;
     this.message.setVisible(false);
     const species = arenaFighters(getGameData().flexymon);
+    // Locked characters (`arenaLocked`) come last, drawn locked; the picker never chooses them.
+    const locked = arenaLocked(getGameData().flexymon);
     // No custom flexymon at all (e.g. the test world): show the message instead of an empty menu.
     if (species.length === 0) {
       this.message.setText(t('arena.no_rivals')).setVisible(true);
       return;
     }
     this.menu.open(
-      species.map((s) => ({
+      [...species, ...locked].map((s, i) => ({
         label: s.name,
         image: s.sprite.portrait ?? s.sprite.front,
         smooth: s.sprite.portrait !== undefined,
+        locked: i >= species.length,
       })),
       t('arena.select'),
       (i) => {

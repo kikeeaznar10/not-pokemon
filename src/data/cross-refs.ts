@@ -155,12 +155,12 @@ export function checkCrossRefs(raw: RawGameData): DataError[] {
         `"${boss.id}" is a pickable character (arena: true), not a boss`,
       );
   }
-  const rivalsAtOnce = raw.flexymon.filter((s) => s.arena === true).length - 1;
+  const rivalsAtOnce = raw.flexymon.filter((s) => s.arena === true && s.arenaLocked !== true).length - 1;
   if (arena.routes.length < rivalsAtOnce)
     add(
       'arena.json',
       ['routes'],
-      `needs a route for every rival: ${rivalsAtOnce} (the arena flexymon minus the chosen one), has ${arena.routes.length}`,
+      `needs a route for every rival: ${rivalsAtOnce} (the unlocked arena flexymon minus the chosen one), has ${arena.routes.length}`,
     );
 
   return errors;

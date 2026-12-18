@@ -5,7 +5,8 @@
  * keep their size however many characters there are. The picture is the species' `portrait` (a large full-body image, drawn
  * smoothly scaled to fit the card: the selected one fills it, the others are a little smaller and dimmed) or, without
  * one, its 64 × 64 `front` sprite (pixel-scaled ×1.5, the selected one ×2; one step smaller each when there are too
- * many characters for 128 px cards). The selected card is lit. Left/right (or up/down) move with wrap-around, A
+ * many characters for 128 px cards). The selected card is lit. A `locked` entry is drawn dark with a padlock: the
+ * cursor can rest on it, but A only plays the error sound. Left/right (or up/down) move with wrap-around, A
  * chooses; B does nothing (it is the top level). Everything is fixed to the camera. Input comes from
  * `src/core/input.ts`.
  *
@@ -25,6 +26,8 @@ export interface PickerEntry {
   image: string;
   /** True for a `portrait`: scaled smoothly to fit the card instead of in whole pixel steps. */
   smooth?: boolean;
+  /** True for a character that cannot be chosen yet: drawn dark with a padlock; A does nothing. */
+  locked?: boolean;
 }
 
 /** Widest a card gets (base pixels). */
@@ -42,8 +45,13 @@ const SPRITE_SIZE = 64;
 /** Tallest a portrait is drawn when selected; the others are drawn at OFF / ON of the selected size. */
 const PORTRAIT_H_ON = 140;
 const PORTRAIT_H_OFF = 116;
-/** Tint of the cards not selected (portraits only). */
+/** Tint of the cards not selected (portraits only), and of a locked character's picture. */
 const DIM = 0xa8a8b8;
+const LOCKED_TINT = 0x303040;
+/** Padlock on a locked card: centre height and colours. */
+const LOCK_Y = CARD_TOP + 78;
+const LOCK_COLOR = 0xd8d8e0;
+const LOCK_EDGE = 0x202028;
 const CARD_FILL = 0x2a2340;
 const CARD_FILL_ON = 0x4a4068;
 /** Font size of the names (px), and the smallest a long name is set in to fit its card. */
@@ -114,7 +122,12 @@ export class CharacterPicker {
       // A name wider than its card is set in a smaller font (crisp, unlike scaling) until it fits.
       for (let size = NAME_SIZE - 1; name.width > cardW - 4 && size >= NAME_SIZE_MIN; size--)
         name.setFontSize(size);
-      const card = this.scene.add.container(0, 0, [box, sprite, name]);
+      const parts: Phaser.GameObjects.GameObject[] = [box, sprite, name];
+      if (e.locked) {
+        name.setAlpha(0.6);
+        parts.push(this.padlock());
+      }
+      const card = this.scene.add.container(0, 0, parts);
       items.push(card);
       return { card, box, sprite };
     });
@@ -153,6 +166,10 @@ export class CharacterPicker {
       return;
     }
     if (input.justPressed('a')) {
+      if (this.entries[this.cursor]?.locked) {
+        uiSound('error');
+        return;
+      }
       uiSound('confirm');
       this.onChoose?.(this.cursor);
     }
@@ -161,7 +178,10 @@ export class CharacterPicker {
   /** The picker as data (the `GridMenu` state shape), or `null` when closed. */
   state(): GridMenuState | null {
     if (!this.root) return null;
-    return { options: this.entries.map((e) => ({ label: e.label, enabled: true })), cursor: this.cursor };
+    return {
+      options: this.entries.map((e) => ({ label: e.label, enabled: !e.locked })),
+      cursor: this.cursor,
+    };
   }
 
   /** Scroll the row so the cursor's card is on screen, light it and size every picture (see the module comment). */
@@ -184,13 +204,34 @@ export class CharacterPicker {
         // of it, so a wide portrait capped by the card's width still grows when selected.
         const full = Math.min(PORTRAIT_H_ON / sprite.height, (box.width - 6) / sprite.width);
         sprite.setScale(on ? full : (full * PORTRAIT_H_OFF) / PORTRAIT_H_ON);
-        if (on) sprite.clearTint();
+        if (this.entries[i]?.locked) sprite.setTint(LOCKED_TINT);
+        else if (on) sprite.clearTint();
         else sprite.setTint(DIM);
         return;
       }
       const big = box.width + 6 >= SPRITE_SIZE * 2 ? 2 : 1.5;
       const size = SPRITE_SIZE * (on ? big : big === 2 ? 1.5 : 1);
       sprite.setDisplaySize(size, size);
+      if (this.entries[i]?.locked) sprite.setTint(LOCKED_TINT);
     });
+  }
+
+  /** A padlock drawn over a locked card's picture (card-local coordinates). */
+  private padlock(): Phaser.GameObjects.Graphics {
+    const g = this.scene.add.graphics();
+    g.lineStyle(7, LOCK_EDGE)
+      .beginPath()
+      .arc(0, LOCK_Y - 8, 11, Math.PI, 0)
+      .strokePath();
+    g.lineStyle(4, LOCK_COLOR)
+      .beginPath()
+      .arc(0, LOCK_Y - 8, 11, Math.PI, 0)
+      .strokePath();
+    g.fillStyle(LOCK_EDGE).fillRoundedRect(-18, LOCK_Y - 10, 36, 30, 5);
+    g.fillStyle(LOCK_COLOR).fillRoundedRect(-16, LOCK_Y - 8, 32, 26, 4);
+    g.fillStyle(LOCK_EDGE)
+      .fillCircle(0, LOCK_Y + 2, 4)
+      .fillRect(-2, LOCK_Y + 2, 4, 9);
+    return g;
   }
 }

@@ -45,6 +45,9 @@ export const speciesSchema = z.strictObject({
   /** When true, this species takes part in the combat room (Sala de combate) as a pickable character and
    * a rival. Defaults to false. */
   arena: z.boolean().optional(),
+  /** With `arena`, the character is locked: shown last on the combat room's picker, greyed out with a padlock, and
+   * neither pickable nor a rival walking the town. Defaults to false. */
+  arenaLocked: z.boolean().optional(),
   /** What this character says before a combat-room fight (two messages); see {@link tauntSchema}. */
   taunt: tauntSchema.optional(),
 });

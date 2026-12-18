@@ -4,14 +4,20 @@
  * reads these to build its two pick menus.
  *
  * Only the custom flexymon (those flagged `arena: true` in `flexymon.json`) take part in the room — both as the
- * player's fighter and as the rival. The built-in species (Portátil, Ratón…) are not offered. Both lists keep the
- * species in the order of `flexymon.json`.
+ * player's fighter and as the rival. The built-in species (Portátil, Ratón…) are not offered. A character also flagged
+ * `arenaLocked` takes no part: the picker only shows it, locked, after the others ({@link arenaLocked}). Every list
+ * keeps the species in the order of `flexymon.json`.
  */
 import type { Species } from '../data/schemas';
 
-/** The species that take part in the combat room: those flagged `arena: true`, in file order. */
+/** The species that take part in the combat room: those flagged `arena: true` and not `arenaLocked`, in file order. */
 export function arenaRoster(flexymon: ReadonlyMap<string, Species>): Species[] {
-  return [...flexymon.values()].filter((s) => s.arena === true);
+  return [...flexymon.values()].filter((s) => s.arena === true && s.arenaLocked !== true);
+}
+
+/** The locked characters (`arena` and `arenaLocked`), in file order: shown last on the picker, never playable. */
+export function arenaLocked(flexymon: ReadonlyMap<string, Species>): Species[] {
+  return [...flexymon.values()].filter((s) => s.arena === true && s.arenaLocked === true);
 }
 
 /** The species offered as rivals in the room (the arena roster). */

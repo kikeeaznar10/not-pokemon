@@ -29,11 +29,12 @@ Validated at boot by the zod schemas in `src/data/schemas/` (one per file), then
   with the same name are loaded; zone `file` matches `maps/….tmj`.
 - `flexymon.json`: stats whole 1–999, 1–3 attacks; optional `sprite.overworld` (an `assets/….png` 64 × 128 walk
   sheet); optional `arena` boolean (`true` makes the species a pickable character and a rival in the combat room);
+  optional `arenaLocked` boolean (with `arena`: shown locked on the picker, neither pickable nor a rival);
   optional `taunt` (`{ lines: 1–2 non-empty texts, sound?: assets/….ogg }`, the pre-fight lines). See
   [CONTENT.md](../../docs/CONTENT.md) › The combat room.
 - `arena.json`: `map` a zone; `spawn` and every tile of every route walkable on it; routes of ≥ 2 points, every leg
   (and the last back to the first) a straight line, no point equal to the next, `waitMs` min ≤ max; route starts
-  distinct and not the spawn; at least one route per rival (arena species − 1); `healer` and `board` (≥ 1 tile each)
+  distinct and not the spawn; at least one route per rival (unlocked arena species − 1); `healer` and `board` (≥ 1 tile each)
   inside the map; `respawn` walkable; optional `boss`: `species` a known flexymon that is not `arena: true`, `stand`
   inside the map; optional `clock`: `tiles` (≥ 1, inside the map), `image` and `email.avatar` `assets/….png`,
   `email.from`/`to`/`date`/`subject` non-empty, `email.body` ≥ 1 non-empty paragraph, `email.signature` lines. `flexymon.json › taunt.rematch`: 1–2 lines.

@@ -89,6 +89,9 @@ JSON (content text is not duplicated in `es.json`).
    - `arena` (optional, default `false`): `true` makes the species a pickable character and a rival in the combat
      room (Sala de combate — this build's only screen; see *The combat room*). The custom "person" flexymon (Ferri,
      Ferrando, Manu, Fran, Sandoval, Orts, Enrique, Toni, Dani Lluc, Rafa) set it; mark a new one the same way to add it to the room.
+   - `arenaLocked` (optional, default `false`): with `arena`, the character is **locked** — shown last on the picker,
+     dark with a padlock, and A does nothing on it; it is not a rival either, so it never walks the town. Enrique is
+     locked. Remove the flag to unlock a character.
    - `taunt` (optional): the two lines this character says before a combat-room fight, as
      `{ "lines": ["…", "…"], "sound": "assets/…ogg" }` — one or two `lines`, and an optional one-shot `sound` clip
      played when it speaks (on top of the typing voice, which is the species `cry`). Without a `taunt`, a rival says
@@ -180,7 +183,7 @@ in order (`assignRoutes`, `src/logic/arena-room.ts`).
 - Checks at load: route starts are distinct and not the spawn; the spawn, the respawn and every tile of every route
   are walkable on the map; every `healer`, `board` and `clock.tiles` tile and the boss's `stand` are inside it; the boss species
   exists and is not `arena: true`; there are at least as many routes as rivals
-  (arena species minus one). The texts (cake, board, title screen, clocking in) are the `arena.*` keys of `src/i18n/es.json`.
+  (unlocked arena species minus one). The texts (cake, board, title screen, clocking in) are the `arena.*` keys of `src/i18n/es.json`.
 
 ## Add an attack
 

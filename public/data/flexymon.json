@@ -385,7 +385,8 @@
       "speed": 17
     },
     "attacks": ["eso_no_es_prioritario", "cambio_de_alcance", "roadmap"],
-    "arena": true
+    "arena": true,
+    "arenaLocked": true
   },
   {
     "id": "toni",

@@ -142,8 +142,18 @@ test('boots into the combat room offering the custom flexymon as characters', as
   expect(view?.ui).toBe('select');
   // Only the custom "person" flexymon (flexymon.json › arena: true) are pickable: no built-ins.
   expect(view?.roster).toEqual(expect.arrayContaining(['ferri', 'ferrando', 'manu', 'fran']));
-  expect(view?.menu?.options.length).toBe(view!.roster.length);
+  // A locked character (arenaLocked: Enrique) is shown last, greyed out, and is not in the roster.
+  expect(view?.roster).not.toContain('enrique');
+  expect(view?.menu?.options.length).toBe(view!.roster.length + 1);
+  expect(view?.menu?.options.at(-1)).toEqual({ label: 'Enrique', enabled: false });
   expect(view?.player).toBeNull();
+
+  // Pressing A on it does nothing: still on the picker.
+  await press(page, 'ArrowLeft');
+  expect((await arena(page))?.menu?.cursor).toBe(view!.roster.length);
+  await page.screenshot({ path: testInfo.outputPath(`arena-locked-${testInfo.project.name}.png`) });
+  await press(page, 'z');
+  expect((await arena(page))?.ui).toBe('select');
 
   await page.screenshot({ path: testInfo.outputPath(`arena-select-${testInfo.project.name}.png`) });
   expect(errors, errors.join('\n')).toEqual([]);
@@ -161,7 +171,6 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
   expect(room.fighter).toBe('ferri');
   expect(room.rivals.map((r) => r.id).sort()).toEqual([
     'dani',
-    'enrique',
     'ferrando',
     'fran',
     'manu',

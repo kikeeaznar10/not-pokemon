@@ -86,6 +86,8 @@ export interface ArenaRivalView {
   y: number;
   /** True while a step is in progress. */
   moving: boolean;
+  /** True once beaten in this run (drawn greyed out with a green tick). */
+  done: boolean;
 }
 
 /** The room as plain data (for the E2E hooks). */
@@ -747,6 +749,7 @@ export class ArenaScene extends Phaser.Scene {
       this.bossSpecies()?.id ?? null,
     );
     this.run = outcome.run;
+    this.markBeaten();
     if (result === 'win') arenaRecordStore.write(outcome.record);
     if (outcome.fainted && this.mine) {
       this.mine = healFull(fighter, this.mine);
@@ -758,6 +761,11 @@ export class ArenaScene extends Phaser.Scene {
     this.updateHud();
     if (outcome.bossUnlocked) this.spawnBoss();
     if (outcome.title) this.showTitle(fighter);
+  }
+
+  /** Grey out (with a green tick) every rival already beaten in this run, so the player sees who is left. */
+  private markBeaten(): void {
+    this.rivals.forEach((r) => r.char.setDone(isBeaten(this.run, r.char.species.id)));
   }
 
   /** The boss species of `arena.json › boss`, if the room has one. */
@@ -780,7 +788,7 @@ export class ArenaScene extends Phaser.Scene {
   private placePlayer(x: number, y: number, facing: Facing): void {
     const fighter = this.fighter;
     if (!fighter) return;
-    this.player?.sprite.destroy();
+    this.player?.destroy();
     this.player = new RoomCharacter(this, fighter, x, y, facing);
     this.cameras.main.startFollow(this.player.sprite, true, 1, 1, -TILE_SIZE / 2, -TILE_SIZE / 2);
   }
@@ -833,9 +841,9 @@ export class ArenaScene extends Phaser.Scene {
   /** Remove the characters (the town map stays drawn for the next pick) and stop following the player. */
   private clearCharacters(): void {
     this.cameras.main.stopFollow();
-    this.player?.sprite.destroy();
-    this.rivals.forEach((r) => r.char.sprite.destroy());
-    this.boss?.sprite.destroy();
+    this.player?.destroy();
+    this.rivals.forEach((r) => r.char.destroy());
+    this.boss?.destroy();
     this.boss = null;
     this.player = null;
     this.rivals = [];
@@ -881,6 +889,7 @@ export class ArenaScene extends Phaser.Scene {
         x: r.char.state.x,
         y: r.char.state.y,
         moving: r.char.state.step !== null,
+        done: r.char.done,
       })),
       player: p ? { x: p.x, y: p.y, facing: p.facing, moving: p.step !== null } : null,
       menu: this.menu.state(),
@@ -907,6 +916,14 @@ export class ArenaScene extends Phaser.Scene {
     this.placePlayer(x, y, facing);
     if (hp !== undefined) this.mine = { ...this.mine, currentHp: Math.max(0, Math.floor(hp)) };
     this.updateHud();
+    return true;
+  }
+
+  /** Test hook: count the rival `id` as beaten in this run (as after a won duel). False if not in the town. */
+  debugBeat(id: string): boolean {
+    if (this.ui !== 'room' || !this.rivals.some((r) => r.char.species.id === id)) return false;
+    if (!isBeaten(this.run, id)) this.run = { ...this.run, beaten: [...this.run.beaten, id] };
+    this.markBeaten();
     return true;
   }
 }

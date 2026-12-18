@@ -227,6 +227,8 @@ export interface E2EHooks {
   arena(): ArenaView | null;
   /** Combat room: put the character on a town tile (optionally with `hp` HP left). False if not in the town. */
   arenaPlace(x: number, y: number, facing: Facing, hp?: number): boolean;
+  /** Combat room: count rival `id` as beaten this run (greyed out with a tick). False when not in the town. */
+  arenaBeat(id: string): boolean;
   /** The stored combat-room record (`flexymon.arena.v1`) as raw text, or `null`. */
   arenaRecord(): string | null;
   /** The battle screen as data (ui, menu, message, both sides' logic HP and shown HP), or `null`. */
@@ -404,6 +406,10 @@ if (import.meta.env.DEV || import.meta.env.VITE_E2E === '1') {
     arenaPlace: (x, y, facing, hp) =>
       game.scene.isActive(ARENA_SCENE)
         ? (game.scene.getScene(ARENA_SCENE) as ArenaScene).debugPlace(x, y, facing, hp)
+        : false,
+    arenaBeat: (id) =>
+      game.scene.isActive(ARENA_SCENE)
+        ? (game.scene.getScene(ARENA_SCENE) as ArenaScene).debugBeat(id)
         : false,
     arenaRecord: () => window.localStorage.getItem(ARENA_RECORD_KEY),
     battle: () =>

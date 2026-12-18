@@ -6,6 +6,9 @@
  * Sprite: the species' optional `sprite.overworld` 64 × 128 walk sheet (2 columns stand/stride × 4 rows
  * down/left/right/up, the player's layout) shows facing and walk frames; without one the 64 × 64 `front`
  * sprite is drawn as a still token standing on the tile.
+ *
+ * A rival already beaten in this run is marked "done" ({@link RoomCharacter.setDone}): drawn greyed out with a green
+ * tick floating over its head, so the player sees at a glance who is still left to fight.
  */
 import Phaser from 'phaser';
 import { TILE_SIZE } from '../config/game';
@@ -29,6 +32,25 @@ import { playerFrame } from './player';
 const STILL_W = TILE_SIZE;
 const STILL_H = Math.round(TILE_SIZE * 1.5);
 
+/** Tint of a beaten ("done") character: a dull grey wash. */
+const DONE_TINT = 0x8c8c8c;
+/** Texture key of the "done" tick drawn over a beaten character. */
+const DONE_BADGE = 'room-done-badge';
+/** The tick, one character per pixel (drawn ×2): O outline, G green disc, W white tick, '.' transparent. */
+const DONE_GRID = [
+  '..OOOO..',
+  '.OGGGGO.',
+  'OGGGGWGO',
+  'OGGGWGGO',
+  'OWGWGGGO',
+  'OGWGGGGO',
+  '.OGGGGO.',
+  '..OOOO..',
+];
+const DONE_COLOURS: Record<string, number> = { O: 0x202028, G: 0x38b048, W: 0xf8f8f8 };
+/** Gap between the top of the sprite and the tick (base pixels). */
+const DONE_GAP = 1;
+
 /** One flexymon walking around (or standing in) the room. */
 export class RoomCharacter {
   readonly sprite: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -36,9 +58,13 @@ export class RoomCharacter {
   /** True when drawing from a 64 × 128 walk sheet (otherwise a still `front` token). */
   private readonly sheet: boolean;
   readonly species: Readonly<Species>;
+  /** The green tick over a beaten character, or `null`. */
+  private badge: Phaser.GameObjects.Image | null = null;
+  private readonly scene: Phaser.Scene;
 
   constructor(scene: Phaser.Scene, species: Readonly<Species>, x: number, y: number, facing: Facing) {
     this.species = species;
+    this.scene = scene;
     this.move = createMoveState(x, y, facing);
     const walk = species.sprite.overworld;
     this.sheet = walk ? prepareSheet(scene, walk) : false;
@@ -101,6 +127,36 @@ export class RoomCharacter {
     return this.move.step ? this.move.step.to : { x: this.move.x, y: this.move.y };
   }
 
+  /** Whether it is marked as beaten in this run. */
+  get done(): boolean {
+    return this.badge !== null;
+  }
+
+  /** Mark it as beaten (greyed out, a green tick over its head) or not. */
+  setDone(done: boolean): void {
+    if (done === this.done) return;
+    if (done) {
+      ensureDoneBadge(this.scene);
+      this.sprite.setTint(DONE_TINT);
+      this.badge = this.scene.add
+        .image(0, 0, DONE_BADGE)
+        .setOrigin(0.5, 1)
+        .setDepth(this.sprite.depth + 1);
+    } else {
+      this.sprite.clearTint();
+      this.badge?.destroy();
+      this.badge = null;
+    }
+    this.draw();
+  }
+
+  /** Remove its sprite (and tick) from the scene. */
+  destroy(): void {
+    this.sprite.destroy();
+    this.badge?.destroy();
+    this.badge = null;
+  }
+
   /** True if it stands on, or is stepping into, tile (x, y). */
   occupies(x: number, y: number): boolean {
     const s = this.move;
@@ -118,5 +174,25 @@ export class RoomCharacter {
       // Still token: feet centred on the tile.
       this.sprite.setPosition(Math.round((pos.x + 0.5) * TILE_SIZE), Math.round((pos.y + 1) * TILE_SIZE));
     }
+    if (this.badge) {
+      const top = this.sprite.getTopCenter();
+      this.badge.setPosition(Math.round(top.x ?? 0), Math.round((top.y ?? 0) - DONE_GAP));
+    }
   }
+}
+
+/** Paint the "done" tick into a texture (once per game). */
+function ensureDoneBadge(scene: Phaser.Scene): void {
+  if (scene.textures.exists(DONE_BADGE)) return;
+  const g = scene.make.graphics({ x: 0, y: 0 }, false);
+  DONE_GRID.forEach((line, y) =>
+    [...line].forEach((c, x) => {
+      const colour = DONE_COLOURS[c];
+      if (colour === undefined) return;
+      g.fillStyle(colour);
+      g.fillRect(x * 2, y * 2, 2, 2);
+    }),
+  );
+  g.generateTexture(DONE_BADGE, DONE_GRID[0]!.length * 2, DONE_GRID.length * 2);
+  g.destroy();
 }

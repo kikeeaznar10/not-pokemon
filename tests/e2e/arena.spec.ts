@@ -16,7 +16,7 @@ interface ArenaView {
   ui: 'notice' | 'select' | 'room' | 'battle';
   fighter: string | null;
   roster: string[];
-  rivals: { id: string; x: number; y: number; moving: boolean }[];
+  rivals: { id: string; x: number; y: number; moving: boolean; done: boolean }[];
   player: Tile | null;
   menu: { options: { label: string; enabled: boolean }[]; cursor: number } | null;
   dialog: { full: string } | null;
@@ -204,9 +204,19 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
   ]);
   expect(room.clockedIn).toBe(false);
 
+  expect(room.rivals.every((r) => !r.done)).toBe(true);
+
   // Clock in first, then catch a rival walking its route near the spawn.
   await clockInAndReturn(page);
   const ahead = await catchRival(page);
+  // A rival beaten earlier in the run is greyed out with a green tick; the others are not
+  // (the one nearest the player, so the screenshot shows it).
+  const now = (await arena(page))!;
+  const far = (r: Rival): number => Math.abs(r.x - now.player!.x) + Math.abs(r.y - now.player!.y);
+  const other = now.rivals.filter((r) => r.id !== ahead!.id).sort((p, q) => far(p) - far(q))[0]!;
+  expect(await hook<boolean>(page, 'arenaBeat', other.id)).toBe(true);
+  const marked = (await arena(page))!.rivals;
+  expect(marked.filter((r) => r.done).map((r) => r.id)).toEqual([other.id]);
   await page.screenshot({ path: testInfo.outputPath(`arena-room-${testInfo.project.name}.png`) });
 
   // A talks: two messages appear, then the battle starts.

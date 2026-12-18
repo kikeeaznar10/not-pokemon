@@ -17,8 +17,9 @@ point, holding still while the player is within `ARENA_HOLD_DISTANCE` (2) tiles,
 Standing in front of a rival (on its tile or the one it is stepping into) and pressing A stops it; it turns to the player and says its two `taunt` lines (with its `cry` as the typing voice
 and its optional one-shot clip), then starts a normal battle under the rules below — kind `arena` (no fleeing,
 no catching; the rival's weighted AI above), with a throwaway team of just the chosen character, no euros, no items
-and **no game save**. Once you have beaten a rival, talking to it again shows its `taunt.rematch` lines instead
-(then the rematch). B (standing) returns to the character select, which starts a new **run**.
+and **no game save**. Once you have beaten a rival, it walks the town **greyed out with a green tick over its
+head** (drawn in code) for the rest of the run, so the player sees who is still left; talking to it again shows its
+`taunt.rematch` lines instead (then the rematch). B (standing) returns to the character select, which starts a new **run**.
 
 - **Opening notice:** before the character select, a dark screen between two headphones icons (drawn in code)
   recommends headphones or a loud volume

@@ -9,6 +9,8 @@ import {
   type BattleState,
 } from '../../src/logic/battle';
 import {
+  ATTACK_ICON_KINDS,
+  attackIconKind,
   attackMenu,
   catchMessages,
   hpColor,
@@ -21,6 +23,7 @@ import {
   type ViewContext,
 } from '../../src/logic/battle-view';
 import { gameData, inst, scriptedRng } from './helpers';
+import type { Attack } from '../../src/data/schemas';
 
 const data = gameData();
 const t = createT(es);
@@ -278,10 +281,35 @@ describe('battle-view: menus', () => {
   it('attack menu lists the species attacks with accuracy', () => {
     const s = createBattle([inst('portatil')], [inst('raton')], 'wild');
     expect(attackMenu(s, data, t)).toEqual([
-      { id: 'compilar', label: 'Compilar', enabled: true, accuracy: 'Precisión 95 %' },
-      { id: 'pantallazo_azul', label: 'Pantallazo azul', enabled: true, accuracy: 'Precisión 80 %' },
-      { id: 'actualizacion', label: 'Actualización', enabled: true, accuracy: 'Precisión 100 %' },
+      { id: 'compilar', label: 'Compilar', enabled: true, accuracy: 'Precisión 95 %', effect: 'damage' },
+      {
+        id: 'pantallazo_azul',
+        label: 'Pantallazo azul',
+        enabled: true,
+        accuracy: 'Precisión 80 %',
+        effect: 'debuff_defense',
+      },
+      {
+        id: 'actualizacion',
+        label: 'Actualización',
+        enabled: true,
+        accuracy: 'Precisión 100 %',
+        effect: 'heal',
+      },
     ]);
+  });
+
+  it('attackIconKind names what an attack does: damage, heal, swap, or the stat a buff / debuff moves', () => {
+    const a = (effect: Attack['effect']): Attack => ({ ...data.attacks.get('compilar')!, effect });
+    expect(attackIconKind(a({ type: 'damage', power: 40 }))).toBe('damage');
+    expect(attackIconKind(a({ type: 'heal', percent: 20 }))).toBe('heal');
+    expect(attackIconKind(a({ type: 'swap_hp' }))).toBe('swap_hp');
+    expect(attackIconKind(a({ type: 'buff', stat: 'speed', percent: 20, turns: 2 }))).toBe('buff_speed');
+    expect(attackIconKind(a({ type: 'debuff', stat: 'attack', percent: 20, turns: 2 }))).toBe(
+      'debuff_attack',
+    );
+    for (const kind of ['damage', 'heal', 'swap_hp', 'buff_speed', 'debuff_attack'] as const)
+      expect(ATTACK_ICON_KINDS).toContain(kind);
   });
 
   it('attack menu shows a transformed slot as the attack it has become', () => {
@@ -296,6 +324,7 @@ describe('battle-view: menus', () => {
       label: 'Compilar',
       enabled: true,
       accuracy: 'Precisión 95 %',
+      effect: 'damage',
     });
   });
 

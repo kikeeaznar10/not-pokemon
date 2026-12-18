@@ -65,6 +65,7 @@ import {
   type Side,
 } from '../logic/battle';
 import {
+  ATTACK_ICON_KINDS,
   attackMenu,
   catchMessages,
   itemMenu,
@@ -83,6 +84,7 @@ import { DIALOG_HEIGHT, DialogBox } from '../ui/dialog-box';
 import { GridMenu, type GridMenuState } from '../ui/grid-menu';
 import { HpBar } from '../ui/hp-bar';
 import { framedBox } from '../ui/frame';
+import { attackIconKey, ensureAttackIcons } from '../ui/attack-icons';
 
 /** Scene key of {@link BattleScene}. */
 export const BATTLE_SCENE = 'Battle';
@@ -411,8 +413,9 @@ export class BattleScene extends Phaser.Scene {
     this.prompt.setVisible(false);
     const options = attackMenu(this.battle, getGameData(), t);
     this.info.setVisible(true);
+    ensureAttackIcons(this, ATTACK_ICON_KINDS);
     this.menu.open(
-      options,
+      options.map((o) => ({ ...o, icon: attackIconKey(o.effect) })),
       { x: 0, y: MENU_TOP, width: 334, height: DIALOG_HEIGHT, cols: 1 },
       {
         onMove: (i) => this.infoText.setText(options[i]?.accuracy ?? ''),

@@ -22,6 +22,7 @@ assets or the word "Pokémon".
 | Title | `assets/ui/title.png` | 512 × 288 | `npm run art` |
 | World tileset | `assets/tilesets/world.png` | 8 columns of 32 × 32 tiles | `npm run world` |
 | Minimaps | `assets/ui/minimap_<zone>.png` | any (shrunk to fit 128 × 96) | `npm run placeholders` |
+| Attack-menu icons | textures `attack-icon-<kind>` (no files) | 16 × 16 | drawn at run time by `src/ui/attack-icons.ts` |
 | Sounds | `assets/audio/sfx/*.ogg` + `.mp3` | short | `npm run placeholders` (beeps) |
 | Music | `assets/audio/music/*.ogg` + `.mp3` | a loop | hand-made |
 

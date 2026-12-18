@@ -300,9 +300,41 @@ export function mainMenu(state: BattleState, data: ViewData, t: Translate): Menu
   ];
 }
 
-/** A row of the attack menu: the attack (up to 3) and its accuracy line. */
+/**
+ * What an attack does, for its icon in the attack menu: `damage`, `heal`, `swap_hp`, or the stat a buff raises
+ * (`buff_<stat>`) or a debuff lowers (`debuff_<stat>`).
+ */
+export type AttackIconKind =
+  | 'damage'
+  | 'heal'
+  | 'swap_hp'
+  | `buff_${'attack' | 'defense' | 'speed'}`
+  | `debuff_${'attack' | 'defense' | 'speed'}`;
+
+/** Every {@link AttackIconKind}, for drawing the icons up front. */
+export const ATTACK_ICON_KINDS: readonly AttackIconKind[] = [
+  'damage',
+  'heal',
+  'swap_hp',
+  'buff_attack',
+  'buff_defense',
+  'buff_speed',
+  'debuff_attack',
+  'debuff_defense',
+  'debuff_speed',
+];
+
+/** The icon kind of an attack, from its effect. */
+export function attackIconKind(attack: Attack): AttackIconKind {
+  const e = attack.effect;
+  if (e.type === 'buff' || e.type === 'debuff') return `${e.type}_${e.stat}`;
+  return e.type;
+}
+
+/** A row of the attack menu: the attack (up to 3), its accuracy line and what it does (its icon). */
 export interface AttackOption extends MenuOption {
   accuracy: string;
+  effect: AttackIconKind;
 }
 
 /**
@@ -320,6 +352,7 @@ export function attackMenu(state: BattleState, data: ViewData, t: Translate): At
       label: attack.name,
       enabled: actionError(state, { type: 'attack', attackId: id }, data) === null,
       accuracy: t('battle.accuracy', { n: attack.accuracy }),
+      effect: attackIconKind(attack),
     };
   });
 }

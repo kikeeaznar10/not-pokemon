@@ -90,7 +90,10 @@ computes a rule. The event list is documented in `src/logic/README.md`.
 1. The opponent appears, then the player's first non-fainted team member is sent out.
 2. Each round the player picks one action: **Atacar** (one of up to 3 attacks), **Cambiar** (a non-fainted team
    member that is not active), **Objeto** (an item usable in battle, then its target) or **Huir** (wild battles
-   only; it always works).
+   only; it always works). In the attack list each attack has an icon saying what it does (`attackIconKind`):
+   a sword = damage, a heart = heal, two arrows = HP swap, and for a buff / debuff the stat's symbol (sword =
+   Ataque, shield = Defensa, bolt = Velocidad) with a green arrow up (your stat rises) or a red arrow down (the
+   rival's drops); the side panel shows the accuracy.
 3. The opponent picks an attack (see *Opponent AI*).
 4. Actions resolve in this order: Huir, Cambiar, Objeto, then attacks. If both attack, the higher *effective* speed
    goes first; a tie is decided by `rng.chance(50)`.

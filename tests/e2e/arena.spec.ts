@@ -29,6 +29,7 @@ interface ArenaView {
 }
 interface BattleView {
   kind: string;
+  ui: string;
   player: { speciesId: string };
   opponent: { speciesId: string };
 }
@@ -227,6 +228,12 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
   expect(b?.kind).toBe('arena');
   expect(b?.player.speciesId).toBe('ferri');
   expect(b?.opponent.speciesId).toBe(ahead!.id);
+
+  // Once the intro is read, Atacar opens the attack list, each attack with its icon (what it does).
+  const attackUntil = Date.now() + 20_000;
+  while ((await battle(page))?.ui !== 'attack' && Date.now() < attackUntil) await press(page, 'z');
+  expect((await battle(page))?.ui).toBe('attack');
+  await page.screenshot({ path: testInfo.outputPath(`arena-attacks-${testInfo.project.name}.png`) });
 
   // A sparring match writes no save.
   expect(await hook<string | null>(page, 'savedGame')).toBeNull();

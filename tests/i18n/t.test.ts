@@ -8,7 +8,7 @@ describe('t()', () => {
   });
 
   it('reads es.json', () => {
-    expect(t('app.title')).toBe('felxygon vKike');
+    expect(t('app.title')).toBe('Flexymon');
   });
 
   it('fills vars', () => {

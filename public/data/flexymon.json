@@ -318,7 +318,7 @@
       "defense": 20,
       "speed": 21
     },
-    "attacks": ["reunion_cinco_minutos", "feedback_constructivo", "objetivos_q4"],
+    "attacks": ["tranquilo", "pies", "lola"],
     "taunt": {
       "lines": [
         "Así que tú eres el que va ganando a todo el mundo...",

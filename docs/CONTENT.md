@@ -173,8 +173,8 @@ in order (`assignRoutes`, `src/logic/arena-room.ts`).
 - `boss` (optional): the final boss — `species` a flexymon that is **not** `arena: true` (it is not pickable; give it
   a `taunt`, `rematch` lines and an `overworld` sheet like the people), standing on `stand` (here the Ahora office's
   door, on the building) once every rival of the run is beaten; the player talks to it from the tile it faces.
-  Beating it gives the Empleado del mes title. Today it is David (`david` in `flexymon.json`; his three attacks
-  `reunion_cinco_minutos`, `feedback_constructivo` and `objetivos_q4` and his lines are placeholders).
+  Beating it gives the Empleado del mes title. Today it is David (`david` in `flexymon.json`; his attacks are
+  `tranquilo`, `pies` and `lola`; his lines are placeholders).
 - `clock` (optional): the clock-in machine. `tiles`: the wall tiles it hangs on (A while facing one clocks in);
   `image`: its picture, drawn over each tile under a "FICHAR" label. With a `clock`, no fight starts until the run
   has clocked in: talking to a rival or the boss shows `email` full screen instead — `from`, `to` (the line under the

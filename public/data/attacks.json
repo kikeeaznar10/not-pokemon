@@ -431,29 +431,28 @@
     }
   },
   {
-    "id": "reunion_cinco_minutos",
-    "name": "Reunión de 5 minutos",
-    "sound": "assets/audio/sfx/presentacion.ogg",
+    "id": "tranquilo",
+    "name": "Tranquilo",
+    "sound": "assets/audio/sfx/tranquilo.ogg",
     "accuracy": 90,
     "target": "enemy",
-    "effect": { "type": "damage", "power": 64 }
+    "effect": { "type": "damage", "power": 66 }
   },
   {
-    "id": "feedback_constructivo",
-    "name": "Feedback constructivo",
-    "sound": "assets/audio/sfx/notificacion.ogg",
+    "id": "pies",
+    "name": "Pies",
+    "sound": "assets/audio/sfx/pies.ogg",
     "accuracy": 90,
     "target": "enemy",
-    "effect": { "type": "debuff", "stat": "attack", "percent": 30, "turns": 3 },
-    "effectMessage": "Tanto feedback te ha dejado sin ganas: baja tu ataque {turns} turnos."
+    "effect": { "type": "debuff", "stat": "speed", "percent": 30, "turns": 3 }
   },
   {
-    "id": "objetivos_q4",
-    "name": "Objetivos Q4",
-    "sound": "assets/audio/sfx/update.ogg",
+    "id": "lola",
+    "name": "Lola",
+    "sound": "assets/audio/sfx/lola.ogg",
     "accuracy": 100,
     "target": "self",
-    "effect": { "type": "buff", "stat": "defense", "percent": 35, "turns": 3 }
+    "effect": { "type": "buff", "stat": "attack", "percent": 30, "turns": 3 }
   },
   {
     "id": "tirar_babas",

@@ -620,9 +620,9 @@
     }
   },
   {
-    "id": "formacion_cliente",
-    "name": "Formación al cliente",
-    "sound": "assets/audio/sfx/formacion_cliente.ogg",
+    "id": "discutir_orts",
+    "name": "Discutir con Orts",
+    "sound": "assets/audio/sfx/discutir_orts.ogg",
     "accuracy": 90,
     "target": "enemy",
     "effect": {

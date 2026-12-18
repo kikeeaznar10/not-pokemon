@@ -146,7 +146,7 @@ tileset, keep the tile order. `npm run build` repacks the atlas automatically.
 - The music, the interface sounds, the two dialogue voices, the starter jingle and the car engine are hand-made
   recordings. Some attack sounds are real clips of the person (recorded, or made with their cloned voice), dropped in
   over the beep of the same name: all of Fran's and Rafa's, Toni's (`amanar_torneo`, `ron_con_brugal`, `discutir_orts`
-  and `colleja_brugal`, his line shouted angrier, then a slap), Dani's `suspender` (a roulette spin, then his line) and `chapa_historica`, David's `tranquilo` (his line, then an evil laugh) and `pies`, and some of Ferri's,
+  and `colleja_brugal`, his line shouted angrier, then a slap), Dani's `suspender` (a roulette spin, then his line) and `chapa_historica`, all three of David's (`tranquilo` is his line, then an evil laugh), and some of Ferri's,
   Ferrando's and Manu's (for example `punalada_trapera`, `fichaje`,
   `pais_valencia`). Every cry and the remaining attack sounds are still placeholder beeps.
 - Dialogue voices play every few typed characters (`VOICE_EVERY_CHARS`), so a voice file must be a blip of under

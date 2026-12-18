@@ -20,7 +20,8 @@ no catching; the rival's weighted AI above), with a throwaway team of just the c
 and **no game save**. Once you have beaten a rival, talking to it again shows its `taunt.rematch` lines instead
 (then the rematch). B (standing) returns to the character select, which starts a new **run**.
 
-- **Opening notice:** before the character select, a dark screen recommends headphones or a loud volume
+- **Opening notice:** before the character select, a dark screen between two headphones icons (drawn in code)
+  recommends headphones or a loud volume
   (`arena.notice` in `es.json`) until A.
 - **Goal sign:** right after a pick, when the room has a boss, a framed sign at the top of the town says to beat
   every rival to face the final boss (`arena.goal`). It fades out by itself after a few seconds and never stops the

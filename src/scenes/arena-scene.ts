@@ -133,6 +133,14 @@ const TITLE_PORTRAIT = 128;
 const TITLE_PORTRAIT_H = 176;
 /** Longest frame time fed to movement (ms), so a stalled tab does not jump the characters. */
 const MAX_FRAME_MS = 250;
+/** The opening notice: room left on each side for a headphones icon, and the icon's look (base pixels, colours). */
+const NOTICE = {
+  side: 96,
+  icon: { radius: 20, band: 5, cupW: 14, cupH: 22 },
+  outline: 0x202028,
+  band: 0xf8f8f0,
+  cup: 0x68a8d8,
+} as const;
 /** How long the goal sign stays over the town after a pick, then how long it takes to fade (ms). */
 const GOAL_SIGN_MS = 4000;
 const GOAL_SIGN_FADE_MS = 600;
@@ -319,13 +327,43 @@ export class ArenaScene extends Phaser.Scene {
         ...MESSAGE_STYLE,
         fontSize: '16px',
         align: 'center',
-        wordWrap: { width: GAME_WIDTH - 80 },
+        wordWrap: { width: GAME_WIDTH - NOTICE.side * 2 },
       })
       .setOrigin(0.5);
+    const y = GAME_HEIGHT / 2 - 12;
+    const left = this.headphones(NOTICE.side / 2, y);
+    const right = this.headphones(GAME_WIDTH - NOTICE.side / 2, y);
     const press = this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT - 26, t('arena.title_press'), MESSAGE_STYLE)
       .setOrigin(0.5);
-    this.noticeScreen = this.add.container(0, 0, [veil, text, press]).setScrollFactor(0).setDepth(70);
+    this.noticeScreen = this.add
+      .container(0, 0, [veil, left, right, text, press])
+      .setScrollFactor(0)
+      .setDepth(70);
+  }
+
+  /** A headphones icon centred on (x, y): a headband arc over two ear cups, drawn in code. */
+  private headphones(x: number, y: number): Phaser.GameObjects.Graphics {
+    const { radius, band, cupW, cupH } = NOTICE.icon;
+    const g = this.add.graphics({ x, y });
+    g.lineStyle(band + 4, NOTICE.outline);
+    g.beginPath();
+    g.arc(0, 0, radius, Math.PI, 0);
+    g.strokePath();
+    g.lineStyle(band, NOTICE.band);
+    g.beginPath();
+    g.arc(0, 0, radius, Math.PI, 0);
+    g.strokePath();
+    for (const side of [-1, 1]) {
+      const cx = side * radius - cupW / 2;
+      g.fillStyle(NOTICE.outline);
+      g.fillRoundedRect(cx - 2, -4, cupW + 4, cupH + 4, 5);
+      g.fillStyle(NOTICE.cup);
+      g.fillRoundedRect(cx, -2, cupW, cupH, 4);
+      g.fillStyle(NOTICE.band);
+      g.fillRect(cx + 3, 1, 3, cupH - 8);
+    }
+    return g;
   }
 
   /** Close the opening notice and open the character select. */

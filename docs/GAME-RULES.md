@@ -20,6 +20,12 @@ no catching; the rival's weighted AI above), with a throwaway team of just the c
 and **no game save**. Once you have beaten a rival, talking to it again shows its `taunt.rematch` lines instead
 (then the rematch). B (standing) returns to the character select, which starts a new **run**.
 
+- **Opening notice:** before the character select, a dark screen recommends headphones or a loud volume
+  (`arena.notice` in `es.json`) until A.
+- **Goal sign:** right after a pick, when the room has a boss, a framed sign at the top of the town says to beat
+  every rival to face the final boss (`arena.goal`). It fades out by itself after a few seconds and never stops the
+  character.
+
 - **HP carries over** within a run: the character keeps the HP it ended a fight with (shown top-left in town).
   Rivals always start at full HP. A facing the **Horno Isa**'s door (`arena.json › healer`) heals it fully (a slice
   of cake). **Losing** means it fainted: it wakes up in front of the Horno Isa (`arena.json › respawn`), healed;

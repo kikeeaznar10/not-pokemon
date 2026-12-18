@@ -67,6 +67,7 @@ import { FACING_DELTA, type Point } from '../logic/npc-state';
 import { createPatrol, updatePatrol, type Patrol, type PatrolRoute } from '../logic/patrol';
 import { DialogBox, type DialogState } from '../ui/dialog-box';
 import { CharacterPicker } from '../ui/character-picker';
+import { framedBox } from '../ui/frame';
 import type { GridMenuState } from '../ui/grid-menu';
 import { RoomCharacter } from '../world/room-character';
 import { drawZoneMap } from '../world/zone-map';
@@ -76,7 +77,7 @@ import { BATTLE_SCENE, type BattleSceneData } from './battle-scene';
 export const ARENA_SCENE = 'Arena';
 
 /** What the room is showing: the character picker, walking the town, or a battle running over it. */
-export type ArenaUi = 'select' | 'room' | 'battle';
+export type ArenaUi = 'notice' | 'select' | 'room' | 'battle';
 
 /** A rival as plain data (for the E2E hooks). */
 export interface ArenaRivalView {
@@ -114,6 +115,8 @@ export interface ArenaView {
   clockedIn: boolean;
   /** True while management's "clock in" email fills the screen. */
   email: boolean;
+  /** True while the goal sign ("derrota a todos los rivales…") shows over the town. */
+  goalSign: boolean;
 }
 
 /** A rival walking its route. */
@@ -130,6 +133,18 @@ const TITLE_PORTRAIT = 128;
 const TITLE_PORTRAIT_H = 176;
 /** Longest frame time fed to movement (ms), so a stalled tab does not jump the characters. */
 const MAX_FRAME_MS = 250;
+/** How long the goal sign stays over the town after a pick, then how long it takes to fade (ms). */
+const GOAL_SIGN_MS = 4000;
+const GOAL_SIGN_FADE_MS = 600;
+/** The goal sign: width, top edge and text padding (base pixels). */
+const GOAL_SIGN = { width: 360, top: 44, pad: 10 } as const;
+const GOAL_SIGN_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
+  fontFamily: 'monospace',
+  fontSize: '13px',
+  fontStyle: 'bold',
+  color: '#283048',
+  align: 'center',
+};
 const TITLE_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: 'monospace',
   fontSize: '28px',
@@ -202,6 +217,10 @@ export class ArenaScene extends Phaser.Scene {
   private titleScreen: Phaser.GameObjects.Container | null = null;
   /** The "clock in" email while it is up. */
   private emailScreen: Phaser.GameObjects.Container | null = null;
+  /** The opening notice (headphones), shown before the character select until A. */
+  private noticeScreen: Phaser.GameObjects.Container | null = null;
+  /** The goal sign over the town after a pick, while it shows. */
+  private goalSign: Phaser.GameObjects.Container | null = null;
 
   constructor() {
     super(ARENA_SCENE);
@@ -220,6 +239,8 @@ export class ArenaScene extends Phaser.Scene {
     this.dueling = null;
     this.titleScreen = null;
     this.emailScreen = null;
+    this.noticeScreen = null;
+    this.goalSign = null;
 
     this.drawSelectBackdrop();
     this.menu = new CharacterPicker(this);
@@ -237,10 +258,14 @@ export class ArenaScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
 
     log('Arena: open');
-    this.openSelect();
+    this.showNotice();
   }
 
   override update(_time: number, delta: number): void {
+    if (this.ui === 'notice') {
+      if (input.justPressed('a')) this.closeNotice();
+      return;
+    }
     if (this.ui === 'select') {
       if (this.menu.isOpen) this.menu.update();
       return;
@@ -283,6 +308,65 @@ export class ArenaScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(-1);
+  }
+
+  /** The opening notice: a dark screen recommending headphones or a loud volume, until A. */
+  private showNotice(): void {
+    this.ui = 'notice';
+    const veil = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x101018).setOrigin(0);
+    const text = this.add
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 12, t('arena.notice'), {
+        ...MESSAGE_STYLE,
+        fontSize: '16px',
+        align: 'center',
+        wordWrap: { width: GAME_WIDTH - 80 },
+      })
+      .setOrigin(0.5);
+    const press = this.add
+      .text(GAME_WIDTH / 2, GAME_HEIGHT - 26, t('arena.title_press'), MESSAGE_STYLE)
+      .setOrigin(0.5);
+    this.noticeScreen = this.add.container(0, 0, [veil, text, press]).setScrollFactor(0).setDepth(70);
+  }
+
+  /** Close the opening notice and open the character select. */
+  private closeNotice(): void {
+    this.noticeScreen?.destroy();
+    this.noticeScreen = null;
+    uiSound('confirm');
+    this.openSelect();
+  }
+
+  /**
+   * The goal sign: a framed box at the top of the town ("derrota a todos los rivales para enfrentarte al jefe
+   * final"), shown after a pick when the room has a boss; it fades out on its own and never blocks the character.
+   */
+  private showGoalSign(): void {
+    this.goalSign?.destroy();
+    this.goalSign = null;
+    if (!getGameData().arena.boss) return;
+    const { width, top, pad } = GOAL_SIGN;
+    const text = this.add
+      .text(GAME_WIDTH / 2, top + pad, t('arena.goal'), {
+        ...GOAL_SIGN_STYLE,
+        wordWrap: { width: width - pad * 2 },
+      })
+      .setOrigin(0.5, 0);
+    const box = framedBox(this, (GAME_WIDTH - width) / 2, top, width, text.height + pad * 2);
+    const sign = this.add
+      .container(0, 0, [...box, text])
+      .setScrollFactor(0)
+      .setDepth(45);
+    this.goalSign = sign;
+    this.tweens.add({
+      targets: sign,
+      alpha: 0,
+      delay: GOAL_SIGN_MS,
+      duration: GOAL_SIGN_FADE_MS,
+      onComplete: () => {
+        sign.destroy();
+        if (this.goalSign === sign) this.goalSign = null;
+      },
+    });
   }
 
   /** "Elige tu personaje": the custom flexymon. B does nothing (top level). */
@@ -337,6 +421,7 @@ export class ArenaScene extends Phaser.Scene {
       patrol: createPatrol(p.route, rng),
     }));
     this.updateHud();
+    this.showGoalSign();
     events.emit('arena:entered');
     log(`Arena: ${fighter.id} enters, rivals ${this.rivals.map((r) => r.char.species.id).join(', ')}`);
   }
@@ -720,6 +805,8 @@ export class ArenaScene extends Phaser.Scene {
     this.locked = false;
     this.mine = null;
     this.closeTitle();
+    this.goalSign?.destroy();
+    this.goalSign = null;
     this.emailScreen?.destroy();
     this.emailScreen = null;
     this.hud?.setVisible(false);
@@ -769,6 +856,7 @@ export class ArenaScene extends Phaser.Scene {
       titleScreen: this.titleScreen !== null,
       clockedIn: this.run.clockedIn,
       email: this.emailScreen !== null,
+      goalSign: this.goalSign !== null,
     };
   }
 

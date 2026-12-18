@@ -6,6 +6,8 @@
   "title.press_start": "Pulsa START",
   "arena.title": "Sala de combate",
   "arena.select": "Elige tu personaje",
+  "arena.notice": "Se recomienda usar cascos o el volumen alto para contemplar la mejor experiencia.",
+  "arena.goal": "Derrota a todos los rivales para enfrentarte al jefe final.",
   "arena.no_rivals": "Todavía no hay personajes en la sala.",
   "arena.taunt_default": "¡{name} quiere pelear!",
   "arena.hp": "{name}  PS {hp}/{max}",

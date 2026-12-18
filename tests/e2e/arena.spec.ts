@@ -13,7 +13,7 @@ interface Tile {
   moving: boolean;
 }
 interface ArenaView {
-  ui: 'select' | 'room' | 'battle';
+  ui: 'notice' | 'select' | 'room' | 'battle';
   fighter: string | null;
   roster: string[];
   rivals: { id: string; x: number; y: number; moving: boolean }[];
@@ -25,6 +25,7 @@ interface ArenaView {
   titleScreen: boolean;
   clockedIn: boolean;
   email: boolean;
+  goalSign: boolean;
 }
 interface BattleView {
   kind: string;
@@ -51,8 +52,11 @@ async function press(page: Page, key: string): Promise<void> {
   await page.waitForTimeout(80);
 }
 
-/** Boot the real world straight into the combat room, collecting console errors. */
-async function openRoom(page: Page): Promise<string[]> {
+/**
+ * Boot the real world straight into the combat room, collecting console errors; A closes the opening notice
+ * (headphones) unless `keepNotice`.
+ */
+async function openRoom(page: Page, keepNotice = false): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => {
@@ -65,6 +69,11 @@ async function openRoom(page: Page): Promise<string[]> {
       (window as unknown as { __E2E__?: { preloadComplete(): boolean } }).__E2E__?.preloadComplete() === true,
   );
   await expect.poll(() => scene(page)).toBe('Arena');
+  await expect.poll(async () => (await arena(page))?.ui).toBe('notice');
+  if (!keepNotice) {
+    await press(page, 'z');
+    await expect.poll(async () => (await arena(page))?.ui).toBe('select');
+  }
   return errors;
 }
 
@@ -135,6 +144,16 @@ async function clockInAndReturn(page: Page): Promise<void> {
   expect(await hook<boolean>(page, 'arenaPlace', spawn.x, spawn.y, spawn.facing)).toBe(true);
 }
 
+test('opens on the headphones notice; A goes on to the character select', async ({ page }, testInfo) => {
+  const errors = await openRoom(page, true);
+  expect((await arena(page))?.menu).toBeNull();
+  await page.screenshot({ path: testInfo.outputPath(`arena-notice-${testInfo.project.name}.png`) });
+  await press(page, 'z');
+  await expect.poll(async () => (await arena(page))?.ui).toBe('select');
+  expect((await arena(page))?.menu).not.toBeNull();
+  expect(errors).toEqual([]);
+});
+
 test('boots into the combat room offering the custom flexymon as characters', async ({ page }, testInfo) => {
   const errors = await openRoom(page);
 
@@ -169,6 +188,9 @@ test('pick a character, catch a walking rival, talk (two messages) and fight it;
   await expect.poll(async () => (await arena(page))?.ui).toBe('room');
   const room = (await arena(page))!;
   expect(room.fighter).toBe('ferri');
+  // The goal sign shows over the town (it fades on its own) without stopping the character.
+  expect(room.goalSign).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath(`arena-goal-${testInfo.project.name}.png`) });
   expect(room.rivals.map((r) => r.id).sort()).toEqual([
     'dani',
     'ferrando',
